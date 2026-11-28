@@ -4415,11 +4415,12 @@ input::placeholder{color:#8D9396;font-weight:500;letter-spacing:0;opacity:1}
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:412,&quot;height&quot;:880},&quot;brandNiveau&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;geen&quot;,&quot;matig&quot;,&quot;hoog&quot;,&quot;zeer hoog&quot;,&quot;extreem&quot;],&quot;default&quot;:&quot;zeer hoog&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Veiligheid&quot;}}">
 const API = "https://nlfr-berichten.vercel.app/api/berichten";
-const NIEUWS_API = "https://nlfr-menu.vercel.app/api/actueel";
-// Alleen nog voor de tegels "Nederlandse verenigingen" en "Laatste updates op Infofrankrijk" in de Nieuws-tab (tijdelijk, 28-11-2026):
-// NIEUWS_API levert die tegels, TEKST_API hun teksten en bronnen. Al het andere nieuws komt uit Nieuwsvoorziening (IfNv).
+// De tegels "Nederlandse verenigingen" en "Laatste updates op Infofrankrijk" in de Nieuws-tab komen sinds 28-11-2026 (avond)
+// uit Nieuwsvoorziening /api/netwerk, dat in één antwoord de tegels en (veld artikelen) hun teksten en bronnen levert.
+// Al het andere nieuws komt uit /api/nieuws en /api/overheid (IfNv). nlfr-menu wordt voor nieuws niet meer gelezen.
+const NIEUWS_API = "https://nieuws.infofrankrijk.com/api/netwerk";
 const NIEUWS_TEGEL_SOORTEN = ["infofrankrijk", "verenigingen"];
-const TEKST_API = "https://nlfr-menu.vercel.app/api/actueel-tekst";
+const TEKST_API = NIEUWS_API;
 // De volledige reactiedraad van één bericht, gelezen van de berichtpagina zelf.
 // /api/berichten levert alleen wat de activiteitenfeed van een paar dagen kent.
 const DRAAD_API = "https://nlfr-berichten.vercel.app/api/reacties";

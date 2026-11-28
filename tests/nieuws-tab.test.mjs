@@ -133,7 +133,7 @@ test("index.html: beeld met onderschrift, PEIL-regel en link naar het hele nieuw
   assert.equal(Nv.ALLES_URL, "https://nieuws.infofrankrijk.com");
 });
 
-test("CLAUDE.md: sectie Nieuws uit Nieuwsvoorziening, met de tijdelijke bron voor de NL'ers-tegels", () => {
+test("CLAUDE.md: sectie Nieuws uit Nieuwsvoorziening, met de tegels uit /api/netwerk", () => {
   assert.match(claude, /## Nieuws uit Nieuwsvoorziening \(28-11-2026\)/);
-  assert.match(claude, /tijdelijk/i);
+  assert.match(claude, /api\/netwerk/);
 });

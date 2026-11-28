@@ -99,20 +99,21 @@ test("index.html: geen dode paden naar het oude Actueel-scherm", () => {
   assert.ok(h.includes('src="./nieuws-lib.js"'));
 });
 
-test("live: vorm van /api/actueel en /api/actueel-archief", async t => {
-  let d, ar;
+test("live: vorm van Nieuwsvoorziening /api/netwerk (tegels en teksten in één antwoord)", async t => {
+  let d;
   try {
-    const sig = () => AbortSignal.timeout(20000);
-    const r = await fetch("https://nlfr-menu.vercel.app/api/actueel", { signal: sig() });
+    const r = await fetch("https://nieuws.infofrankrijk.com/api/netwerk", { signal: AbortSignal.timeout(20000) });
     if (!r.ok) return t.skip("status " + r.status);
     d = await r.json();
-    const r2 = await fetch("https://nlfr-menu.vercel.app/api/actueel-archief", { signal: sig() });
-    ar = r2.ok ? await r2.json() : null;
   } catch (e) { return t.skip("geen netwerk: " + e.message); }
   assert.ok(Array.isArray(d.tegels) && d.tegels.length > 0);
-  d.tegels.forEach(x => { assert.ok(x.id && x.label, "id en label"); assert.ok(Array.isArray(x.artikelen) || x.soort === "archief"); });
   const u = L.tegelsUitApi(d);
-  assert.ok(u.tegels.length > 0);
-  u.tegels.forEach(x => x.items.forEach(a => { assert.ok(a.id && a.titel && a.datum, x.id); assert.ok(isFinite(Date.parse(a.datum))); }));
-  if (u.archiefAantal != null && ar) assert.equal(ar.artikelen.length, u.archiefAantal);
+  assert.deepEqual(L.alleenSoorten(u.tegels, ["infofrankrijk", "verenigingen"]).length, u.tegels.length);
+  u.tegels.forEach(x => x.items.forEach(a => { assert.ok(a.id && a.titel && a.datum, x.id); assert.ok(d.artikelen[a.key], "tekst bij " + a.key); }));
+});
+
+test("index.html: de Nieuws-tab leest nlfr-menu niet meer", () => {
+  const h = fs.readFileSync(path.join(root, "index.html"), "utf8");
+  assert.ok(!h.includes("nlfr-menu.vercel.app/api/actueel"));
+  assert.ok(h.includes('"https://nieuws.infofrankrijk.com/api/netwerk"'));
 });
