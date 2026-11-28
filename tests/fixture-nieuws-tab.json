@@ -1,0 +1,277 @@
+{
+ "lijst": {
+  "aantal": 5,
+  "berichten": [
+   {
+    "id": "79ccae62-9b44-4a4c-86f8-8c5601807078",
+    "kop": "Helft van de Franse burgemeesters wil geen presidentskandidaat steunen",
+    "samenvatting": "Bijna de helft van de Franse burgemeesters wil nu geen kandidaat voor de presidentsverkiezingen van 2027 steunen, terwijl er al 38 kandidaturen zijn.",
+    "categorie": "politiek",
+    "portemonnee": false,
+    "gepubliceerdOp": "2026-11-28T16:58:44.481+00:00",
+    "beeldUrl": "https://nieuws.infofrankrijk.com/illustraties/politiek-burgemeester-sjerp-fr.svg",
+    "beeldCredit": {
+     "png": "https://nieuws.infofrankrijk.com/illustraties/politiek-burgemeester-sjerp-fr.png",
+     "bron": "Illustratie",
+     "naam": "Burgemeester",
+     "keuze": "model",
+     "maker": "Communities Abroad",
+     "categorie": "politiek"
+    },
+    "bronnen": [
+     {
+      "naam": "Midi Libre",
+      "origineleKop": "Appel à témoignages : vous utilisez l’IA pour parler politique ? Vous lui posez des questions sur l’élection présidentielle ? Racontez-nous",
+      "datum": "2026-11-26T14:54:41+00:00",
+      "url": "https://www.midilibre.fr/2026/11/26/appel-a-temoignages-vous-utilisez-lia-pour-parler-politique-vous-lui-posez-des-questions-sur-lelection-presidentielle-racontez-nous-13672752.php"
+     },
+     {
+      "naam": "HuffPost France",
+      "origineleKop": "Pour l’élection présidentielle, ces maires ne parraineront aucun candidat et nous expliquent pourquoi",
+      "datum": "2026-11-26T18:00:13+00:00",
+      "url": "https://www.huffingtonpost.fr/politique/video/pour-l-election-presidentielle-ces-maires-ne-parraineront-aucun-candidat-et-nous-expliquent-pourquoi_365252.html"
+     }
+    ],
+    "peil": {
+     "raakt": []
+    },
+    "soort": "pers",
+    "domein": null,
+    "kanalen": {
+     "actueel": true,
+     "nieuwsbrief": true,
+     "infopoche": true,
+     "zijbalk": true,
+     "infofrankrijk": true
+    },
+    "signaal": null,
+    "beeldPng": "https://nieuws.infofrankrijk.com/illustraties/politiek-burgemeester-sjerp-fr.png"
+   },
+   {
+    "id": "523a0d4d-be78-44fc-badc-43b540fe30a1",
+    "kop": "Minimumloon in Frankrijk stijgt op 1 december naar ruim 1.500 euro netto",
+    "samenvatting": "Het besluit voor de verhoging van het Franse minimumloon met 0,6 procent bovenop de gewone indexering is gepubliceerd; het netto maandloon komt op 1.501,94 euro.",
+    "categorie": "economie en ondernemen",
+    "portemonnee": true,
+    "gepubliceerdOp": "2026-11-26T11:00:29.76+00:00",
+    "beeldUrl": "https://nieuws.infofrankrijk.com/illustraties/economie-centrale-bank-fr.svg",
+    "beeldCredit": {
+     "png": "https://nieuws.infofrankrijk.com/illustraties/economie-centrale-bank-fr.png",
+     "bron": "Illustratie",
+     "naam": "Centrale bank",
+     "keuze": "model",
+     "maker": "Communities Abroad",
+     "categorie": "economie en ondernemen"
+    },
+    "bronnen": [
+     {
+      "naam": "Midi Libre",
+      "origineleKop": "Le Smic augmente au 1er décembre : c’est officiel, voici le nouveau montant que vous toucherez chaque mois",
+      "datum": "2026-11-26T09:18:57+00:00",
+      "url": "https://www.midilibre.fr/2026/11/26/le-smic-augmente-au-1er-decembre-cest-officiel-voici-le-nouveau-montant-que-vous-toucherez-chaque-mois-13672244.php"
+     },
+     {
+      "naam": "Sud Ouest",
+      "origineleKop": "Smic : le décret actant la hausse à plus de 1 500 euros net au 1er décembre est paru ce jeudi au Journal officiel",
+      "datum": "2026-11-26T09:30:18+00:00",
+      "url": "https://www.sudouest.fr/economie/achat/pouvoir-d-achat-le-decret-actant-la-hausse-du-smic-a-plus-de-1-500-euros-net-au-1er-decembre-est-paru-ce-jeudi-au-journal-officiel-31677764.php"
+     }
+    ],
+    "peil": {
+     "raakt": [
+      {
+       "id": "p.fr.sociaal.smic",
+       "naam": "SMIC, wettelijk minimumloon",
+       "tools": [],
+       "bronUrl": "https://www.service-public.gouv.fr/particuliers/vosdroits/F2300",
+       "wordtNagelopen": true
+      }
+     ]
+    },
+    "soort": "pers",
+    "domein": null,
+    "kanalen": {
+     "actueel": true,
+     "nieuwsbrief": true,
+     "infopoche": true,
+     "zijbalk": true,
+     "infofrankrijk": true
+    },
+    "signaal": "wetswijziging",
+    "beeldPng": "https://nieuws.infofrankrijk.com/illustraties/economie-centrale-bank-fr.png"
+   },
+   {
+    "id": "foto-1",
+    "kop": "Bericht met een foto",
+    "samenvatting": "Bijna de helft van de Franse burgemeesters wil nu geen kandidaat voor de presidentsverkiezingen van 2027 steunen, terwijl er al 38 kandidaturen zijn.",
+    "categorie": "politiek",
+    "portemonnee": false,
+    "gepubliceerdOp": "2026-11-27T10:00:00+00:00",
+    "beeldUrl": "https://images.unsplash.com/photo-1?w=1200&q=75",
+    "beeldCredit": {
+     "bron": "Unsplash",
+     "maker": "Jan Jansen",
+     "makerUrl": "https://unsplash.com/@jan",
+     "bronUrl": "https://unsplash.com/"
+    },
+    "bronnen": [
+     {
+      "naam": "Midi Libre",
+      "origineleKop": "Appel à témoignages : vous utilisez l’IA pour parler politique ? Vous lui posez des questions sur l’élection présidentielle ? Racontez-nous",
+      "datum": "2026-11-26T14:54:41+00:00",
+      "url": "https://www.midilibre.fr/2026/11/26/appel-a-temoignages-vous-utilisez-lia-pour-parler-politique-vous-lui-posez-des-questions-sur-lelection-presidentielle-racontez-nous-13672752.php"
+     },
+     {
+      "naam": "HuffPost France",
+      "origineleKop": "Pour l’élection présidentielle, ces maires ne parraineront aucun candidat et nous expliquent pourquoi",
+      "datum": "2026-11-26T18:00:13+00:00",
+      "url": "https://www.huffingtonpost.fr/politique/video/pour-l-election-presidentielle-ces-maires-ne-parraineront-aucun-candidat-et-nous-expliquent-pourquoi_365252.html"
+     }
+    ],
+    "peil": {
+     "raakt": []
+    },
+    "soort": "pers",
+    "domein": null,
+    "kanalen": {
+     "actueel": true,
+     "nieuwsbrief": true,
+     "infopoche": true,
+     "zijbalk": true,
+     "infofrankrijk": true
+    },
+    "signaal": null,
+    "beeldPng": null
+   },
+   {
+    "id": "oranje-1",
+    "kop": "Bericht met een oranje koppeling",
+    "samenvatting": "Het besluit voor de verhoging van het Franse minimumloon met 0,6 procent bovenop de gewone indexering is gepubliceerd; het netto maandloon komt op 1.501,94 euro.",
+    "categorie": "economie en ondernemen",
+    "portemonnee": false,
+    "gepubliceerdOp": "2026-11-26T10:00:00+00:00",
+    "beeldUrl": "https://nieuws.infofrankrijk.com/illustraties/economie-centrale-bank-fr.svg",
+    "beeldCredit": {
+     "png": "https://nieuws.infofrankrijk.com/illustraties/economie-centrale-bank-fr.png",
+     "bron": "Illustratie",
+     "naam": "Centrale bank",
+     "keuze": "model",
+     "maker": "Communities Abroad",
+     "categorie": "economie en ondernemen"
+    },
+    "bronnen": [
+     {
+      "naam": "Midi Libre",
+      "origineleKop": "Le Smic augmente au 1er décembre : c’est officiel, voici le nouveau montant que vous toucherez chaque mois",
+      "datum": "2026-11-26T09:18:57+00:00",
+      "url": "https://www.midilibre.fr/2026/11/26/le-smic-augmente-au-1er-decembre-cest-officiel-voici-le-nouveau-montant-que-vous-toucherez-chaque-mois-13672244.php"
+     },
+     {
+      "naam": "Sud Ouest",
+      "origineleKop": "Smic : le décret actant la hausse à plus de 1 500 euros net au 1er décembre est paru ce jeudi au Journal officiel",
+      "datum": "2026-11-26T09:30:18+00:00",
+      "url": "https://www.sudouest.fr/economie/achat/pouvoir-d-achat-le-decret-actant-la-hausse-du-smic-a-plus-de-1-500-euros-net-au-1er-decembre-est-paru-ce-jeudi-au-journal-officiel-31677764.php"
+     }
+    ],
+    "peil": {
+     "raakt": [
+      {
+       "id": "p.fr.x",
+       "naam": "Oranje parameter",
+       "zekerheid": "oranje"
+      }
+     ]
+    },
+    "soort": "pers",
+    "domein": null,
+    "kanalen": {
+     "actueel": true,
+     "nieuwsbrief": true,
+     "infopoche": true,
+     "zijbalk": true,
+     "infofrankrijk": true
+    },
+    "signaal": "wetswijziging",
+    "beeldPng": "https://nieuws.infofrankrijk.com/illustraties/economie-centrale-bank-fr.png"
+   },
+   {
+    "id": "zonder-beeld",
+    "kop": "Zonder beeld",
+    "samenvatting": "Bijna de helft van de Franse burgemeesters wil nu geen kandidaat voor de presidentsverkiezingen van 2027 steunen, terwijl er al 38 kandidaturen zijn.",
+    "categorie": "politiek",
+    "portemonnee": false,
+    "gepubliceerdOp": "2026-11-25T10:00:00+00:00",
+    "beeldUrl": null,
+    "beeldCredit": null,
+    "bronnen": [
+     {
+      "naam": "Midi Libre",
+      "origineleKop": "Appel à témoignages : vous utilisez l’IA pour parler politique ? Vous lui posez des questions sur l’élection présidentielle ? Racontez-nous",
+      "datum": "2026-11-26T14:54:41+00:00",
+      "url": "https://www.midilibre.fr/2026/11/26/appel-a-temoignages-vous-utilisez-lia-pour-parler-politique-vous-lui-posez-des-questions-sur-lelection-presidentielle-racontez-nous-13672752.php"
+     },
+     {
+      "naam": "HuffPost France",
+      "origineleKop": "Pour l’élection présidentielle, ces maires ne parraineront aucun candidat et nous expliquent pourquoi",
+      "datum": "2026-11-26T18:00:13+00:00",
+      "url": "https://www.huffingtonpost.fr/politique/video/pour-l-election-presidentielle-ces-maires-ne-parraineront-aucun-candidat-et-nous-expliquent-pourquoi_365252.html"
+     }
+    ],
+    "peil": {
+     "raakt": []
+    },
+    "soort": "pers",
+    "domein": null,
+    "kanalen": {
+     "actueel": true,
+     "nieuwsbrief": true,
+     "infopoche": true,
+     "zijbalk": true,
+     "infofrankrijk": true
+    },
+    "signaal": null,
+    "beeldPng": null
+   },
+   {
+    "id": "kapot"
+   },
+   null
+  ]
+ },
+ "overheid": {
+  "aantal": 3,
+  "items": [
+   {
+    "titel": "BNP en koopkracht in eurozonelanden",
+    "samenvatting": "Een vergelijking van het bruto nationaal product en de koopkracht van Frankrijk met andere landen in de eurozone.",
+    "thema": "economie",
+    "themaNaam": "Economie",
+    "bron": "vie-publique.fr",
+    "datum": "2026-11-26T23:00:00+00:00",
+    "url": "https://www.vie-publique.fr/eclairage/305500-pib-pouvoir-achat-dans-la-zone-euro-ou-se-situe-la-france?egn-publisher=dila_vp&egn-name=informer_rss_actualites"
+   },
+   {
+    "titel": "Fiscale deadlines eind 2026 voor particulieren",
+    "samenvatting": "Het fiscale belastingkantoor publiceert de belastingdeadlines voor eind 2026. Particulieren kunnen op de website van het belastingkantoor zien welke deadlines ze tot eind december moeten naleven.",
+    "thema": "geld-belasting",
+    "themaNaam": "Geld en belasting",
+    "bron": "Service-Public — particuliers",
+    "datum": "2026-11-26T23:00:00+00:00",
+    "url": "https://www.service-public.gouv.fr/particuliers/actualites/A16977"
+   },
+   {
+    "titel": "CAF: betalingsschema 2027 voor uitkeringen gepubliceerd",
+    "samenvatting": "De Caisse d'allocations familiales heeft het betalingsschema voor 2027 gepubliceerd voor ontvangers van gezinsbijslagen, RSA, woningtoeslagen of activiteitspremie.",
+    "thema": "sociale-zekerheid",
+    "themaNaam": "Sociale zekerheid",
+    "bron": "Service-Public — particuliers",
+    "datum": "2026-11-26T23:00:00+00:00",
+    "url": "https://www.service-public.gouv.fr/particuliers/actualites/A19160"
+   },
+   {
+    "titel": "Zonder link",
+    "url": "http://onveilig.example/x"
+   }
+  ]
+ }
+}

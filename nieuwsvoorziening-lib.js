@@ -126,7 +126,133 @@
   var MELDING_PEIL_UIT = "Berichten die je portemonnee raken zijn nu niet te laden. Probeer het zo nog eens; het andere nieuws blijft gewoon beschikbaar.";
   var MELDING_PEIL_LEEG = "Er is nu geen nieuws dat direct je portemonnee raakt.";
 
+
+  // ---- De Nieuws-tab (28-11-2026): Nieuwsvoorziening is de hoofdbron ---------------------------------------
+  // Drie aanvragen, alle anoniem: de lijst (pers, kanaal infopoche), één bericht met tekst en de overheidsstroom.
+  var NIEUWS_LIMIET = 40, OVERHEID_LIMIET = 40;
+  var PEIL_URL = "https://communitiesabroad.com/peil";
+  var TRACKING = /^(xtor|egn-publisher|egn-name|utm_.*)$/i;
+
+  function nieuwsUrl() { return BASIS + "/api/nieuws?kanaal=infopoche&limiet=" + NIEUWS_LIMIET; }
+  function detailUrl(id) { var s = veiligId(id); return s ? BASIS + "/api/nieuws/" + s : ""; }
+  function overheidUrl() { return BASIS + "/api/overheid?limiet=" + OVERHEID_LIMIET; }
+
+  // Onderschrift onder een beeld. Eigen illustratie: "<naam> · illustratie Communities Abroad".
+  // Unsplash (verplichte vermelding): "Foto: <fotograaf> via Unsplash", met de links als de API ze geeft.
+  function beeldVan(b) {
+    var src = httpsUrl(b && b.beeldUrl) || httpsUrl(b && b.beeldPng);
+    if (!src) return null;
+    var c = b.beeldCredit && typeof b.beeldCredit === "object" ? b.beeldCredit : {};
+    var foto = /unsplash/i.test(String(c.bron || ""));
+    var naam = schoon(c.naam);
+    var maker = schoon(c.maker);
+    return {
+      src: src, png: httpsUrl(b.beeldPng) || "", foto: foto,
+      tekst: foto ? "Foto: " + (maker || "onbekend") + " via Unsplash" : (naam ? naam + " \u00b7 illustratie Communities Abroad" : "Illustratie Communities Abroad"),
+      makerUrl: foto ? httpsUrl(c.makerUrl) : "", bronUrl: foto ? httpsUrl(c.bronUrl) : ""
+    };
+  }
+
+  // PEIL-koppelingen: alleen groene (de API geeft er alleen groene; een koppeling met een andere zekerheid telt hier niet).
+  function peilVan(b) {
+    var r = b && b.peil && Array.isArray(b.peil.raakt) ? b.peil.raakt : [];
+    var uit = [];
+    r.forEach(function (p) {
+      if (!p || typeof p !== "object") return;
+      if (p.zekerheid != null && p.zekerheid !== "groen") return;
+      var naam = schoon(p.naam), id = /^[A-Za-z0-9._-]{1,120}$/.test(String(p.id || "")) ? String(p.id) : "";
+      if (id && naam) uit.push({ id: id, naam: naam });
+    });
+    return uit;
+  }
+
+  function maakNieuwsItem(b) {
+    if (!b || typeof b !== "object") return null;
+    var id = veiligId(b.id), titel = schoon(b.kop);
+    if (!id || !titel) return null;
+    var bronnen = [];
+    (Array.isArray(b.bronnen) ? b.bronnen : []).forEach(function (x) {
+      var u = x && httpsUrl(x.url);
+      if (!u) return;
+      var t = Date.parse(x.datum);
+      bronnen.push({ naam: schoon(x.naam) || "Bron", kop: schoon(x.origineleKop != null ? x.origineleKop : x.kop), datum: isFinite(t) ? new Date(t).toISOString() : "", url: u });
+    });
+    var t = Date.parse(b.gepubliceerdOp);
+    var peil = peilVan(b);
+    return {
+      id: id, titel: titel, tekst: schoon(b.samenvatting), categorie: schoon(b.categorie),
+      datum: isFinite(t) ? new Date(t).toISOString() : "", beeld: beeldVan(b), bronnen: bronnen, peil: peil,
+      portemonnee: b.portemonnee === true || peil.length > 0
+    };
+  }
+  // De lijst: nieuwste eerst; null = onbruikbare vorm (dan de foutmelding), [] = geldig maar leeg.
+  function leesNieuws(d) {
+    if (!d || typeof d !== "object" || !Array.isArray(d.berichten)) return null;
+    var uit = [];
+    d.berichten.forEach(function (b) { var i = maakNieuwsItem(b); if (i) uit.push(i); });
+    uit.sort(function (a, b) { return (Date.parse(b.datum) || 0) - (Date.parse(a.datum) || 0); });
+    return uit;
+  }
+  // Eén bericht met de volledige tekst als alinea's (witregel = nieuwe alinea).
+  function leesDetail(d) {
+    var i = maakNieuwsItem(d);
+    if (!i) return null;
+    var alineas = String(d.tekst == null ? "" : d.tekst).split(/\n\s*\n/).map(schoon).filter(Boolean);
+    i.alineas = alineas;
+    return i;
+  }
+  function schoneOverheidUrl(u) {
+    var h = httpsUrl(u);
+    if (!h) return "";
+    try {
+      var x = new URL(h);
+      Array.from(x.searchParams.keys()).forEach(function (k) { if (TRACKING.test(k)) x.searchParams.delete(k); });
+      return x.href;
+    } catch (e) { return h; }
+  }
+  // De overheidsstroom: titel en een https-link zijn verplicht, de rest is aanvulling.
+  function leesOverheid(d) {
+    if (!d || typeof d !== "object" || !Array.isArray(d.items)) return null;
+    var uit = [];
+    d.items.forEach(function (x) {
+      if (!x || typeof x !== "object") return;
+      var titel = schoon(x.titel), url = schoneOverheidUrl(x.url);
+      if (!titel || !url) return;
+      var t = Date.parse(x.datum);
+      uit.push({ titel: titel, tekst: ink(schoon(x.samenvatting), 320), thema: schoon(x.thema), themaNaam: schoon(x.themaNaam), bron: schoon(x.bron), datum: isFinite(t) ? new Date(t).toISOString() : "", url: url });
+    });
+    uit.sort(function (a, b) { return (Date.parse(b.datum) || 0) - (Date.parse(a.datum) || 0); });
+    return uit;
+  }
+  // Gedeelde ophaalroutine: anoniem, met time-out; elke fout wordt een afwijzing (nooit een half antwoord).
+  function haalJson(haal, url, lezer) {
+    if (typeof haal !== "function" || !url) return Promise.reject(new Error("geen netwerk"));
+    var ctl = null, timer = null;
+    try { ctl = new AbortController(); timer = setTimeout(function () { ctl.abort(); }, TIJDSLIMIET_MS); } catch (e) { ctl = null; }
+    var opt = { credentials: "omit" };
+    if (ctl) opt.signal = ctl.signal;
+    var klaar = function () { if (timer) clearTimeout(timer); };
+    return Promise.resolve().then(function () { return haal(url, opt); })
+      .then(function (r) { if (!r || !r.ok) throw new Error("status"); return r.json(); })
+      .then(function (d) { var uit = lezer(d); if (uit === null) throw new Error("vorm"); return uit; })
+      .then(function (uit) { klaar(); return uit; }, function (e) { klaar(); throw e; });
+  }
+  function laadNieuws(haal) { return haalJson(haal, nieuwsUrl(), leesNieuws); }
+  function laadDetail(haal, id) { return haalJson(haal, detailUrl(id), leesDetail); }
+  function laadOverheid(haal) { return haalJson(haal, overheidUrl(), leesOverheid); }
+  // De Nieuws-tab filtert zelf op portemonnee (een groene PEIL-koppeling of de vlag van de API).
+  function portemonneeLijst(items) { return (items || []).filter(function (i) { return i.portemonnee; }); }
+
+  var MELDING_NIEUWS_UIT = "Het nieuws is nu niet te laden. Probeer het zo nog eens.";
+  var MELDING_OVERHEID_UIT = "De berichten van de overheid zijn nu niet te laden. Probeer het zo nog eens.";
+  var MELDING_TEKST_UIT = "De tekst kon niet worden geladen.";
+  var ALLES_URL = BASIS;
+
   return {
+    NIEUWS_LIMIET: NIEUWS_LIMIET, OVERHEID_LIMIET: OVERHEID_LIMIET, PEIL_URL: PEIL_URL, ALLES_URL: ALLES_URL,
+    nieuwsUrl: nieuwsUrl, detailUrl: detailUrl, overheidUrl: overheidUrl, leesNieuws: leesNieuws, leesDetail: leesDetail, leesOverheid: leesOverheid,
+    laadNieuws: laadNieuws, laadDetail: laadDetail, laadOverheid: laadOverheid, portemonneeLijst: portemonneeLijst, schoneOverheidUrl: schoneOverheidUrl,
+    MELDING_NIEUWS_UIT: MELDING_NIEUWS_UIT, MELDING_OVERHEID_UIT: MELDING_OVERHEID_UIT, MELDING_TEKST_UIT: MELDING_TEKST_UIT,
     BASIS: BASIS, TIJDSLIMIET_MS: TIJDSLIMIET_MS, MAX_ALLES: MAX_ALLES, MAX_PEIL: MAX_PEIL, MAX_KAARTEN_ALLES: MAX_KAARTEN_ALLES, MAX_KAARTEN_PEIL: MAX_KAARTEN_PEIL, CATEGORIEEN: CATEGORIEEN, KANALEN: KANALEN,
     apiUrl: apiUrl, berichtUrl: berichtUrl, lees: lees, alleenPortemonnee: alleenPortemonnee, ontdubbel: ontdubbel,
     laad: laad, sleutel: sleutel, ink: ink, MELDING_UIT: MELDING_UIT, MELDING_PEIL_UIT: MELDING_PEIL_UIT, MELDING_PEIL_LEEG: MELDING_PEIL_LEEG

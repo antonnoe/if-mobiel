@@ -44,6 +44,13 @@
     return uit;
   }
 
+  // Alleen de tegels van bepaalde soorten (de Nieuws-tab houdt van de oude stroom alleen "infofrankrijk" en
+  // "verenigingen"; tijdelijk, 28-11-2026, tot die rubrieken ook uit Nieuwsvoorziening komen).
+  function alleenSoorten(tegels, soorten) {
+    const ok = soorten || [];
+    return (tegels || []).filter(function (t) { return t && ok.indexOf(t.soort) >= 0; });
+  }
+
   // Veel naar weinig; gelijke aantallen houden de volgorde van de API. Tegels zonder berichten vallen weg.
   function sorteerOpAantal(tegels) {
     return (tegels || []).map(function (t, i) { return { t: t, i: i, n: (t.items || []).length }; })
@@ -165,7 +172,7 @@
   // Uniek per item en veilig als SVG-id.
   function patroonId(prefix, index) { return String(prefix || "nwp") + "-" + index; }
 
-  return { maakItems: maakItems, tegelsUitApi: tegelsUitApi, sorteerOpAantal: sorteerOpAantal, sorteerOpDatum: sorteerOpDatum,
+  return { maakItems: maakItems, tegelsUitApi: tegelsUitApi, alleenSoorten: alleenSoorten, sorteerOpAantal: sorteerOpAantal, sorteerOpDatum: sorteerOpDatum,
     stripSelectie: stripSelectie, tegelsVoorThema: tegelsVoorThema, stripAlleDoel: stripAlleDoel,
     nieuwsIdsVoorThema: nieuwsIdsVoorThema, huidigIndex: huidigIndex, nVanN: nVanN, alineas: alineas,
     ICONEN: ICONEN, NEUTRAAL: NEUTRAAL, beeldVoor: beeldVoor, chips: chips, lijstVoorFilter: lijstVoorFilter,

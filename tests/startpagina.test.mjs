@@ -116,5 +116,5 @@ test("geen lange streepjes en geen u-vormen in de nieuwe zichtbare teksten; serv
   assert.ok(!/[–—]/.test(tekst));
   assert.ok(sw.includes('"./startpagina-lib.js"'));
   assert.ok(html.includes('<script src="./startpagina-lib.js"></script>'));
-  assert.match(sw, /VERSIE = "2026-11-27-1"/);
+  assert.match(sw, /VERSIE = "2026-11-28-1"/);
 });

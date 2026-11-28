@@ -2153,7 +2153,7 @@ input::placeholder{color:#8D9396;font-weight:500;letter-spacing:0;opacity:1}
       <div style="{{ accentStijl }}"></div>
       <h1 style="font-family:'Source Serif 4',Georgia,serif;font-weight:500;font-size:27px;line-height:1.1;letter-spacing:-.015em;margin:7px 0 0">Nieuws</h1>
       <p style="font-size:13.5px;line-height:1.8em;color:#3D4346;margin:8px 0 0;text-wrap:pretty">{{ themaOmschr }}</p>
-      <p style="font-size:13px;line-height:1.8em;color:#5F6669;margin:4px 0 0;text-wrap:pretty">Tik op een bericht om het te lezen. Berichten van nieuws.infofrankrijk.com openen op die site in een nieuw tabblad; bij de andere berichten lees je alle berichten van dat onderwerp onder elkaar, met de bronnen erbij.</p>
+      <p style="font-size:13px;line-height:1.8em;color:#5F6669;margin:4px 0 0;text-wrap:pretty">Tik op een bericht om het hier te lezen, met de bronnen erbij. Berichten van de overheid openen op de officiële pagina in een nieuw tabblad.</p>
     </div>
     <sc-if value="{{ nwLaadt }}" hint-placeholder-val="{{ false }}">
     <div style="margin:16px 14px 0;padding:14px 15px;border-radius:13px;background:rgba(21,24,26,.04);font:600 12.5px/1.5 Mulish;color:#5F6669">Nieuws wordt opgehaald...</div>
@@ -2173,7 +2173,7 @@ input::placeholder{color:#8D9396;font-weight:500;letter-spacing:0;opacity:1}
           <span style="display:block;margin-top:6px;font:600 15px Poppins,system-ui,sans-serif;line-height:1.3;overflow-wrap:anywhere">{{ k.titel }}</span>
           <sc-if value="{{ k.heeftTekst }}" hint-placeholder-val="{{ true }}"><span style="display:block;margin-top:6px;font:500 13px/1.6 Mulish;color:#3D4346;overflow-wrap:anywhere">{{ k.tekst }}</span></sc-if>
           <span style="display:block;margin-top:8px;font:500 12.5px Mulish;color:#5F6669">{{ k.datum }}</span>
-          <span style="display:block;margin-top:4px;font:700 13px Mulish;color:#800000">Lees het bericht (nieuw tabblad) &rarr;</span>
+          <span style="display:block;margin-top:4px;font:700 13px Mulish;color:#800000">Open de officiële pagina (nieuw tabblad) &#8599;</span>
         </a>
         </sc-for>
       </div>
@@ -2188,11 +2188,13 @@ input::placeholder{color:#8D9396;font-weight:500;letter-spacing:0;opacity:1}
     <sc-if value="{{ nwToonTegels }}" hint-placeholder-val="{{ true }}">
     <div>
       <button onClick="{{ nwHero.open }}" style="display:block;width:calc(100% - 28px);margin:12px 14px 0;padding:0;text-align:left;border-radius:16px;background:#fff;border:1px solid rgba(21,24,26,.10);overflow:hidden;cursor:pointer;color:#15181A">
-        <div role="img" aria-label="{{ nwHero.alt }}" style="display:block;width:100%;aspect-ratio:358/168;background:{{ nwHero.bgGroot }} center/100% 100% no-repeat"></div>
+        <div role="img" aria-label="{{ nwHero.alt }}" style="display:block;width:100%;aspect-ratio:358/168;background-color:{{ nwHero.vlak }};background-image:{{ nwHero.bgGroot }};background-position:center;background-repeat:no-repeat;background-size:{{ nwHero.maat }}"></div>
         <span style="display:block;padding:14px 16px 16px">
           <span style="display:block;font:600 12px Mulish;letter-spacing:.08em;text-transform:uppercase;color:{{ nwHero.kleur }}">{{ nwHero.kicker }}</span>
           <span style="display:block;margin-top:6px;font:500 22px 'Source Serif 4',Georgia,serif;line-height:1.25;overflow-wrap:anywhere">{{ nwHero.titel }}</span>
           <span style="display:block;margin-top:8px;font:500 13px Mulish;color:#5F6669">{{ nwHero.meta }}</span>
+          <sc-if value="{{ nwHero.heeftPeil }}" hint-placeholder-val="{{ false }}"><span data-nw-peil="1" style="display:block;margin-top:6px;font:700 12.5px Mulish;color:#1B6B3A">{{ nwHero.peilTekst }}</span></sc-if>
+          <sc-if value="{{ nwHero.heeftCredit }}" hint-placeholder-val="{{ false }}"><span data-nw-credit="1" style="display:block;margin-top:6px;font:500 12px Mulish;color:#5F6669">{{ nwHero.credit }}</span></sc-if>
         </span>
       </button>
       <sc-if value="{{ nwHeeftRijen }}" hint-placeholder-val="{{ true }}">
@@ -2201,36 +2203,22 @@ input::placeholder{color:#8D9396;font-weight:500;letter-spacing:0;opacity:1}
         <div style="margin:0 14px;border-radius:16px;background:#fff;border:1px solid rgba(21,24,26,.10);overflow:hidden">
           <sc-for list="{{ nwRijen }}" as="r" hint-placeholder-count="4">
           <button onClick="{{ r.open }}" style="display:flex;gap:12px;width:100%;padding:12px;margin:0;border:0;border-bottom:1px solid rgba(21,24,26,.08);background:none;text-align:left;cursor:pointer;color:#15181A;min-height:100px">
-            <div role="img" aria-label="{{ r.alt }}" style="flex:none;width:76px;height:76px;border-radius:12px;background:{{ r.bgKlein }} center/100% 100% no-repeat"></div>
-            <span style="display:flex;flex-direction:column;gap:5px;flex:1;min-width:0"><span style="font:600 12px Mulish;letter-spacing:.08em;text-transform:uppercase;color:{{ r.kleur }}">{{ r.kicker }}</span><span style="font:600 14.5px Poppins,system-ui,sans-serif;line-height:1.3;overflow-wrap:anywhere">{{ r.titel }}</span><span style="font:500 12.5px Mulish;color:#5F6669">{{ r.meta }}</span></span>
+            <div role="img" aria-label="{{ r.alt }}" style="flex:none;width:76px;height:76px;border-radius:12px;background-color:{{ r.vlak }};background-image:{{ r.bgKlein }};background-position:center;background-repeat:no-repeat;background-size:{{ r.maat }}"></div>
+            <span style="display:flex;flex-direction:column;gap:5px;flex:1;min-width:0"><span style="font:600 12px Mulish;letter-spacing:.08em;text-transform:uppercase;color:{{ r.kleur }}">{{ r.kicker }}</span><span style="font:600 14.5px Poppins,system-ui,sans-serif;line-height:1.3;overflow-wrap:anywhere">{{ r.titel }}</span><span style="font:500 12.5px Mulish;color:#5F6669">{{ r.meta }}</span><sc-if value="{{ r.heeftPeil }}" hint-placeholder-val="{{ false }}"><span data-nw-peil="1" style="font:700 12.5px Mulish;color:#1B6B3A">{{ r.peilTekst }}</span></sc-if><sc-if value="{{ r.heeftCredit }}" hint-placeholder-val="{{ false }}"><span data-nw-credit="1" style="font:500 12px Mulish;color:#5F6669">{{ r.credit }}</span></sc-if></span>
           </button>
           </sc-for>
         </div>
       </div>
       </sc-if>
       <p style="margin:12px 18px 0;font:500 12.5px/1.5 Mulish;color:#5F6669">{{ nwBeeldNote }}</p>
-      <button onClick="{{ nwOpenArchief }}" style="display:flex;align-items:center;justify-content:space-between;gap:10px;width:calc(100% - 28px);margin:16px 14px 0;background:rgba(128,0,0,.04);border:1px solid rgba(128,0,0,.20);border-radius:16px;padding:0 15px;min-height:56px;cursor:pointer;color:#15181A">
-        <span style="font-family:Poppins,system-ui,sans-serif;font-weight:600;font-size:14.5px;line-height:1.25">{{ nwArchiefLabel }}</span>
-        <span style="font:700 13px Mulish;color:#800000">&rarr;</span>
-      </button>
+      <a data-nw-alles="1" href="{{ nwAlles.href }}" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:space-between;gap:10px;width:calc(100% - 28px);margin:16px 14px 0;background:rgba(128,0,0,.04);border:1px solid rgba(128,0,0,.20);border-radius:16px;padding:0 15px;min-height:56px;color:#15181A;text-decoration:none">
+        <span style="font-family:Poppins,system-ui,sans-serif;font-weight:600;font-size:14.5px;line-height:1.25">{{ nwAlles.tekst }}</span>
+        <span style="font:700 13px Mulish;color:#800000">&#8599;</span>
+      </a>
     </div>
     </sc-if>
     <sc-if value="{{ nwGeenBerichten }}" hint-placeholder-val="{{ false }}">
-    <div style="margin:16px 14px 0;padding:14px 15px;border-radius:13px;background:#fff;border:1px solid rgba(21,24,26,.10);font:500 13.5px/1.7 Mulish;color:#3D4346">Er staan nu geen berichten klaar.</div>
-    </sc-if>
-    <sc-if value="{{ nwVoorbeeld }}" hint-placeholder-val="{{ false }}">
-    <div>
-      <div style="padding:20px 18px 8px;font:700 12px Mulish;letter-spacing:.10em;text-transform:uppercase;color:#5F6669">Voorbeelden</div>
-      <div style="margin:0 14px;background:#fff;border:1px solid rgba(21,24,26,.10);border-radius:16px;overflow:hidden">
-        <sc-for list="{{ nwVoorbeeldItems }}" as="a" hint-placeholder-count="3">
-        <div style="padding:14px 15px;border-top:1px solid rgba(21,24,26,.06);color:#15181A">
-          <div style="font:700 14.5px/1.35 Mulish;text-wrap:pretty">{{ a.titel }}</div>
-          <div style="font:600 12px Mulish;color:#5F6669;margin-top:6px">{{ a.meta }}</div>
-        </div>
-        </sc-for>
-      </div>
-      <button onClick="{{ nwOpnieuw }}" style="margin:12px 14px 0;min-height:48px;padding:0 18px;border-radius:13px;border:1px solid rgba(128,0,0,.25);background:#fff;color:#800000;font:700 13.5px Mulish;cursor:pointer">Opnieuw proberen</button>
-    </div>
+    <div style="margin:16px 14px 0;padding:14px 15px;border-radius:13px;background:#fff;border:1px solid rgba(21,24,26,.10);font:500 13.5px/1.7 Mulish;color:#3D4346">{{ nwLeegTekst }}</div>
     </sc-if>
     <div style="margin:16px 14px 0;padding:13px 15px;border-radius:13px;background:rgba(21,24,26,.04);font:500 12px/1.7 Mulish;color:#3D4346">{{ nwNote }}</div>
     <div style="height:26px"></div>
@@ -2243,21 +2231,19 @@ input::placeholder{color:#8D9396;font-weight:500;letter-spacing:0;opacity:1}
       <span style="font:700 12.5px/1.25 Mulish;color:#3D4346;min-width:0;text-wrap:pretty">{{ nwKop }}</span>
       <span style="font:800 12px Mulish;color:#800000;flex:none;padding:5px 10px;border-radius:999px;background:rgba(128,0,0,.08)">{{ nwNr }}</span>
     </div>
-    <sc-if value="{{ nwListLaadt }}" hint-placeholder-val="{{ false }}">
-    <div style="margin:16px 14px 0;padding:14px 15px;border-radius:13px;background:rgba(21,24,26,.04);font:600 12.5px/1.5 Mulish;color:#5F6669">De berichten worden opgehaald...</div>
-    </sc-if>
-    <sc-if value="{{ nwListFout }}" hint-placeholder-val="{{ false }}">
-    <div style="margin:16px 14px 0;padding:14px 15px;border-radius:13px;background:#fff;border:1px solid rgba(21,24,26,.10)">
-      <div style="font:500 13.5px/1.7 Mulish;color:#3D4346">De berichten konden niet worden opgehaald.</div>
-      <button onClick="{{ nwListOpnieuw }}" style="margin-top:8px;min-height:48px;padding:0 18px;border-radius:13px;border:1px solid rgba(128,0,0,.25);background:#fff;color:#800000;font:700 13.5px Mulish;cursor:pointer">Opnieuw proberen</button>
-    </div>
-    </sc-if>
     <sc-for list="{{ nwBerichten }}" as="b" hint-placeholder-count="2">
     <div data-nwb="{{ b.idx }}" style="scroll-margin-top:52px">
       <div style="background:#fff;border:1px solid rgba(21,24,26,.10);border-radius:16px;margin:14px 14px 0;padding:16px 17px">
         <div style="font:800 11.5px Mulish;letter-spacing:.04em;color:#800000">{{ b.kicker }}</div>
         <h2 style="font-family:'Source Serif 4',Georgia,serif;font-weight:500;font-size:20px;line-height:1.25;margin:7px 0 0;text-wrap:pretty;overflow-wrap:anywhere">{{ b.titel }}</h2>
         <div style="font:600 12px/1.5 Mulish;color:#5F6669;margin-top:6px">{{ b.meta }}</div>
+        <sc-if value="{{ b.heeftBeeld }}" hint-placeholder-val="{{ false }}">
+        <figure data-nw-beeld="1" style="margin:12px 0 0;padding:0">
+          <img src="{{ b.beeldSrc }}" alt="{{ b.beeldAlt }}" loading="lazy" onError="{{ b.beeldFout }}" style="display:block;width:100%;aspect-ratio:358/168;object-fit:contain;background:#faf7f4;border-radius:12px">
+          <sc-if value="{{ b.isIllustratie }}" hint-placeholder-val="{{ false }}"><figcaption data-nw-credit="1" style="margin-top:6px;font:500 12px/1.5 Mulish;color:#5F6669">{{ b.beeldCredit }}</figcaption></sc-if>
+          <sc-if value="{{ b.isFoto }}" hint-placeholder-val="{{ false }}"><figcaption data-nw-credit="1" style="margin-top:6px;font:500 12px/1.5 Mulish;color:#5F6669">Foto: <a href="{{ b.fotoMakerUrl }}" target="_blank" rel="noopener" style="color:#5F6669;text-decoration:underline">{{ b.fotoMaker }}</a> via <a href="{{ b.fotoBronUrl }}" target="_blank" rel="noopener" style="color:#5F6669;text-decoration:underline">Unsplash</a></figcaption></sc-if>
+        </figure>
+        </sc-if>
         <div style="margin-top:12px">
           <sc-for list="{{ b.alineas }}" as="p" hint-placeholder-count="2">
           <p style="font-size:14.5px;line-height:1.8em;color:#3D4346;margin:0 0 12px;text-wrap:pretty">{{ p.tekst }}</p>
@@ -2281,6 +2267,13 @@ input::placeholder{color:#8D9396;font-weight:500;letter-spacing:0;opacity:1}
           <div style="padding:11px 13px;border-radius:11px;background:rgba(21,24,26,.04);font:500 12px/1.7 Mulish;color:#3D4346;text-wrap:pretty">De volledige tekst is nu niet beschikbaar. Je leest de samenvatting; de bronnen staan hieronder.</div>
           </sc-if>
         </div>
+        <sc-if value="{{ b.heeftPeil }}" hint-placeholder-val="{{ false }}">
+        <div style="display:flex;flex-direction:column;gap:2px">
+          <sc-for list="{{ b.peil }}" as="q" hint-placeholder-count="1">
+          <a data-nw-peil="1" href="{{ q.href }}" target="_blank" rel="noopener" style="display:flex;align-items:center;min-height:44px;font:700 13px Mulish;color:#1B6B3A;text-decoration:none">{{ q.tekst }} &#8599;</a>
+          </sc-for>
+        </div>
+        </sc-if>
         <sc-if value="{{ b.klaar }}" hint-placeholder-val="{{ false }}">
         <div>
           <div style="padding:14px 0 8px;font:600 12px Mulish;letter-spacing:.10em;text-transform:uppercase;color:#5F6669">{{ b.bronKop }}</div>
@@ -4423,9 +4416,10 @@ input::placeholder{color:#8D9396;font-weight:500;letter-spacing:0;opacity:1}
 <script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:412,&quot;height&quot;:880},&quot;brandNiveau&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;geen&quot;,&quot;matig&quot;,&quot;hoog&quot;,&quot;zeer hoog&quot;,&quot;extreem&quot;],&quot;default&quot;:&quot;zeer hoog&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Veiligheid&quot;}}">
 const API = "https://nlfr-berichten.vercel.app/api/berichten";
 const NIEUWS_API = "https://nlfr-menu.vercel.app/api/actueel";
-// De redactieteksten en volledige bronnenlijsten van de artikelen in Actueel (CORS open voor infopoche.fr).
+// Alleen nog voor de tegels "Nederlandse verenigingen" en "Laatste updates op Infofrankrijk" in de Nieuws-tab (tijdelijk, 28-11-2026):
+// NIEUWS_API levert die tegels, TEKST_API hun teksten en bronnen. Al het andere nieuws komt uit Nieuwsvoorziening (IfNv).
+const NIEUWS_TEGEL_SOORTEN = ["infofrankrijk", "verenigingen"];
 const TEKST_API = "https://nlfr-menu.vercel.app/api/actueel-tekst";
-const ARCHIEF_API = "https://nlfr-menu.vercel.app/api/actueel-archief";
 // De volledige reactiedraad van één bericht, gelezen van de berichtpagina zelf.
 // /api/berichten levert alleen wat de activiteitenfeed van een paar dagen kent.
 const DRAAD_API = "https://nlfr-berichten.vercel.app/api/reacties";
@@ -4492,13 +4486,6 @@ const CAT = [
 ];
 
 // Voorbeeldlijst voor als de nieuwsroute niet bereikbaar is: zichtbaar, maar niet aantikbaar.
-const ACTUEEL = [{id:"voorbeeld", label:"Voorbeelden", items:[
-  {voorbeeld:true, titel:"Aangiftetermijnen per departement bekend", meta:"voorbeeld · belastingen"},
-  {voorbeeld:true, titel:"Nieuwe regels voor verhuur van gîtes per 1 januari", meta:"voorbeeld · wonen"},
-  {voorbeeld:true, titel:"Météo-France verlengt hittewaarschuwing in het zuiden", meta:"voorbeeld · veiligheid"},
-  {voorbeeld:true, titel:"Café Jeudi: vragenuur over de Carte Vitale", meta:"voorbeeld · gemeenschap"}
-]}];
-
 function dagDatum(d){
   if (!d) return "";
   const t = new Date(d); if (isNaN(t)) return "";
@@ -4843,8 +4830,8 @@ class Component extends DCLogic {
     menu:false, q:"", copied:null,
     spStatus:"", spLijst:[], spT0:0, spNu:0, spFout:0, tkStatus:"", tkItems:[], tkToon:20, tkFout:0, kaQ:"", kaBron:"alles", kaZocht:"", kaStatus:"", kaSoort:"", kaItems:[], kaTotaal:0, kaPagina:0, kaMeerStatus:"", kaKort:false, kaDraad:null, kaMeld:"", kaGemeld:false, kaChatAan:false, kaChatV:"", kaChatVraag:"", kaChatStatus:"", kaChatSoort:"", kaChatData:null, kaChatPrev:null, kaChatN:0, kaChatKort:false, brStatus:"", brSoort:"", brData:null, vdRegels:[], vdNaamdag:"", vdMaan:null, kalStatus:"", kalItems:[], kalRubr:[], kalVandaag:"", kalAuto:"", kalRubriek:"alles", kalWeergave:"maand", kalGekozen:"", kalVensters:[], kalNav:"", mdKeuze:null, mdRStatus:"", mdMelding:"", mdBezig:false, mdPerm:"", kalAbo:false, kalLooptOpen:false, kalItem:null, kalIdStatus:"", kalWil:null, geoStatus:"", geoWaar:"", toolQuery:"", toolStart:null, gm:{pc:"", status:"", communes:[], adressen:[], gemeente:null, kaarten:{}, zocht:"", vlc:""}, hyPc:"", hyStatus:"", hyItems:[], hyTotaal:0, hyOffset:0, hyRuw:0, hyZocht:"",
     lopNieuws:[], ifTotaal:null, gemTab:"ber", gemFilter:"alles", openPost:null, posts:[], live:false, laden:true, fout:false, tool:null, lastVisit:null,
-    antwoorden:{}, muur:false, favs:[], from:"hub", nieuws:[], nieuwsStatus:"leeg", archiefAantal:null, archief:{status:"leeg", items:[], teksten:{}},
-    teksten:null, tekstStatus:"", groteTekst:false, nwTegel:null, nwFilter:"alles", nv:{alles:{s:"leeg", items:[]}, peil:{s:"leeg", items:[]}}, nwKlaar:{}, nwNu:0, nwTerug:null, nwVanStrook:false,
+    antwoorden:{}, muur:false, favs:[], from:"hub", nieuws:[], nieuwsStatus:"leeg",
+    teksten:null, tekstStatus:"", groteTekst:false, nwTegel:null, nwFilter:"alles", nv:{alles:{s:"leeg", items:[]}, overheid:{s:"leeg", items:[]}}, nvTekst:{}, nwKlaar:{}, nwNu:0, nwTerug:null, nwVanStrook:false,
     cat:null, catFout:false, bj:null, vr:null, vrAan:false, keuze:{aan:[], uit:[]}, postcode:null, plaats:"", vraagPostcode:false, pcInfo:false, pcInvoer:"", fbOpen:false, fbNaam:"", fbOnderdeel:"", fbTool:"", fbBericht:"", fbToestel:null, fbEmail:"", fbAkkoord:false, fbWeb:"", fbStatus:"", fbFout:"", vgFase:"voorbereiding", zoSectie:"nu",
     en:{zone:"med", boven800m:"nee", houseType:"pavillon", period:"y48_74", m2:120, reno:[], heating:"elec", usage:"permanent"},
     enEngine:"idle", enBerekend:false, enUitleg:false,
@@ -5609,15 +5596,16 @@ class Component extends DCLogic {
     this._nwP = fetch(NIEUWS_API).then(r => r.ok ? r.json() : Promise.reject(new Error("status " + r.status)))
       .then(d => {
         const u = NieuwsLib.tegelsUitApi(d);
-        if (!u.tegels.length) throw new Error("leeg");
-        this.setState({nieuws:u.tegels, archiefAantal:u.archiefAantal, nieuwsStatus:"klaar"});
+        const tegels = NieuwsLib.alleenSoorten(u.tegels, NIEUWS_TEGEL_SOORTEN);
+        if (!tegels.length) throw new Error("leeg");
+        this.setState({nieuws:tegels, nieuwsStatus:"klaar"});
       })
       .catch(() => { this._nwP = null; this.setState({nieuwsStatus:"mislukt"}); });
     return this._nwP;
   }
-  // Berichten van nieuws.infofrankrijk.com (nieuwsvoorziening-lib.js): een aanvulling naast de stroom van nlfr-menu.
-  // Twee lijsten ("alles" en "peil" = Raakt je portemonnee), elk met eigen laadtoken; een mislukte aanvraag laat de
-  // rest van het scherm ongemoeid. Automatisch alleen vanuit "leeg"; opnieuw proberen gaat via de knop.
+  // Nieuws uit Nieuwsvoorziening (nieuwsvoorziening-lib.js, besluit 26-11-2026: de enige nieuwsmotor). Twee lijsten:
+  // "alles" (pers; "Raakt je portemonnee" is daar een filter op) en "overheid", elk met een eigen laadtoken.
+  // Valt de bron weg, dan een melding met "Opnieuw proberen"; er is bewust geen terugval op een andere stroom.
   nvLaad(soort, opnieuw){
     const Nv = window.IfNv, Nav = window.IfNav;
     if (!Nv || typeof fetch !== "function") { if (this.state.nv[soort].s === "leeg") this.setState({nv:{...this.state.nv, [soort]:{s:"mislukt", items:[]}}}); return; }
@@ -5627,9 +5615,25 @@ class Component extends DCLogic {
     const tel = this._nvTel[soort] || (this._nvTel[soort] = Nav.maakTeller());
     const tok = tel.volgende();
     this.setState({nv:{...this.state.nv, [soort]:{s:"laden", items:[]}}});
-    Nv.laad(fetch, {peil: soort === "peil"})
+    (soort === "overheid" ? Nv.laadOverheid(fetch) : Nv.laadNieuws(fetch))
       .then(items => { if (tel.actueel(tok)) this.setState({nv:{...this.state.nv, [soort]:{s:"klaar", items}}}); })
       .catch(() => { if (tel.actueel(tok)) this.setState({nv:{...this.state.nv, [soort]:{s:"mislukt", items:[]}}}); });
+  }
+  // De volledige tekst van één bericht (/api/nieuws/<id>), pas als het in beeld komt. Per bericht een eigen status.
+  nvTekstLaad(id, opnieuw){
+    const Nv = window.IfNv;
+    const nu = (this.state.nvTekst || {})[id];
+    if (!Nv || typeof fetch !== "function") return;
+    if (nu && (nu.s === "laden" || (nu.s === "klaar" && !opnieuw))) return;
+    const zet = w => this.setState(s => ({nvTekst:{...s.nvTekst, [id]:w}}));
+    zet({s:"laden"});
+    Nv.laadDetail(fetch, id).then(item => zet({s:"klaar", item})).catch(() => zet({s:"mislukt"}));
+  }
+  // Laadt wat bij de geopende leespagina hoort voor de berichten die in beeld zijn (of komen).
+  nwLaadInhoud(){
+    const st = this.state;
+    if (st.nwTegel === "nv") { this.nwLijst().forEach(a => { if (st.nwKlaar[a.key]) this.nvTekstLaad(a.nvId); }); return; }
+    this.laadTeksten();
   }
   // De redactieteksten komen in één keer binnen (de levering kent geen route per artikel), lui zodra
   // de eerste berichten in beeld komen, en blijven dan in het geheugen. Mislukt het, dan volgt een
@@ -5644,24 +5648,19 @@ class Component extends DCLogic {
       })
       .catch(() => { this._tekstP = null; this.setState({tekstStatus:"mislukt"}); });
   }
-  // Het archief heeft een eigen levering met de artikelen en hun teksten (sleutel "archief/<id>").
-  laadArchief(){
-    if (this._arP) return;
-    this.setState({archief:{status:"laden", items:[], teksten:{}}});
-    this._arP = fetch(ARCHIEF_API).then(r => r.ok ? r.json() : Promise.reject(new Error("status " + r.status)))
-      .then(d => {
-        const items = NieuwsLib.maakItems({id:"archief"}, d && d.artikelen);
-        if (!items.length) throw new Error("leeg");
-        this.setState({archief:{status:"klaar", items, teksten:(d && d.teksten) || {}}});
-      })
-      .catch(() => { this._arP = null; this.setState({archief:{status:"mislukt", items:[], teksten:{}}}); });
-  }
   nwLijst(){
     const st = this.state;
     if (!st.nwTegel) return [];
-    if (st.nwTegel === "archief") return st.archief.items;
+    if (st.nwTegel === "nv") return this.nvLijst();
     const t = st.nieuws.find(x => x.id === st.nwTegel);
     return t ? t.items : [];
+  }
+  // De berichten van de leespagina "nv": de lijst van het gekozen filter (alles of portemonnee), in de vorm van de leesitems.
+  nvLijst(){
+    const st = this.state, Nv = window.IfNv;
+    if (!Nv || st.nv.alles.s !== "klaar") return [];
+    const items = st.nwFilter === "peil" ? Nv.portemonneeLijst(st.nv.alles.items) : st.nv.alles.items;
+    return items.map(i => ({...i, key:"nv/" + i.id, nvId:i.id}));
   }
   nwScrollTop(){ const e = document.getElementById("ifm-scroll"); if (e) e.scrollTop = 0; }
   openNieuwsOverzicht(vanaf){
@@ -5673,7 +5672,7 @@ class Component extends DCLogic {
   // `vanaf`: komt de lezer uit een nieuwsstrook, dan brengt de terugknop hem daar weer heen.
   openLees(tegelId, key, vanaf){
     const st = this.state;
-    const lijst = tegelId === "archief" ? st.archief.items : ((st.nieuws.find(x => x.id === tegelId) || {}).items || []);
+    const lijst = tegelId === "nv" ? this.nvLijst() : ((st.nieuws.find(x => x.id === tegelId) || {}).items || []);
     let idx = key ? lijst.findIndex(a => a.key === key) : 0;
     if (idx < 0) idx = 0;
     const klaar = {};
@@ -5683,8 +5682,7 @@ class Component extends DCLogic {
     this.setState({screen:"nieuws", nwTegel:tegelId, nwKlaar:klaar, nwNu:idx, q:"", tool:null,
       nwVanStrook: !!vanaf, nwTerug: vanaf ? {screen:st.screen, themaId:st.themaId, from:st.from} : (st.screen === "nieuws" ? st.nwTerug : null)});
     if (idx === 0) setTimeout(() => this.nwScrollTop(), 0);
-    this.laadTeksten();
-    if (tegelId === "archief") this.laadArchief();
+    setTimeout(() => this.nwLaadInhoud(), 0);
   }
   nwTerugKnop(){
     const st = this.state, t = st.nwTerug;
@@ -5704,6 +5702,7 @@ class Component extends DCLogic {
     const st = this.state;
     if (st.screen === "nieuws" && !st.nwTegel && (st.nieuwsStatus === "leeg")) this.loadNieuws();
     if (st.screen === "nieuws" && !st.nwTegel && st.nv.alles.s === "leeg") this.nvLaad("alles");
+    if (st.screen === "nieuws" && !st.nwTegel && st.nwFilter === "overheid" && st.nv.overheid.s === "leeg") this.nvLaad("overheid");
     const root = document.getElementById("ifm-scroll");
     const lees = st.screen === "nieuws" && !!st.nwTegel && !!root;
     if (!lees) {
@@ -5734,7 +5733,7 @@ class Component extends DCLogic {
           const i = Number(e.target.getAttribute("data-nwb"));
           if (lijst[i] && !this.state.nwKlaar[lijst[i].key]) nieuw[lijst[i].key] = true;
         });
-        if (Object.keys(nieuw).length) { this.setState({nwKlaar:{...this.state.nwKlaar, ...nieuw}}); this.laadTeksten(); }
+        if (Object.keys(nieuw).length) this.setState({nwKlaar:{...this.state.nwKlaar, ...nieuw}}, () => this.nwLaadInhoud());
       }, {root, rootMargin:"700px 0px"}) : null;
       root.querySelectorAll("[data-nwb]").forEach(e => { e.__nwo = null; });
     }
@@ -5743,7 +5742,7 @@ class Component extends DCLogic {
       // Zonder IntersectionObserver: alles meteen tonen, liever lezen dan wachten.
       this._nwZonderIo = true;
       const alle = {}; this.nwLijst().forEach(a => { alle[a.key] = true; });
-      this.setState({nwKlaar:alle}); this.laadTeksten();
+      this.setState({nwKlaar:alle}, () => this.nwLaadInhoud());
     }
     if (this._nwNaar != null) {
       const i = this._nwNaar; this._nwNaar = null;
@@ -9135,105 +9134,167 @@ class Component extends DCLogic {
     const st = this.state;
     return st.nwTegel === "archief" ? (st.archief.teksten || {})[key] : (st.teksten || {})[key];
   }
-  // Overzicht met themabeeld (besluit 2): filterchips, eerste bericht groot, de rest als lijst. Kleur en
-  // pictogram per thema komen uit modules.json (`nieuwsBeeld`) via NieuwsLib.beeldVoor; onbekend = neutraal.
+  // Overzicht van de Nieuws-tab. Filterchips: Alles (pers uit Nieuwsvoorziening), Raakt je portemonnee (filter daarop), Overheid
+  // (eigen stroom) en, tijdelijk, de tegels Nederlandse verenigingen en Laatste updates op Infofrankrijk uit nlfr-menu.
+  // Eerste bericht groot, de rest als lijst; bij Overheid kaartjes die op de officiële pagina openen.
   nwOverzichtVals(){
-    const st = this.state, Lb = NieuwsLib, cat = st.cat || {};
-    // Keuze "Raakt je portemonnee" (nwFilter "peil") staat naast de tegels van de oude stroom; die tegels zijn er pas als die stroom klaar is.
-    const peil = st.nwFilter === "peil";
+    const st = this.state, Lb = NieuwsLib, Nv = window.IfNv, cat = st.cat || {};
+    const op = st.screen === "nieuws" && !st.nwTegel;
     const oudKlaar = st.nieuwsStatus === "klaar";
+    const tegelIds = oudKlaar ? st.nieuws.map(t => t.id) : [];
+    const f = st.nwFilter;
+    const modus = f === "peil" ? "peil" : f === "overheid" ? "overheid" : (tegelIds.indexOf(f) >= 0 ? "tegel" : "alles");
     const chipStijl = aan => aan
       ? "display:flex;align-items:center;height:36px;padding:0 14px;border-radius:18px;background:#800000;color:#fff;font:700 13px Mulish;white-space:nowrap"
       : "display:flex;align-items:center;height:36px;padding:0 14px;border-radius:18px;background:#fff;border:1px solid rgba(21,24,26,.12);color:#15181A;font:600 13px Mulish;white-space:nowrap";
-    const filter = oudKlaar && !peil ? Lb.geldigFilter(st.nieuws, st.nwFilter) : "alles";
-    const portemonneeChip = {label:"Raakt je portemonnee", aan:peil, stijl:chipStijl(peil), kies: () => { this.setState({nwFilter:"peil"}); this.nvLaad("peil"); }};
-    const gewoneChips = (oudKlaar ? Lb.chips(st.nieuws) : [{id:"alles", label:"Alles"}]).map(c => ({label:c.label, aan:!peil && c.id === filter, stijl:chipStijl(!peil && c.id === filter),
-        kies: () => this.setState({nwFilter:c.id})}));
-    // De portemonneechip staat direct na "Alles", zodat hij zonder zijwaarts scrollen zichtbaar is.
-    const nwChips = gewoneChips.slice(0, 1).concat([portemonneeChip], gewoneChips.slice(1));
-    if (st.screen !== "nieuws" || st.nwTegel || !oudKlaar) return {nwChips: st.screen === "nieuws" && !st.nwTegel ? nwChips : [], nwHero:{}, nwRijen:[], nwHeeftRijen:false, nwBeeldNote:""};
+    const chip = (id, label) => ({label, aan: id === (modus === "tegel" ? f : modus), stijl: chipStijl(id === (modus === "tegel" ? f : modus)),
+      kies: () => { this.setState({nwFilter:id}); if (id === "overheid") this.nvLaad("overheid"); }});
+    const chips = [chip("alles", "Alles"), chip("peil", "Raakt je portemonnee"), chip("overheid", "Overheid")]
+      .concat(oudKlaar ? Lb.sorteerOpAantal(st.nieuws).map(t => chip(t.id, t.label)) : []);
+    const leegVals = {nwChips: op ? chips : [], nwHero:{}, nwRijen:[], nwHeeftRijen:false, nwBeeldNote:"", nwToonTegels:false, nwLaadt:false, nwGeenBerichten:false, nwLeegTekst:"",
+      nwNote:"", nwAlles:{href:"", tekst:""}};
+    if (!op) return leegVals;
+    const hoofd = t => t ? t.charAt(0).toUpperCase() + t.slice(1) : "";
     const MAX = 25;
-    const alle = Lb.lijstVoorFilter(st.nieuws, filter, 0);
-    const lijst = alle.slice(0, MAX);
-    const beeld = (a, i, voorvoegsel) => {
-      const b = Lb.beeldVoor(a.thema, cat.nieuwsBeeld, cat.themas);
-      const pid = Lb.patroonId(voorvoegsel, i);
-      // Themabeeld als data-URI-achtergrond: een path-attribuut d met een hole in de template geeft bij het parseren van de pagina
-      // een consolefout zolang de waarde er nog niet is.
-      const svg = (w, h, vlak, r, cx, cy, tf, sw, ps, pr) => "data:image/svg+xml," + encodeURIComponent(
-        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + w + ' ' + h + '"><defs><pattern id="p" width="' + ps + '" height="' + ps + '" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="' + pr + '" fill="' + b.kleur + '" opacity=".22"/></pattern></defs>'
-        + '<rect width="' + w + '" height="' + h + '" fill="' + b.tint + '"/><rect width="' + w + '" height="' + h + '" fill="url(#p)"/>'
-        + (r ? '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="' + b.kleur + '" opacity=".12"/>' : "")
-        + '<path d="' + b.d + '" fill="none" stroke="' + b.kleur + '" stroke-width="' + sw + '" stroke-linecap="round" stroke-linejoin="round" transform="' + tf + '"/></svg>');
-      return {pid, bgGroot:'url("' + svg(358, 168, 0, 74, 262, 84, "translate(182 4) scale(2.1)", 2.3, 14, 1.3) + '")',
-        bgKlein:'url("' + svg(76, 76, 0, 0, 0, 0, "translate(7 7) scale(.82)", 4.8, 10, 1) + '")', kleur:b.kleur, tint:b.tint,
-        alt:"Themabeeld " + String(a.tegelLabel || "nieuws").toLowerCase(),
-        kicker:String(a.tegelLabel || a.themaLabel || "Nieuws").replace(/&/g, "en"),
-        titel:a.titel, meta:(a.datum ? dagDatum(a.datum) : "") + (a.datum ? " · " : "") + "Redactie",
-        open:() => this.openLees(a.tegelId, a.key, false)};
-    };
-    const items = lijst.map((a, i) => beeld(a, i, "nwp"));
+    let items = [], note = "", beeldNote = "", laadt = false, leegTekst = "Er staan nu geen berichten klaar.";
+    if (modus === "tegel") {
+      const alle = Lb.lijstVoorFilter(st.nieuws, f, 0);
+      items = alle.slice(0, MAX).map((a, i) => {
+        const b = Lb.beeldVoor(a.thema, cat.nieuwsBeeld, cat.themas);
+        // Themabeeld als data-URI-achtergrond: een path-attribuut d met een hole in de template geeft bij het parseren van de pagina
+        // een consolefout zolang de waarde er nog niet is.
+        const svg = (w, h, r, cx, cy, tf, sw, ps, pr) => "data:image/svg+xml," + encodeURIComponent(
+          '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + w + ' ' + h + '"><defs><pattern id="p" width="' + ps + '" height="' + ps + '" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="' + pr + '" fill="' + b.kleur + '" opacity=".22"/></pattern></defs>'
+          + '<rect width="' + w + '" height="' + h + '" fill="' + b.tint + '"/><rect width="' + w + '" height="' + h + '" fill="url(#p)"/>'
+          + (r ? '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="' + b.kleur + '" opacity=".12"/>' : "")
+          + '<path d="' + b.d + '" fill="none" stroke="' + b.kleur + '" stroke-width="' + sw + '" stroke-linecap="round" stroke-linejoin="round" transform="' + tf + '"/></svg>');
+        return {bgGroot:'url("' + svg(358, 168, 74, 262, 84, "translate(182 4) scale(2.1)", 2.3, 14, 1.3) + '")',
+          bgKlein:'url("' + svg(76, 76, 0, 0, 0, "translate(7 7) scale(.82)", 4.8, 10, 1) + '")', maat:"100% 100%", vlak:"transparent", kleur:b.kleur,
+          alt:"Themabeeld " + String(a.tegelLabel || "nieuws").toLowerCase(),
+          kicker:String(a.tegelLabel || a.themaLabel || "Nieuws").replace(/&/g, "en"),
+          titel:a.titel, meta:(a.datum ? dagDatum(a.datum) : "") + (a.datum ? " · " : "") + "Redactie",
+          heeftCredit:false, credit:"", heeftPeil:false, peilTekst:"",
+          open:() => this.openLees(a.tegelId, a.key, false)};
+      });
+      beeldNote = "Beelden zijn eigen themaillustraties, geen persfoto's." + (alle.length > MAX ? " Je ziet de " + MAX + " nieuwste berichten." : "");
+      note = "Berichten van Nederlandse verenigingen en van Infofrankrijk, samengesteld door de redactie van Nederlanders.fr. De bronnen staan onder elk bericht.";
+    } else if (modus === "alles" || modus === "peil") {
+      const l = st.nv.alles;
+      laadt = l.s === "leeg" || l.s === "laden";
+      const lijst = l.s === "klaar" && Nv ? (modus === "peil" ? Nv.portemonneeLijst(l.items) : l.items) : [];
+      items = lijst.slice(0, MAX).map(a => {
+        const bd = a.beeld;
+        const p = a.peil[0];
+        return {bgGroot: bd ? 'url("' + bd.src + '")' : "none", bgKlein: bd ? 'url("' + bd.src + '")' : "none", maat:"contain", vlak:"#faf7f4", kleur:"#800000",
+          alt: bd ? (bd.foto ? "Foto bij het bericht" : "Illustratie bij het bericht") : "Geen beeld",
+          kicker:hoofd(a.categorie) || "Nieuws", titel:a.titel, meta:(a.datum ? dagDatum(a.datum) + " · " : "") + "Redactie",
+          heeftCredit:!!bd, credit: bd ? bd.tekst : "", heeftPeil:!!p, peilTekst: p ? "Raakt PEIL: " + p.naam : "",
+          open:() => this.openLees("nv", "nv/" + a.id, false)};
+      });
+      if (modus === "peil") leegTekst = Nv ? Nv.MELDING_PEIL_LEEG : "";
+      beeldNote = "Illustraties zijn eigen werk van Communities Abroad. Soms staat er een foto van Unsplash, met vermelding van de fotograaf.";
+      note = "Nieuws over Frankrijk voor Nederlanders en Belgen, in eigen woorden samengesteld uit meerdere bronnen. De bronnen staan onder elk bericht.";
+    } else {
+      laadt = st.nv.overheid.s === "leeg" || st.nv.overheid.s === "laden";
+      note = "Berichten van Franse en Nederlandse overheidssites, kort samengevat. Een tik opent de officiële pagina.";
+      leegTekst = "Er staan nu geen berichten van de overheid klaar.";
+    }
+    const klaar = modus === "overheid" ? st.nv.overheid.s === "klaar" : modus === "tegel" ? true : st.nv.alles.s === "klaar";
+    const heeftKaarten = modus === "overheid" && st.nv.overheid.s === "klaar" && st.nv.overheid.items.length > 0;
     return {
-      nwChips,
+      nwChips: chips,
       nwHero: items[0] || {},
       nwRijen: items.slice(1),
       nwHeeftRijen: items.length > 1,
-      nwBeeldNote: "Beelden zijn eigen themaillustraties, geen persfoto's." + (alle.length > MAX ? " Je ziet de " + MAX + " nieuwste berichten; kies een onderwerp voor de rest." : "")
+      nwBeeldNote: beeldNote,
+      nwToonTegels: items.length > 0,
+      nwLaadt: laadt,
+      nwGeenBerichten: klaar && !items.length && !heeftKaarten,
+      nwLeegTekst: leegTekst,
+      nwNote: note,
+      nwAlles: {href: Nv ? Nv.ALLES_URL : "", tekst: "Al het nieuws op nieuws.infofrankrijk.com"}
     };
   }
-  // Het blok met berichten van nieuws.infofrankrijk.com: bij "Alles" de nieuwste (zonder wat al in de oude stroom staat),
-  // bij "Raakt je portemonnee" alleen die berichten (de oude stroom is dan verborgen, dus geen ontdubbeling). Uitval geeft een
-  // gewone melding met "Opnieuw proberen"; de oude stroom blijft zichtbaar (bij de portemonnee-keuze ook, zolang er niets te tonen is).
+  // Foutmelding en overheidskaartjes. Uitval geeft een korte melding met "Opnieuw proberen"; er is geen terugval op een andere stroom.
   nvVals(){
-    const st = this.state, Nv = window.IfNv, Lb = NieuwsLib;
-    const leeg = {nvKaarten:[], nvToonKaarten:false, nvMelding:"", nvToonMelding:false, nvToonOpnieuw:false, nvKop:"", nvAanduiding:"", nvToonOud:true, nvOpnieuw:() => {}};
+    const st = this.state, Nv = window.IfNv;
+    const leeg = {nvKaarten:[], nvToonKaarten:false, nvMelding:"", nvToonMelding:false, nvToonOpnieuw:false, nvKop:"", nvAanduiding:"", nvOpnieuw:() => {}};
     if (!Nv || st.screen !== "nieuws" || st.nwTegel) return leeg;
-    const peil = st.nwFilter === "peil", soort = peil ? "peil" : "alles", lijst = st.nv[soort];
-    const oud = st.nieuwsStatus === "klaar" ? Lb.lijstVoorFilter(st.nieuws, "alles", 0) : [];
-    const items = lijst.s === "klaar" ? (peil ? lijst.items : Nv.ontdubbel(lijst.items, oud)).slice(0, peil ? Nv.MAX_KAARTEN_PEIL : Nv.MAX_KAARTEN_ALLES) : [];
-    const hoofd = t => t ? t.charAt(0).toUpperCase() + t.slice(1) : "";
-    const kaarten = items.map(b => ({
-      url:b.url, titel:b.titel, tekst:b.tekst, kicker:hoofd(b.categorie) || "Nieuws",
-      datum:b.datum ? dagDatum(b.datum) : "", heeftDatum:!!b.datum, heeftTekst:!!b.tekst
-    }));
-    const mislukt = lijst.s === "mislukt", laadt = lijst.s === "laden" || lijst.s === "leeg";
-    const geenPeil = peil && lijst.s === "klaar" && !items.length;
-    const melding = mislukt ? (peil ? Nv.MELDING_PEIL_UIT : Nv.MELDING_UIT) : geenPeil ? Nv.MELDING_PEIL_LEEG : (peil && laadt ? "Berichten worden opgehaald..." : "");
+    const f = st.nwFilter;
+    const soort = f === "overheid" ? "overheid" : (f === "peil" || st.nieuws.every(t => t.id !== f) ? "alles" : "");
+    if (!soort) return leeg;
+    const lijst = st.nv[soort];
+    const mislukt = lijst.s === "mislukt";
+    const kaarten = soort === "overheid" && lijst.s === "klaar" ? lijst.items.map(o => ({
+      url:o.url, titel:o.titel, tekst:o.tekst, kicker:o.themaNaam || "Overheid",
+      datum:[o.datum ? dagDatum(o.datum) : "", o.bron].filter(Boolean).join(" · "), heeftTekst:!!o.tekst
+    })) : [];
     return {
       nvKaarten:kaarten, nvToonKaarten:kaarten.length > 0,
-      nvKop: peil ? "Raakt je portemonnee" : "Nieuws van nieuws.infofrankrijk.com",
-      nvAanduiding: "Opent op nieuws.infofrankrijk.com (nieuw tabblad)",
-      nvMelding:melding, nvToonMelding:!!melding && !(laadt && !peil),
-      nvToonOpnieuw: mislukt,
-      nvToonOud: !peil || mislukt,
+      nvKop:"Van de overheid", nvAanduiding:"Opent op de officiële pagina (nieuw tabblad)",
+      nvMelding: mislukt ? (soort === "overheid" ? Nv.MELDING_OVERHEID_UIT : Nv.MELDING_NIEUWS_UIT) : "",
+      nvToonMelding: mislukt, nvToonOpnieuw: mislukt,
       nvOpnieuw:() => this.nvLaad(soort, true)
     };
   }
+  // Leespagina's: "nv" = berichten uit Nieuwsvoorziening (tekst via /api/nieuws/<id>), anders een tegel van nlfr-menu
+  // (alleen Nederlandse verenigingen en Infofrankrijk, tijdelijk).
   nwVals(){
-    const st = this.state, Lb = NieuwsLib;
+    const st = this.state, Lb = NieuwsLib, Nv = window.IfNv;
     const isNieuws = st.screen === "nieuws";
     const lees = isNieuws && !!st.nwTegel;
+    const isNv = lees && st.nwTegel === "nv";
     const klaar = st.nieuwsStatus === "klaar";
-    const gesorteerd = klaar ? Lb.sorteerOpAantal(st.nieuws) : [];
     const lijst = lees ? this.nwLijst() : [];
-    const tegel = lees && st.nwTegel !== "archief" ? st.nieuws.find(x => x.id === st.nwTegel) : null;
-    const aantalTekst = n => n + (n === 1 ? " bericht" : " berichten");
-    const ar = st.archief;
-    const zonderTekst = st.nwTegel === "archief" ? false : st.tekstStatus === "mislukt";
-    const heeftTekstData = st.nwTegel === "archief" ? ar.status === "klaar" : !!st.teksten;
+    const tegel = lees && !isNv ? st.nieuws.find(x => x.id === st.nwTegel) : null;
+    const zonderTekst = st.tekstStatus === "mislukt";
+    const heeftTekstData = !!st.teksten;
     const retry = () => { this._tekstP = null; this.setState({tekstStatus:"leeg"}); this.laadTeksten(); };
+    const hoofd = t => t ? t.charAt(0).toUpperCase() + t.slice(1) : "";
+    const leeg = {heeftBeeld:false, beeldSrc:"", beeldAlt:"", isIllustratie:false, isFoto:false, beeldCredit:"", fotoMaker:"", fotoMakerUrl:"", fotoBronUrl:"", beeldFout:() => {}, heeftPeil:false, peil:[]};
     const berichten = lijst.map((a, i) => {
       const isKlaar = !!st.nwKlaar[a.key];
-      const x = isKlaar && heeftTekstData ? this.nwTekstVan(a.key) : null;
+      const volgende = lijst[i + 1];
+      const bronRij = (b, href) => ({naam:String(b.naam || "Bron").replace(/\s+[—–]\s+/g, ", "), titel:b.titel || b.kop || "", datum:b.datum ? dagDatum(b.datum) : "", href:href || "", heeftLink:!!href,
+        leesLabel: href && window.IfArtikel && window.IfArtikel.isInApp(href) ? "Lees het origineel in de app" : "Lees het origineel (nieuw tabblad)"});
+      if (isNv) {
+        // Bericht uit Nieuwsvoorziening: lijst, bronnen en beeld zitten al in het lijstitem, alleen de tekst komt apart.
+        const t = (st.nvTekst || {})[a.nvId] || {};
+        const detail = t.s === "klaar" && t.item ? t.item : null;
+        const alineas = detail && detail.alineas.length ? detail.alineas : (isKlaar && t.s === "mislukt" && a.tekst ? [a.tekst] : []);
+        const bd = a.beeld;
+        const eigen = Nv.berichtUrl(a.id);
+        const bronnen = a.bronnen.map(b => bronRij(b, veiligeUrl(b.url)));
+        return {
+          ...leeg, idx: i, kicker: String(hoofd(a.categorie) || "Nieuws").toUpperCase(), titel: a.titel,
+          meta: "Redactie, automatisch samengesteld, bronnen onderaan" + (a.datum ? " · " + dagDatum(a.datum) : ""),
+          alineas: alineas.map(x => ({tekst:x})),
+          plaats: isKlaar && t.s !== "mislukt" && !detail, fout: isKlaar && t.s === "mislukt", opnieuw: () => this.nvTekstLaad(a.nvId, true), melding:false,
+          klaar: isKlaar && (!!detail || t.s === "mislukt"),
+          heeftBeeld: !!bd, beeldSrc: bd ? bd.src : "", beeldAlt: bd ? (bd.foto ? "Foto bij het bericht" : "Illustratie bij het bericht") : "",
+          isIllustratie: !!bd && !bd.foto, isFoto: !!bd && bd.foto, beeldCredit: bd ? bd.tekst : "",
+          fotoMaker: bd && bd.foto ? bd.tekst.replace(/^Foto: /, "").replace(/ via Unsplash$/, "") : "", fotoMakerUrl: bd ? bd.makerUrl : "", fotoBronUrl: bd ? bd.bronUrl : "",
+          beeldFout: ev => { try { ev.target.style.display = "none"; } catch (e) {} },
+          heeftPeil: a.peil.length > 0, peil: a.peil.map(p => ({tekst:"Raakt PEIL: " + p.naam, href:Nv.PEIL_URL})),
+          bronKop: "Bronnen (" + bronnen.length + ")", bronnen,
+          heeftVolgende: !!volgende, volgende: volgende ? "volgende: " + volgende.titel : "",
+          forum: () => {
+            const L = window.IfArtikel;
+            if (L) this.forumStart(L.forumTekst(a.titel, L.inkorten(alineas[0] || a.tekst, 280), eigen));
+          },
+          deel: () => this.deelStuk("nw:" + a.key, a.titel, eigen),
+          deelMld: st.deelMld && st.deelMld.k === "nw:" + a.key ? st.deelMld.t : ""
+        };
+      }
+      const x = isKlaar && heeftTekstData ? (st.teksten || {})[a.key] : null;
       const heeftTekst = !!(x && x.tekst && String(x.tekst).trim());
       const fout = isKlaar && zonderTekst && !heeftTekstData;
       const plaats = !heeftTekst && !fout && !(isKlaar && heeftTekstData);
       const bronnen = (x && Array.isArray(x.bronnen) && x.bronnen.length) ? x.bronnen
         : (a.bronNaam ? [{naam:a.bronNaam, titel:"", datum:a.bronDatum, url:a.url}] : []);
-      const label = (a.label || "Redactie NLFR, automatisch samengesteld, bronnen onderaan").replace(/\s+[\u2014\u2013]\s+/g, ", ");
-      const volgende = lijst[i + 1];
+      const label = (a.label || "Redactie NLFR, automatisch samengesteld, bronnen onderaan").replace(/\s+[—–]\s+/g, ", ");
       return {
-        idx: i,
+        ...leeg, idx: i,
         kicker: String((a.themaLabel || (tegel && tegel.label) || "")).toUpperCase(),
         titel: a.titel,
         meta: label + (a.datum ? " · " + dagDatum(a.datum) : ""),
@@ -9242,11 +9303,7 @@ class Component extends DCLogic {
         melding: isKlaar && heeftTekstData && !heeftTekst,
         klaar: isKlaar && heeftTekstData,
         bronKop: "Bronnen (" + bronnen.length + ")",
-        bronnen: bronnen.map(b => {
-          const href = veiligeUrl(b.url);
-          return {naam:String(b.naam || "Bron").replace(/\s+[\u2014\u2013]\s+/g, ", "), titel:b.titel || "", datum:b.datum ? dagDatum(b.datum) : "", href:href || "", heeftLink:!!href,
-            leesLabel: href && window.IfArtikel && window.IfArtikel.isInApp(href) ? "Lees het origineel in de app" : "Lees het origineel (nieuw tabblad)"};
-        }),
+        bronnen: bronnen.map(b => bronRij(b, veiligeUrl(b.url))),
         heeftVolgende: !!volgende,
         volgende: volgende ? "volgende: " + volgende.titel : "",
         forum: () => {
@@ -9258,36 +9315,17 @@ class Component extends DCLogic {
         deelMld: st.deelMld && st.deelMld.k === "nw:" + a.key ? st.deelMld.t : ""
       };
     });
-    const arLabel = st.archiefAantal ? "Archief (" + st.archiefAantal + ")" : "Archief";
-    const kop = !lees ? "" : (st.nwTegel === "archief" ? arLabel : (tegel ? tegel.label : ""));
+    const kop = !lees ? "" : (isNv ? (st.nwFilter === "peil" ? "Raakt je portemonnee" : "Nieuws") : (tegel ? tegel.label : ""));
     const nuIdx = Math.min(st.nwNu, Math.max(lijst.length - 1, 0));
-    const archiefStatus = ar.status;
     return {
       isNieuws,
       nwOverzicht: isNieuws && !lees,
       nwLees: lees,
-      nwLaadt: isNieuws && !lees && (st.nieuwsStatus === "leeg" || st.nieuwsStatus === "laden"),
-      nwHeeftTegels: klaar && gesorteerd.length > 0,
-      nwToonTegels: klaar && gesorteerd.length > 0 && this.nvVals().nvToonOud,
-      nwGeenBerichten: klaar && gesorteerd.length === 0,
       ...this.nwOverzichtVals(),
       ...this.nvVals(),
-      nwArchiefLabel: arLabel,
-      nwOpenArchief: () => this.openLees("archief", null, false),
-      nwVoorbeeld: st.nieuwsStatus === "mislukt",
-      nwVoorbeeldItems: ACTUEEL[0].items,
-      nwOpnieuw: () => { this._nwP = null; this.loadNieuws(); },
-      nwNote: klaar
-        ? "Live uit de nieuwsroute van nlfr-menu: overheid, pers, Infofrankrijk en verenigingen. De teksten zijn automatisch samengesteld door de redactie; de bronnen staan onder elk bericht."
-        : st.nieuwsStatus === "mislukt"
-          ? "Voorbeeldlijst: de nieuwsroute van nlfr-menu was zojuist niet bereikbaar. Zodra de verbinding er weer is, staan hier de echte berichten."
-          : "De nieuwsroute van nlfr-menu wordt geraadpleegd.",
       nwKop: kop,
       nwNr: lijst.length ? Lb.nVanN(nuIdx, lijst.length) : "",
       nwBerichten: berichten,
-      nwListLaadt: lees && st.nwTegel === "archief" && archiefStatus === "laden",
-      nwListFout: lees && st.nwTegel === "archief" && archiefStatus === "mislukt",
-      nwListOpnieuw: () => { this._arP = null; this.laadArchief(); },
       nwEinde: lijst.length > 0
     };
   }
@@ -9333,7 +9371,7 @@ class Component extends DCLogic {
       gezondheid: st.gzOnd === "ouderen" ? "Ouder worden in Frankrijk" : (st.gzOnd ? "Onderwerp" : "Zorg en gezondheid"),
       ruyter:"Geld · nagelezen bij DGFiP en Légifrance",
       zoek:"typ je vraag, of kies een onderwerp",
-      nieuws: st.nwTegel ? (st.nwTegel === "archief" ? "Archief" : "Doorlopend lezen") : "redactie van Nederlanders.fr",
+      nieuws: st.nwTegel ? "Doorlopend lezen" : "van onze redactie",
       energie:"Wonen · methode 3CL-DPE 2021",
       piramide:"het ordeningsmodel achter de app",
       draad:"Nederlanders.fr · alleen lezen",
