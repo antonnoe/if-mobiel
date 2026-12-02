@@ -295,6 +295,46 @@
     });
   }
 
+  // ---- Geen namen van privépersonen bij levensgebeurtenissen (besluit opdrachtgever 02-12-2026)
+  // Bevat een titel een rite-woord (doop, huwelijk, uitvaart, baptême, mariage, obsèques, ...) gevolgd door een eigennaam, dan blijft alleen het soort dienst
+  // staan: "Kerkdienst - Doop Elisa Mirjam Braakman" wordt "Kerkdienst, doop", "Mariage de Jean Dupont et Marie X" wordt "Mariage". Hommage, concert, festival,
+  // tribute en een herdenking van een publiek figuur zijn geen rite en blijven ongewijzigd. Zonder naam erachter (alles kleine letters of niets) verandert er niets.
+  var RITE_WOORDEN = ["doop", "doopdienst", "huwelijk", "trouwen", "trouwdienst", "bruiloft", "uitvaart", "begrafenis", "afscheidsdienst", "rouwdienst", "herdenkingsdienst",
+    "bapteme", "mariage", "obseques", "funerailles", "enterrement", "inhumation"];
+  var RITE_LIDWOORDEN = ["le", "la", "les", "l", "het", "de", "een", "un", "une", "du", "des", "mon", "ma", "notre", "onze", "ons", "zijn", "haar"];
+  var RITE_LOS = ["met", "en", "et", "avec", "de", "du", "van", "voor", "pour", "plus", "incl", "inclusief", "over", "sur", "bij", "a", "aan", "ter", "te"];
+  function ritePlek(tok, i) {
+    var t = tok.map(function (x) { return normTitel(x.w).trim(); });
+    if (t[i] === "in" && t[i + 1] === "memoriam") return { n: 2, naam: "in memoriam" };
+    if (t[i] === "messe" && t[i + 1] === "de" && t[i + 2] === "funerailles") return { n: 3, naam: "messe de funérailles" };
+    if (RITE_WOORDEN.indexOf(t[i]) >= 0) return { n: 1, naam: t[i] };
+    return null;
+  }
+  function zonderNamen(titel) {
+    var orig = String(titel == null ? "" : titel), tok = [], re = /\S+/g, m;
+    while ((m = re.exec(orig))) tok.push({ w: m[0].replace(/^[("'«“]+|[)"'»”.,;:!?]+$/g, ""), i: m.index, e: m.index + m[0].length });
+    for (var i = 0; i < tok.length; i++) {
+      var r = ritePlek(tok, i);
+      if (!r) continue;
+      // een kunstwerk of een algemene uitdrukking ("Le Mariage de Figaro", "Het huwelijk van de eeuw"): lidwoord ervoor
+      var vorige = i > 0 ? normTitel(tok[i - 1].w).trim() : "";
+      if (vorige && RITE_LIDWOORDEN.indexOf(vorige) >= 0) continue;
+      var rest = tok.slice(i + r.n);
+      if (!rest.length) continue;
+      if (!rest.some(function (x) { var c = x.w.charAt(0); return c && c !== c.toLowerCase() && c === c.toUpperCase() && /[A-Za-zÀ-ÿ]/.test(c); })) continue; // geen eigennaam erachter
+      if (/figaro/i.test(orig)) continue;
+      var voor = tok.slice(0, i).map(function (x) { return x.w; });
+      while (voor.length && (RITE_LOS.indexOf(normTitel(voor[voor.length - 1]).trim()) >= 0 || !/[A-Za-z0-9À-ÿ]/.test(voor[voor.length - 1]))) voor.pop();
+      var woord = tok[i].w, uit;
+      if (r.n >= 2) woord = tok.slice(i, i + r.n).map(function (x) { return x.w; }).join(" ");
+      if (voor.length) uit = voor.join(" ").replace(/[\s\-–—:;,]+$/, "") + ", " + woord.toLowerCase();
+      else uit = woord;
+      uit = uit.replace(/[–—]/g, ",").replace(/\s+/g, " ").trim();
+      return uit.charAt(0).toUpperCase() + uit.slice(1);
+    }
+    return orig;
+  }
+
   // ---- parameters en aanvraag (server)
   function rond2(n) { return Math.round(n * 100) / 100; }
   // Streng valideren: geen open proxy. Geeft null bij een ongeldige aanvraag.
@@ -446,6 +486,8 @@
     if (!titel || titel.length > 200) return null;
     var s = soortVan(poi.type, titel);
     if (!s) return null;
+    var kortTitel = zonderNamen(titel), ingekort = kortTitel !== titel;
+    titel = kortTitel;
     var voork = voegAansluitendSamen(voorkomensVan(poi, ven));
     if (!voork.length) return null;
     var ad = adresVan(poi), co = coordVan(poi);
@@ -453,7 +495,7 @@
     var bij = tekst(poi.lastUpdate).slice(0, 10);
     return {
       id: id, titel: titel, soort: s.soort, typeLabel: s.label, kort: s.kort, voorkomens: voork, gemeente: ad.gemeente, postcode: ad.postcode, adres: ad.adres,
-      lat: co.lat, lon: co.lon, beschrijving: beschrijvingVan(poi), prijs: prijsVan(poi), website: contactVan(poi, "homepage"), telefoon: contactVan(poi, "telephone"),
+      lat: co.lat, lon: co.lon, beschrijving: ingekort ? "" : beschrijvingVan(poi), prijs: prijsVan(poi), website: contactVan(poi, "homepage"), telefoon: contactVan(poi, "telephone"),
       producent: producent, bijgewerkt: isoOk(bij) ? bij : ""
     };
   }
@@ -481,11 +523,11 @@
       .map(function (v) { return { van: v.van, tot: v.tot, tijd: tekst(v.tijd).slice(0, 40) }; });
     voork = voegAansluitendSamen(voork);
     if (!voork.length) return null;
-    var lat = getal(x.lat), lon = getal(x.lon);
+    var lat = getal(x.lat), lon = getal(x.lon), titelRuw = schoonTekst(x.titel), titelKort = zonderNamen(titelRuw);
     return {
-      id: tekst(x.id), titel: schoonTekst(x.titel), soort: soort, typeLabel: tekst(x.typeLabel) || "Evenement", kort: tekst(x.kort) || tekst(x.typeLabel) || "Evenement",
+      id: tekst(x.id), titel: titelKort, soort: soort, typeLabel: tekst(x.typeLabel) || "Evenement", kort: tekst(x.kort) || tekst(x.typeLabel) || "Evenement",
       voorkomens: voork, gemeente: tekst(x.gemeente), postcode: /^\d{5}$/.test(tekst(x.postcode)) ? tekst(x.postcode) : "", adres: tekst(x.adres),
-      lat: lat !== null && lon !== null ? lat : null, lon: lat !== null && lon !== null ? lon : null, beschrijving: knipBeschrijving(tekst(x.beschrijving), MAX_BESCHRIJVING), prijs: tekst(x.prijs).slice(0, 60),
+      lat: lat !== null && lon !== null ? lat : null, lon: lat !== null && lon !== null ? lon : null, beschrijving: titelKort !== titelRuw ? "" : knipBeschrijving(tekst(x.beschrijving), MAX_BESCHRIJVING), prijs: tekst(x.prijs).slice(0, 60),
       website: httpsUrl(x.website), telefoon: /^[+0-9 ().\-]{6,25}$/.test(tekst(x.telefoon)) ? tekst(x.telefoon) : "", producent: tekst(x.producent), bijgewerkt: isoOk(tekst(x.bijgewerkt)) ? tekst(x.bijgewerkt) : ""
     };
   }
@@ -703,9 +745,10 @@
       var afk = verSchoon(v.afkorting).slice(0, 24) || naam, agenda = httpsUrl(v.agenda_url) || httpsUrl(v.website), werk = verLocatie(locJ, vid);
       v.events.forEach(function (e) {
         if (!e || typeof e !== "object" || !isoOk(tekst(e.datum)) || tekst(e.datum) < vandaag) return;
-        var titel = verSchoon(e.titel).slice(0, 200);
-        if (!titel) return;
-        var plaats = verPlaats(e.plaats), pc = verPostcode(plaats), id = "ver-" + vid + "-" + tekst(e.datum) + "-" + (verSlug(titel) || "evenement"), n = 2;
+        var titelOrig = verSchoon(e.titel).slice(0, 200);
+        if (!titelOrig) return;
+        var titel = zonderNamen(titelOrig); // geen namen van privépersonen bij een doop of uitvaart; het id blijft op de oorspronkelijke titel gebaseerd (stabiele links)
+        var plaats = verPlaats(e.plaats), pc = verPostcode(plaats), id = "ver-" + vid + "-" + tekst(e.datum) + "-" + (verSlug(titelOrig) || "evenement"), n = 2;
         while (ids[id]) id = id.replace(/-\d+$/, "") + "-" + (n++);
         ids[id] = 1;
         uit.push({
@@ -738,7 +781,7 @@
   function verRegioTekst(it) { return it && it.ver && !it.ver.dep && it.ver.werk ? T.verRegio(it.ver.afk) : ""; }
 
   var api = {
-    PROXY: PROXY, VER: VER, verLees: verLees, verInDep: verInDep, verVoorDep: verVoorDep, verRegioTekst: verRegioTekst, verSchoon: verSchoon, verTijd: verTijd, T: T, CHIPS: CHIPS, KLEUR: KLEUR, GROEPNAAM: GROEPNAAM, TYPEN: TYPEN, TOEGESTAAN: TOEGESTAAN, BEELD: BEELD, VELDEN: VELDEN,
+    PROXY: PROXY, VER: VER, verLees: verLees, verInDep: verInDep, zonderNamen: zonderNamen, verVoorDep: verVoorDep, verRegioTekst: verRegioTekst, verSchoon: verSchoon, verTijd: verTijd, T: T, CHIPS: CHIPS, KLEUR: KLEUR, GROEPNAAM: GROEPNAAM, TYPEN: TYPEN, TOEGESTAAN: TOEGESTAAN, BEELD: BEELD, VELDEN: VELDEN,
     feestToegestaan: feestToegestaan, feestAfgewezen: feestAfgewezen, voegAansluitendSamen: voegAansluitendSamen, beeldKies: beeldKies, beeldenVoor: beeldenVoor, beeldenVolgorde: beeldenVolgorde, beeldTerugval: beeldTerugval, woordMatch: woordMatch, normTitel: normTitel, soortVan: soortVan, groepVan: groepVan, beeldUrl: beeldUrl, valideer: valideer, upstreamUrls: upstreamUrls, maakItem: maakItem, maakItems: maakItems, voorkomensVan: voorkomensVan,
     prijsVan: prijsVan, tx: tx, leesItem: leesItem, leesAntwoord: leesAntwoord, aanvraagUrl: aanvraagUrl, afstandKm: afstandKm, afstandTekst: afstandTekst, metAfstand: metAfstand,
     weekendVan: weekendVan, dagRegels: dagRegels, looptAl: looptAl, indeling: indeling, filterGroep: filterGroep, weekendKaart: weekendKaart, wanneerTekst: wanneerTekst, latereTekst: latereTekst, bronTekst: bronTekst,
