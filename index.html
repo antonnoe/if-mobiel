@@ -7392,10 +7392,10 @@ class Component extends DCLogic {
     const bu = st.stBuurt || {}, gm = st.gm || {};
     let kaart = null;
     const centra0 = (cat.streek || {}).centra || {};
-    const verKaart = S && bu.dep ? S.verVoorDep(st.verItems, bu.dep, centra0, vandaag) : [];
+    const verKaart = S && bu.dep ? S.verInStraal(st.verItems, {lat:bu.lat, lon:bu.lon}, 30, bu.dep, centra0, vandaag) : []; // zelfde logica als de afstandslijst (30 km)
     const qfpKaart = S && bu.dep === "75" ? S.qfpOntdubbel(st.qfpItems || [], bu.status === "klaar" && bu.items ? bu.items : []) : [];
     const buItems = (bu.status === "klaar" && bu.items ? bu.items : []).concat(verKaart, qfpKaart);
-    if (S && st.screen === "gemeente" && gm.gemeente && (bu.status === "klaar" || bu.status === "fout") && buItems.length) kaart = S.weekendKaart(S.metAfstand(buItems, {lat:bu.lat, lon:bu.lon}), vandaag, 3);
+    if (S && st.screen === "gemeente" && gm.gemeente && (bu.status === "klaar" || bu.status === "fout") && buItems.length) kaart = S.weekendKaart(S.metAfstand(buItems, {lat:bu.lat, lon:bu.lon, centra:centra0}), vandaag, 3);
     // Wisselende beelden (modules.json streek.beelden): toewijzing per lijst in vaste volgorde; valt een beeld weg, dan het vaste beeld van de soort.
     const beeldenCat = (cat.streek || {}).beelden || [];
     const kaartBeelden = S && buItems.length ? S.beeldenVoor(S.beeldenVolgorde(buItems), beeldenCat) : {};
@@ -7418,16 +7418,17 @@ class Component extends DCLogic {
     if (!S) return Object.assign({isStreek:false, stLijstScherm:false, stItemScherm:false, stBladOpen:false, stHeeftLoopt:false}, kaartVals);
     // ---- lijst
     const centra1 = (cat.streek || {}).centra || {};
-    const verAlle = S.verVoorDep(st.verItems, dep, centra1, vandaag); // alleen het eigen departement: een vereniging zonder postcode volgt de bestaande regel
-    // Afstand (03-12-2026): eigen departement plus buurdepartementen, gefilterd op de gekozen straal rond het punt (stStraal 0 = het hele eigen departement)
+        // Afstand (03-12-2026): eigen departement plus buurdepartementen, gefilterd op de gekozen straal rond het punt (stStraal 0 = het hele eigen departement)
     const straal = st.stStraal > 0 ? st.stStraal : 0, centrum = this.stCentrum(), buurItems = this.stBuurItems();
+    // Verenigingen: met een straal ook uit buurdepartementen (postcode: middelpunt departement binnen de straal; zonder postcode: werkgebied raakt de cirkel); zonder straal alleen het eigen departement
+    const verAlle = straal ? S.verInStraal(st.verItems, centrum, straal, dep, centra1, vandaag) : S.verVoorDep(st.verItems, dep, centra1, vandaag);
     const parijsIn = dep === "75" || this.stBurenDeps().indexOf("75") >= 0;
     const qfpAlle = parijsIn ? S.qfpOntdubbel(st.qfpItems || [], (st.stItems || []).concat(buurItems)) : []; // Que faire à Paris, zonder wat DATAtourisme al heeft (titel en begindatum)
     const klaar = (st.stStatus === "klaar" && st.stBuurStatus !== "laden") || (st.stStatus === "fout" && (verAlle.length > 0 || qfpAlle.length > 0)); // DATAtourisme valt weg: verenigingen en Parijs blijven staan
     const eigenZonderPunt = (st.stItems || []).filter(i => i.lat === null); // eigen departement, geen coordinaten: blijft staan
-    const samen = S.ontdubbel((st.stItems || []).concat(buurItems, verAlle, qfpAlle));
+    const samen = S.ontdubbel((st.stItems || []).concat(buurItems, qfpAlle));
     const inStraal = straal ? S.ontdubbel(S.filterStraal(samen, centrum, straal, dep).concat(eigenZonderPunt)) : samen;
-    const alle = S.metAfstand(inStraal, origin);
+    const alle = S.metAfstand(S.ontdubbel(inStraal.concat(verAlle)), Object.assign({}, origin, {centra:centra1}));
     const radLeeg = !!klaar && straal > 0 && alle.length === 0;
     const volgStraal = S.volgendeStraal(straal);
     const gef = S.filterGroep(alle, st.stGroep);

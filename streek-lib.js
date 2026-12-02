@@ -612,7 +612,10 @@
   function metAfstand(items, o) {
     return items.map(function (it) {
       var km = o && typeof o.lat === "number" && it.lat !== null ? afstandKm(o.lat, o.lon, it.lat, it.lon) : null;
-      if (it.ver) km = o && typeof o.lat === "number" && it.ver.werk ? afstandKm(o.lat, o.lon, it.ver.werk.lat, it.ver.werk.lon) : null; // werkgebied van de vereniging: alleen om te sorteren, nooit als km getoond
+      if (it.ver) { // alleen om te sorteren, nooit als km getoond: met postcode het middelpunt van het departement (benadering), zonder postcode het werkgebied
+        var dc = it.ver.dep && o && o.centra ? o.centra[it.ver.dep] : null;
+        km = o && typeof o.lat === "number" ? (dc ? afstandKm(o.lat, o.lon, dc[0], dc[1]) : it.ver.werk ? afstandKm(o.lat, o.lon, it.ver.werk.lat, it.ver.werk.lon) : null) : null;
+      }
       return Object.assign({}, it, { km: km });
     });
   }
@@ -648,6 +651,19 @@
         return km !== null && km <= straal;
       }
       return !!eigen && depVoorPostcode(it.postcode) === eigen;
+    });
+  }
+  // Verenigingsevenementen binnen de straal (03-12-2026, besluit opdrachtgever: ook uit buurdepartementen). Het eigen departement werkt zoals voorheen (verVoorDep).
+  // Met postcode in een ander departement: het middelpunt van dat departement (streek.centra, benadering: het middelpunt van de gemeente is niet bekend) binnen de straal.
+  // Zonder postcode: het werkgebied (lat, lon, radius_km) raakt de cirkel rond het gekozen middelpunt (afstand tussen middelpunten <= straal + radius_km).
+  function verInStraal(items, centrum, straal, eigen, centra, vandaag) {
+    return (items || []).filter(function (it) {
+      if (!it || !it.ver || (vandaag && it.voorkomens[0].tot < vandaag)) return false;
+      if (verInDep(it, eigen, centra)) return true;
+      if (!centrum || typeof centrum.lat !== "number" || !(straal > 0)) return false;
+      if (it.ver.dep) { var c = centra && centra[it.ver.dep]; var km = c ? afstandKm(centrum.lat, centrum.lon, c[0], c[1]) : null; return km !== null && km <= straal; }
+      var w = it.ver.werk; if (!w) return false;
+      var d = afstandKm(centrum.lat, centrum.lon, w.lat, w.lon); return d !== null && d <= straal + w.radius;
     });
   }
   // Ontdubbelen: zelfde id, of dezelfde genormaliseerde titel op dezelfde begindatum in dezelfde gemeente (dezelfde markt in twee plaatsen blijft staan).
@@ -690,6 +706,8 @@
   function sorteerRegels(r) {
     r.sort(function (a, b) {
       if (a.iso !== b.iso) return a.iso < b.iso ? -1 : 1;
+      var ra = a.item.ver && !a.item.ver.dep ? 1 : 0, rb = b.item.ver && !b.item.ver.dep ? 1 : 0; // regio-items (vereniging zonder postcode) achteraan binnen de dag
+      if (ra !== rb) return ra - rb;
       var ka = a.item.km, kb = b.item.km;
       if (ka !== null && kb !== null && ka !== undefined && kb !== undefined && Math.abs(ka - kb) > 0.05) return ka - kb;
       return a.tijd < b.tijd ? -1 : a.tijd > b.tijd ? 1 : a.item.titel < b.item.titel ? -1 : 1;
@@ -1013,7 +1031,7 @@
   var api = {
     PROXY: PROXY, VER: VER, verLees: verLees, QFP: QFP, qfpUrl: qfpUrl, qfpVenster: qfpVenster, qfpSoort: qfpSoort, qfpItem: qfpItem, qfpLees: qfpLees, qfpOntdubbel: qfpOntdubbel, qfpOccurrences: qfpOccurrences, qfpVoorkomens: qfpVoorkomens, qfpBronTekst: qfpBronTekst, qfpGemeente: qfpGemeente, verInDep: verInDep, zonderNamen: zonderNamen, verVoorDep: verVoorDep, verRegioTekst: verRegioTekst, verSchoon: verSchoon, verTijd: verTijd, T: T, CHIPS: CHIPS, KLEUR: KLEUR, GROEPNAAM: GROEPNAAM, TYPEN: TYPEN, TOEGESTAAN: TOEGESTAAN, BEELD: BEELD, VELDEN: VELDEN,
     feestToegestaan: feestToegestaan, feestAfgewezen: feestAfgewezen, voegAansluitendSamen: voegAansluitendSamen, beeldKies: beeldKies, beeldenVoor: beeldenVoor, beeldenVolgorde: beeldenVolgorde, beeldTerugval: beeldTerugval, woordMatch: woordMatch, normTitel: normTitel, soortVan: soortVan, muziekIndeling: muziekIndeling, groepVan: groepVan, beeldUrl: beeldUrl, valideer: valideer, upstreamUrls: upstreamUrls, maakItem: maakItem, maakItems: maakItems, voorkomensVan: voorkomensVan,
-    prijsVan: prijsVan, tx: tx, leesItem: leesItem, leesAntwoord: leesAntwoord, aanvraagUrl: aanvraagUrl, afstandKm: afstandKm, afstandTekst: afstandTekst, STRALEN: STRALEN, STRAAL_STANDAARD: STRAAL_STANDAARD, BUREN_MARGE: BUREN_MARGE, BUREN_MAX: BUREN_MAX, geldigeStraal: geldigeStraal, volgendeStraal: volgendeStraal, burenBinnen: burenBinnen, filterStraal: filterStraal, ontdubbel: ontdubbel, metAfstand: metAfstand,
+    prijsVan: prijsVan, tx: tx, leesItem: leesItem, leesAntwoord: leesAntwoord, aanvraagUrl: aanvraagUrl, afstandKm: afstandKm, afstandTekst: afstandTekst, STRALEN: STRALEN, STRAAL_STANDAARD: STRAAL_STANDAARD, BUREN_MARGE: BUREN_MARGE, BUREN_MAX: BUREN_MAX, geldigeStraal: geldigeStraal, volgendeStraal: volgendeStraal, burenBinnen: burenBinnen, filterStraal: filterStraal, verInStraal: verInStraal, ontdubbel: ontdubbel, metAfstand: metAfstand,
     weekendVan: weekendVan, dagRegels: dagRegels, looptAl: looptAl, indeling: indeling, filterGroep: filterGroep, weekendKaart: weekendKaart, wanneerTekst: wanneerTekst, latereTekst: latereTekst, bronTekst: bronTekst,
     kaartUrl: kaartUrl, dagGroepen: dagGroepen, rond2: rond2, vandaagParijs: vandaagParijs, venster: venster, plusDagen: plusDagen, weekdag: weekdag, dagNaam: dagNaam, datumKort: datumKort, isoOk: isoOk, uur: uur,
     knipBeschrijving: knipBeschrijving, feestUitgesloten: feestUitgesloten, cultuurUitBak: cultuurUitBak, cultuurLabel: cultuurLabel, FEEST_UITSLUITEN: FEEST_UITSLUITEN, depNaam: depNaam, depLabel: depLabel, depVoorPostcode: depVoorPostcode, zoekDeps: zoekDeps, alleDeps: alleDeps, buurDeps: buurDeps, depOk: depOk, httpsUrl: httpsUrl

@@ -68,7 +68,7 @@ test("B2: blok Word abonnee, één regel uit de data, knop naar abonneeUrl", () 
   assert.equal(H.aboRegel(cat.startpagina), "Kort antwoord met AI · Dossier Frankrijk · kalender per maand");
   const j = html.indexOf('data-abonneeblok="1"'), blok = html.slice(j, j + 1200);
   assert.match(blok, /border:1\.5px solid #800000/);
-  assert.ok(blok.includes(">Word abonnee<") && blok.includes("Je steunt er ook het netwerk mee.") && blok.includes("Bekijk het abonnement") && blok.includes("{{ abonneeUrl }}"));
+  assert.ok(blok.includes(">Word abonnee<") && blok.includes("Je steunt er ook het netwerk mee.") && blok.includes("Bekijk het abonnement") && blok.includes("{{ abonneeUitlegUrl }}"));
 });
 
 test("B3: kalender Maand blijft open, met label abonnee; geen nieuwe belofte (geen meerdere postcodes)", () => {

@@ -16,6 +16,6 @@ test("forum en abonnement als gewone links in het grijze blok", () => {
   assert.ok(i > 0);
   const blok = html.slice(i, html.indexOf("</div>", i));
   assert.match(blok, /Naar het forum op Nederlanders\.fr ↗/);
-  assert.match(blok, /href="\{\{ abonneeUrl \}\}"/);
+  assert.match(blok, /href="\{\{ abonneeUitlegUrl \}\}"/);
   assert.match(blok, /min-height:44px/);
 });
