@@ -175,7 +175,7 @@ test("app: aparte fetch met time-out 8 s, anoniem, laadtoken, alleen in het gehe
   assert.match(html, /credentials:"omit"/);
   assert.match(html, /this\._verC = \{t:Date\.now\(\), items\}/);
   assert.ok(!/localStorage[^;]{0,60}ver(Items|C)/.test(html));
-  assert.match(html, /st\.stStatus === "fout" && verAlle\.length > 0/);
+  assert.match(html, /st\.stStatus === "fout" && \(verAlle\.length > 0/);
   assert.match(html, /S\.T\.verAgenda\(it\.ver\.afk\)/);
   assert.match(html, /\{\{ siSiteTekst \}\}/);
   assert.equal(S.T.verAgenda("NVLR"), "Naar de agenda van NVLR ↗");

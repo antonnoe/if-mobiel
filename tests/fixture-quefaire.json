@@ -1,0 +1,518 @@
+{
+ "total_count": 1287,
+ "results": [
+  {
+   "id": "128278",
+   "url": "https://www.paris.fr/evenements/princes-et-princesses-et-jeu-de-l-oie-geant-au-cinema-l-epee-de-bois-128278",
+   "title": "« Princes et princesses » et jeu de l'oie géant au cinéma l'Épée de bois",
+   "lead_text": "A la suite du très beau film d'animation \"Princes et Princesses\", venez participer à un jeu de l'oie géant sur grand écran.",
+   "occurrences": "2026-12-02T13:45:00+02:00_2026-12-02T15:30:00+02:00",
+   "address_name": "Cinéma L'Epée de bois",
+   "address_street": "100 Rue Mouffetard",
+   "address_zipcode": "75005",
+   "address_city": "Paris",
+   "lat_lon": {
+    "lon": 2.34955499989425,
+    "lat": 48.8413000147982
+   },
+   "price_type": "payant",
+   "qfap_tags": "Atelier;Ecrans;Enfants",
+   "contact_organisation_name": "Les Cinémas Indépendants Parisiens",
+   "updated_at": "2026-11-25T15:31:42+00:00"
+  },
+  {
+   "id": "128280",
+   "url": "https://www.paris.fr/evenements/contes-en-diapositives-128280",
+   "title": "Contes en diapositives",
+   "lead_text": "Venez (re)découvrir des contes classiques dans cette projection de diapositives à l'auditorium de la bibliothèque !",
+   "occurrences": "2026-12-02T14:30:00+02:00_2026-12-02T15:30:00+02:00",
+   "address_name": "Bibliothèque L'Heure joyeuse",
+   "address_street": "6-12 rue des Prêtres Saint-Séverin",
+   "address_zipcode": "75005",
+   "address_city": "Paris",
+   "lat_lon": {
+    "lon": 2.34494,
+    "lat": 48.851833
+   },
+   "price_type": "gratuit",
+   "qfap_tags": "Ecrans;Enfants",
+   "contact_organisation_name": "Bibliothèque L'Heure Joyeuse",
+   "updated_at": "2026-11-25T15:33:45+00:00"
+  },
+  {
+   "id": "127418",
+   "url": "https://www.paris.fr/evenements/l-eventail-aux-deux-papillons-film-d-opera-de-fuzhou-opera-min-127418",
+   "title": "«L’Éventail aux deux papillons», film d’opéra de Fuzhou (opéra Min)",
+   "lead_text": "Dans le cadre du 10e Festival des opéras traditionnels chinois, le Centre Culturel de Chine à Paris propose la projection gratuite du film d'Opéra Min «L’Éventail aux deux papillons».",
+   "occurrences": "2026-12-02T14:30:00+02:00_2026-12-02T16:15:00+02:00",
+   "address_name": "Auditorium du Centre Culturel de Chine à Paris",
+   "address_street": "1 boulevard de La Tour-Maubourg",
+   "address_zipcode": "75007",
+   "address_city": "Paris",
+   "lat_lon": {
+    "lon": 2.31055903356082,
+    "lat": 48.8620829856312
+   },
+   "price_type": "gratuit",
+   "qfap_tags": "Ecrans",
+   "contact_organisation_name": "Centre Culturel de Chine à Paris",
+   "updated_at": "2026-11-13T10:35:07+00:00"
+  },
+  {
+   "id": "124258",
+   "url": "https://www.paris.fr/evenements/spectacle-le-petit-chaperon-rouge-ou-la-faim-du-silence-124258",
+   "title": "Spectacle Le Petit Chaperon Rouge ou la faim du silence",
+   "lead_text": "Par le détour de la musique et du théâtre de marionnette, nous suivons le petit voyage du Chaperon Rouge, enfant téméraire et joyeuxse, plongée dans une histoire cruelle. L’écriture est inspirée du texte de Charles Perrault, et adopte le point de vue du Chaperon.",
+   "occurrences": "2026-12-02T16:00:00+02:00_2026-12-02T17:00:00+02:00",
+   "address_name": "Bibliothèque Hergé",
+   "address_street": "2 rue du Département",
+   "address_zipcode": "75019",
+   "address_city": "Paris",
+   "lat_lon": {
+    "lon": 2.367235,
+    "lat": 48.885014
+   },
+   "price_type": "gratuit",
+   "qfap_tags": "Enfants;Théâtre",
+   "contact_organisation_name": "Bibliothèque Hergé",
+   "updated_at": "2026-09-19T10:19:38+00:00"
+  },
+  {
+   "id": "127812",
+   "url": "https://www.paris.fr/evenements/enregistrement-public-de-l-emission-metaclassique-127812",
+   "title": "Enregistrement public de l’émission Métaclassique",
+   "lead_text": "La Bibliothèque publique d'information organise un enregistrement public de l'émission de radio Métaclassique.",
+   "occurrences": "2026-12-02T15:30:00+02:00_2026-12-02T17:00:00+02:00",
+   "address_name": "Bibliothèque publique d'information",
+   "address_street": "Immeuble Lumière - 40, avenue des Terroirs de France",
+   "address_zipcode": "75012",
+   "address_city": "Paris",
+   "lat_lon": {
+    "lon": 2.38867602422306,
+    "lat": 48.8319119898751
+   },
+   "price_type": "gratuit",
+   "qfap_tags": "Concert",
+   "contact_organisation_name": "Bibliothèque publique d'information",
+   "updated_at": "2026-11-19T11:22:48+00:00"
+  },
+  {
+   "id": "115488",
+   "url": "https://www.paris.fr/evenements/concert-la-nouvelle-athenes-115488",
+   "title": "Concert La Nouvelle Athènes",
+   "lead_text": "Ce concert est une présentation de l’esthétique française et la nature. Il sera mené par le pianiste Eloy Orzaiz et plusieurs lauréats des ateliers de La Nouvelle Athènes : Dussek, Montgeroult, Adam, Beethoven.",
+   "occurrences": "2026-12-02T19:00:00+02:00_2026-12-02T20:30:00+02:00",
+   "address_name": "Bibliothèque historique de la Ville de Paris (BHVP)",
+   "address_street": "24 rue Pavée",
+   "address_zipcode": "75004",
+   "address_city": "Paris",
+   "lat_lon": {
+    "lon": 2.361696,
+    "lat": 48.857065
+   },
+   "price_type": "gratuit",
+   "qfap_tags": "Concert",
+   "contact_organisation_name": "La Nouvelle Athènes",
+   "updated_at": "2026-11-18T16:12:52+00:00"
+  },
+  {
+   "id": "127089",
+   "url": "https://www.paris.fr/evenements/charbel-rouhana-quintet-concert-127089",
+   "title": "Charbel Rouhana Quintet | Concert",
+   "lead_text": "Le oudiste libanais Charbel Rouhana revisite son répertoire et nous invite à redécouvrir son univers musical si particulier.",
+   "occurrences": "2026-12-02T19:00:00+02:00_2026-12-02T20:30:00+02:00",
+   "address_name": "L'Institut du Monde Arabe",
+   "address_street": "1 rue des Fossés-Saint-Bernard",
+   "address_zipcode": "75005",
+   "address_city": "Paris France",
+   "lat_lon": {
+    "lon": 2.351828,
+    "lat": 48.856578
+   },
+   "price_type": "payant",
+   "qfap_tags": "Concert",
+   "contact_organisation_name": "Institut du monde Arabe",
+   "updated_at": "2026-11-04T16:24:56+00:00"
+  },
+  {
+   "id": "127090",
+   "url": "https://www.paris.fr/evenements/une-danseuse-au-bord-de-cabaret-loulou-danse-127090",
+   "title": "Une danseuse au bord de … Cabaret Loulou | Danse",
+   "lead_text": "Né du désir de danser librement, le Cabaret Loulou est un lieu imaginaire où les corps des femmes s’affranchissent du regard masculin, des clichés orientalistes, de l’exigence de perfection et de l’injonction à rester jeunes.",
+   "occurrences": "2026-12-02T20:00:00+02:00_2026-12-02T20:30:00+02:00",
+   "address_name": "L'Institut du Monde Arabe",
+   "address_street": "1 rue des Fossés-Saint-Bernard",
+   "address_zipcode": "75005",
+   "address_city": "Paris France",
+   "lat_lon": {
+    "lon": 2.351828,
+    "lat": 48.856578
+   },
+   "price_type": "payant",
+   "qfap_tags": "Spectacle musical",
+   "contact_organisation_name": "Institut du monde Arabe",
+   "updated_at": "2026-11-04T16:26:33+00:00"
+  },
+  {
+   "id": "128247",
+   "url": "https://www.paris.fr/evenements/projection-de-ebullition-et-debat-autour-de-la-restauration-scolaire-128247",
+   "title": "Projection de « Ebullition » et débat autour de la restauration scolaire",
+   "lead_text": "Ciné-débat du film-documentaire « Ebullition » dans le cadre du festival Alimenterre.",
+   "occurrences": "2026-12-02T19:00:00+02:00_2026-12-02T20:45:00+02:00",
+   "address_name": "Mairie du 11e arrondissement",
+   "address_street": "12 Place Léon Blum",
+   "address_zipcode": "75011",
+   "address_city": "Paris",
+   "lat_lon": {
+    "lon": 2.379521,
+    "lat": 48.858501
+   },
+   "price_type": "gratuit",
+   "qfap_tags": "Conférence;Ecrans",
+   "contact_organisation_name": "Mairie du 11e / Terre de Liens / Caisse des Écoles du 11e",
+   "updated_at": "2026-11-25T12:31:04+00:00"
+  },
+  {
+   "id": "123534",
+   "url": "https://www.paris.fr/evenements/spectacle-de-danse-that-s-twisted-de-baptiste-cazaux-123534",
+   "title": "Spectacle de danse : \"Madeleine\" de Stefania Tansini",
+   "lead_text": "Découvrez la programmation de danse contemporaine de l'Atelier de Paris / CDCN, à la Cartoucherie dans le Bois de Vincennes !",
+   "occurrences": "2026-12-01T20:00:00+02:00_2026-12-01T21:00:00+02:00;2026-12-02T20:00:00+02:00_2026-12-02T21:00:00+02:00",
+   "address_name": "Atelier de Paris / CDCN",
+   "address_street": "2 route du Champ de Manœuvre",
+   "address_zipcode": "75012",
+   "address_city": "Paris",
+   "lat_lon": {
+    "lon": 2.45503496492981,
+    "lat": 48.835920006426
+   },
+   "price_type": "payant",
+   "qfap_tags": "Danse",
+   "contact_organisation_name": "Atelier de Paris / CDCN",
+   "updated_at": "2026-09-10T14:15:39+00:00"
+  },
+  {
+   "id": "127785",
+   "url": "https://www.paris.fr/evenements/escapade-musicale-voyage-autour-de-faust-127785",
+   "title": "Escapade musicale : Voyage autour de Faust",
+   "lead_text": "Un voyage musical entre passion, mystère et diablerie !",
+   "occurrences": "2026-12-02T20:00:00+02:00_2026-12-02T21:00:00+02:00",
+   "address_name": "Conservatoire Municipal Jean-Philippe Rameau",
+   "address_street": "3 Ter rue Mabillon",
+   "address_zipcode": "75006",
+   "address_city": "Paris",
+   "lat_lon": {
+    "lon": 2.335269,
+    "lat": 48.852599
+   },
+   "price_type": "gratuit",
+   "qfap_tags": "Concert",
+   "contact_organisation_name": "Conservatoire Jean-Philippe Rameau",
+   "updated_at": "2026-11-18T16:00:12+00:00"
+  },
+  {
+   "id": "107771",
+   "url": "https://www.paris.fr/evenements/hugo-diaz-home-to-home-5tet-107771",
+   "title": "Hugo Diaz - « Home to Home » 5TET",
+   "lead_text": "Avec « Home to Home », le saxophoniste soprano Hugo Diaz s'entoure d'un line-up exceptionnel et livre un deuxième opus plaçant la voix au coeur de son écriture.",
+   "occurrences": "2026-12-02T20:00:00+02:00_2026-12-02T22:00:00+02:00",
+   "address_name": "Le Son de la Terre",
+   "address_street": "2 Port de Montebello",
+   "address_zipcode": "75005",
+   "address_city": "Paris 05",
+   "lat_lon": {
+    "lon": 2.351091,
+    "lat": 48.851503
+   },
+   "price_type": "payant",
+   "qfap_tags": "Concert",
+   "contact_organisation_name": null,
+   "updated_at": "2026-03-12T16:14:12+00:00"
+  },
+  {
+   "id": "127621",
+   "url": "https://www.paris.fr/evenements/metamorphoses-le-cabaret-une-soiree-performance-gratuite-a-la-galerie-du-19m-127621",
+   "title": "« Métamorphoses, le cabaret ! », une soirée performance gratuite à la Galerie du 19M",
+   "lead_text": "À l’occasion de la dernière nocturne de l’exposition « Métamorphoses, les chapeaux de Maison Michel », la Galerie du 19M accueille une soirée cabaret, clin d’œil aux nombreuses coiffes réalisées par la Maison d’art pour les plus grands cabarets parisiens.",
+   "occurrences": "2026-12-02T19:00:00+02:00_2026-12-02T22:00:00+02:00",
+   "address_name": "le19M",
+   "address_street": "2, place de Skanderbeg",
+   "address_zipcode": "75019",
+   "address_city": "Paris",
+   "lat_lon": {
+    "lon": 2.37174600473222,
+    "lat": 48.9013260085607
+   },
+   "price_type": "gratuit",
+   "qfap_tags": "Expo;Loisirs;Théâtre",
+   "contact_organisation_name": "le19M",
+   "updated_at": "2026-11-19T12:03:33+00:00"
+  },
+  {
+   "id": "54971",
+   "url": "https://www.paris.fr/evenements/causerie-conference-sur-le-bistrot-bouillon-de-culture-des-arts-et-de-la-politique-54971",
+   "title": "Dédicace-causerie sur les bistrots, Pierrick Bourgault au marché de Noël (Pernety)",
+   "lead_text": "Les cafés et bistrots nous rendent heureux ! Dans notre monde bardé d'écrans, numérisé et solitaire, les cafés et bistrots demeurent un refuge d'humanité, ouvert à toutes et tous. Ils sont précieux pour la qualité de la vie, offrent un tremplin aux artistes, musiciens, humoristes, peintres…",
+   "occurrences": "2026-12-05T10:30:00+02:00_2026-12-05T18:00:00+02:00",
+   "address_name": "Moulin à Café",
+   "address_street": "Place de la Garenne",
+   "address_zipcode": "75014",
+   "address_city": "Paris",
+   "lat_lon": {
+    "lon": 2.32027019022527,
+    "lat": 48.8336569278116
+   },
+   "price_type": "gratuit",
+   "qfap_tags": "Histoire;Littérature;Solidarité",
+   "contact_organisation_name": "Moulin à Café",
+   "updated_at": "2026-11-24T12:58:29+00:00"
+  },
+  {
+   "id": "128097",
+   "url": "https://www.paris.fr/evenements/braderie-de-la-societe-des-ami-e-s-de-la-bibliotheque-forney-128097",
+   "title": "Braderie de la Société des Ami.e.s de la Bibliothèque Forney",
+   "lead_text": "Toutes les richesses des collections de Forney en cartes postales et en catalogues d'exposition !",
+   "occurrences": "2026-12-05T12:00:00+02:00_2026-12-05T18:00:00+02:00",
+   "address_name": "Bibliothèque Forney",
+   "address_street": "1 rue du Figuier",
+   "address_zipcode": "75004",
+   "address_city": "Paris",
+   "lat_lon": {
+    "lon": 2.361192,
+    "lat": 48.853775
+   },
+   "price_type": "gratuit",
+   "qfap_tags": "Salon",
+   "contact_organisation_name": "Bibliothèque Forney",
+   "updated_at": "2026-11-25T15:03:49+00:00"
+  },
+  {
+   "id": "128213",
+   "url": "https://www.paris.fr/evenements/marche-de-noel-128213",
+   "title": "Marché de Noël",
+   "lead_text": "Rendez-vous sur la place de la Garenne dans le 14ème arrondissement, à l’occasion du marché de Noël, organisé par le Moulin à Café et le collège Giacometti ! Venez partager un moment convivial et chaleureux, à la découverte des artisans, créateurs et associations du quartier.",
+   "occurrences": "2026-12-05T10:30:00+02:00_2026-12-05T18:00:00+02:00",
+   "address_name": "Le Moulin à Café",
+   "address_street": "9 place de la Garenne",
+   "address_zipcode": "75014",
+   "address_city": "Paris",
+   "lat_lon": {
+    "lon": 2.351828,
+    "lat": 48.856578
+   },
+   "price_type": "gratuit",
+   "qfap_tags": "Atelier;Brocante;Gourmand",
+   "contact_organisation_name": "Le Moulin à Café",
+   "updated_at": "2026-11-30T12:18:21+00:00"
+  },
+  {
+   "id": "128603",
+   "url": "https://www.paris.fr/evenements/marche-de-noel-de-l-illustration-128603",
+   "title": "Marché de Noël de l’illustration",
+   "lead_text": "Pour terminer 2026 en fête et en charmants dessins, le Studio Blauhai vous propose un marché d’illustration où vous pourrez retrouver une vingtaine d’artistes en tous genres, ainsi que des portes ouvertes dans les ateliers de La Roche !",
+   "occurrences": "2026-12-05T12:00:00+02:00_2026-12-05T19:00:00+02:00",
+   "address_name": "La Roche",
+   "address_street": "15, av. du Général Leclerc 75014 Paris",
+   "address_zipcode": "75014",
+   "address_city": "Paris",
+   "lat_lon": {
+    "lon": 2.33106502440342,
+    "lat": 48.8323680073174
+   },
+   "price_type": "gratuit",
+   "qfap_tags": "Art contemporain",
+   "contact_organisation_name": "Studio Blauhai",
+   "updated_at": "2026-12-01T11:16:30+00:00"
+  },
+  {
+   "id": "128667",
+   "url": "https://www.paris.fr/evenements/marche-de-noel-a-cesure-128667",
+   "title": "Marché de Noël à Césure",
+   "lead_text": "Pour célébrer la fin d’année 2026, Césure (5e) vous invite à son marché annuel entre stands de créations et ateliers ludiques sous un prisme toujours plus solidaire et inclusif.",
+   "occurrences": "2026-12-05T13:00:00+02:00_2026-12-05T20:00:00+02:00",
+   "address_name": "Césure",
+   "address_street": "13 rue Santeuil",
+   "address_zipcode": "75005",
+   "address_city": "Paris",
+   "lat_lon": {
+    "lon": 2.35418097225678,
+    "lat": 48.8401410071366
+   },
+   "price_type": "gratuit",
+   "qfap_tags": "Atelier;Expo;Gourmand",
+   "contact_organisation_name": "Césure",
+   "updated_at": "2026-12-02T15:12:41+00:00"
+  },
+  {
+   "id": "127561",
+   "url": "https://www.paris.fr/evenements/la-braderie-de-noel-du-secours-populaire-de-paris-un-noel-solidaire-sous-le-signe-de-la-seconde-main-127561",
+   "title": "La Braderie de Noël du Secours populaire de Paris : un Noël solidaire sous le signe de la seconde main !",
+   "lead_text": "Les samedi 5 et dimanche 6 décembre 2026, le Secours populaire de Paris organise sa Braderie de Noël dans les locaux de sa Fédération, situés dans le 18e arrondissement. Placée sous le signe du Noël solidaire et de la seconde main, cette édition invite le grand public à partager un moment convivial, à dénicher de bonnes affaires et à découvrir les actions de solidarité de l'association.",
+   "occurrences": "2026-12-05T14:00:00+02:00_2026-12-05T18:00:00+02:00;2026-12-06T09:30:00+02:00_2026-12-06T12:30:00+02:00;2026-12-06T13:30:00+02:00_2026-12-06T17:30:00+02:00",
+   "address_name": "Siège de la Fédération de Paris du Secours populaire de Paris",
+   "address_street": "6 passage ramey",
+   "address_zipcode": "75018",
+   "address_city": "Paris",
+   "lat_lon": {
+    "lon": 2.34712701400142,
+    "lat": 48.8895719819188
+   },
+   "price_type": "gratuit",
+   "qfap_tags": "Brocante;Solidarité",
+   "contact_organisation_name": "Fédération de Paris du Secours populaire",
+   "updated_at": "2026-11-17T10:51:37+00:00"
+  },
+  {
+   "id": "117006",
+   "url": "https://www.paris.fr/evenements/salon-international-du-livre-rare-des-arts-graphiques-2026-117006",
+   "title": "Salon international du livre rare & des arts graphiques, nouvelle édition au Carreau du Temple",
+   "lead_text": "Le rendez-vous incontournable du livre rare et des arts graphiques revient au Carreau du Temple pour une nouvelle édition, du jeudi 3 au dimanche 6 décembre 2026 !",
+   "occurrences": "2026-12-04T11:00:00+02:00_2026-12-04T20:00:00+02:00;2026-12-05T11:00:00+02:00_2026-12-05T20:00:00+02:00;2026-12-06T11:00:00+02:00_2026-12-06T18:00:00+02:00",
+   "address_name": "Le Carreau du Temple",
+   "address_street": "4 rue Eugène Spuller",
+   "address_zipcode": "75003",
+   "address_city": "Paris",
+   "lat_lon": {
+    "lon": 2.36206700204036,
+    "lat": 48.8644789945635
+   },
+   "price_type": "payant",
+   "qfap_tags": "Littérature;Salon",
+   "contact_organisation_name": "Le Carreau du Temple",
+   "updated_at": "2026-07-27T14:49:50+00:00"
+  },
+  {
+   "id": "127273",
+   "url": "https://www.paris.fr/evenements/sobd-2026-127273",
+   "title": "SoBD 2026, salon de la bande dessinée",
+   "lead_text": "La 16e édition du SoBD, salon de la bande dessinée au cœur de Paris, se tient du vendredi 4 au dimanche 6 décembre 2026 à la Halle des Blancs Manteaux. L’entrée est libre et gratuite. Près de 70 exposants et près de 150 auteurs sont attendus.",
+   "occurrences": "2026-12-04T16:00:00+02:00_2026-12-04T20:00:00+02:00;2026-12-05T11:00:00+02:00_2026-12-05T19:00:00+02:00;2026-12-06T11:00:00+02:00_2026-12-06T19:00:00+02:00",
+   "address_name": "Halle des Blancs Manteaux",
+   "address_street": "48, rue Vielle du Temple",
+   "address_zipcode": "75004",
+   "address_city": "Paris",
+   "lat_lon": {
+    "lon": 2.35839204041213,
+    "lat": 48.8582610054213
+   },
+   "price_type": "gratuit",
+   "qfap_tags": "BD;Expo;Salon",
+   "contact_organisation_name": "SoBD",
+   "updated_at": "2026-12-01T14:35:35+00:00"
+  },
+  {
+   "id": "108005",
+   "url": "https://www.paris.fr/evenements/les-bals-costumes-reprennent-a-l-hotel-de-la-marine-108005",
+   "title": "Agenda de nos bals costumés d'automne !",
+   "lead_text": "Offrir la possibilité aux personnes appréciant l'histoire de France de visiter l'Hôtel de la Marine, tout en participant à un bal costumé suivi d'un diner.",
+   "occurrences": "2026-12-18T17:00:00+02:00_2026-12-18T20:30:00+02:00",
+   "address_name": "Hôtel de la Marine",
+   "address_street": "2 place de la Concorde",
+   "address_zipcode": "75001",
+   "address_city": "Paris",
+   "lat_lon": {
+    "lon": 2.32293902073192,
+    "lat": 48.8667269790856
+   },
+   "price_type": "payant",
+   "qfap_tags": "Danse;Loisirs",
+   "contact_organisation_name": "ndseniors",
+   "updated_at": "2026-09-21T12:16:20+00:00"
+  },
+  {
+   "id": "114658",
+   "url": "https://www.paris.fr/evenements/agenda-des-bals-costumes-jusqu-a-noel-114658",
+   "title": "Agenda des bals costumés jusqu'a Noel 2026",
+   "lead_text": "Offrir l'opportunité aux personnes seuls es de découvrir un lieu historique et d'assister au bal costumé avec ou sans costume suivi d'un diner",
+   "occurrences": "2026-12-18T16:00:00+02:00_2026-12-18T20:30:00+02:00",
+   "address_name": "Hôtel de la Marine",
+   "address_street": "2 place de la Concorde",
+   "address_zipcode": "75001",
+   "address_city": "Paris",
+   "lat_lon": {
+    "lon": 2.32293902073192,
+    "lat": 48.8667269790856
+   },
+   "price_type": "payant",
+   "qfap_tags": "Danse;Histoire;Loisirs",
+   "contact_organisation_name": "ndseniors",
+   "updated_at": "2026-09-21T12:16:42+00:00"
+  },
+  {
+   "id": "125548",
+   "url": "https://www.paris.fr/evenements/guinguette-circus-125548",
+   "title": "Guinguette Circus",
+   "lead_text": "Quand l’esprit guinguette rencontre les arts du cirque : une soirée festive entre musique, numéros circassiens et plaisirs à partager !",
+   "occurrences": "2026-12-19T19:00:00+02:00_2026-12-19T23:00:00+02:00",
+   "address_name": "Ferme Montsouris",
+   "address_street": "17 Vla Saint Jacques",
+   "address_zipcode": "75014",
+   "address_city": "Paris",
+   "lat_lon": {
+    "lon": 2.351828,
+    "lat": 48.856578
+   },
+   "price_type": "payant",
+   "qfap_tags": "Cirque",
+   "contact_organisation_name": "Sham Spectacles",
+   "updated_at": "2026-10-07T09:53:24+00:00"
+  },
+  {
+   "id": "126918",
+   "url": "https://www.paris.fr/evenements/un-ete-sans-fin-exposition-de-matthieu-bourgade-126918",
+   "title": "Un été sans fin — Exposition de Matthieu Bourgade",
+   "lead_text": "L’Atelier Severo présente « Un été sans fin », une exposition de peinture figurative de l'artiste peintre contemporain Matthieu Bourgade : des paysages peints en plein air, face au motif, ces deux dernières années.",
+   "occurrences": "2026-12-13T17:00:00+02:00_2026-12-13T20:00:00+02:00;2026-12-14T10:00:00+02:00_2026-12-14T17:00:00+02:00;2026-12-15T10:00:00+02:00_2026-12-15T17:00:00+02:00;2026-12-16T10:00:00+02:00_2026-12-16T17:00:00+02:00;2026-12-17T10:00:00+02:00_2026-12-17T17:00:00+02:00;2026-12-18T10:00:00+02:00_2026-12-18T17:00:00+02:00;2026-12-19T10:00:00+02:00_2026-12-19T17:00:00+02:00;2026-12-20T10:00:00+02:00_2026-12-20T17:00:00+02:00;2026-12-21T10:00:00+02:00_2026-12-21T17:00:00+02:00;2026-12-22T10:00:00+02:00_2026-12-22T17:00:00+02:00;2026-12-23T10:00:00+02:00_2026-12-23T17:00:00+02:00",
+   "address_name": "Atelier Severo",
+   "address_street": "20 rue Severo",
+   "address_zipcode": "75014",
+   "address_city": "Paris",
+   "lat_lon": {
+    "lon": 2.32305100295835,
+    "lat": 48.832593983427
+   },
+   "price_type": "gratuit",
+   "qfap_tags": "Expo;Nature;Peinture",
+   "contact_organisation_name": "Matthieu Bourgade",
+   "updated_at": "2026-11-02T11:45:43+00:00"
+  },
+  {
+   "id": "125621",
+   "url": "https://www.paris.fr/evenements/atelier-laine-cardee-special-noel-125621",
+   "title": "Atelier laine cardée spécial Noël",
+   "lead_text": "Des décorations pour le sapin de Noël en matière chaude et naturelle grâce à la technique de la laine cardée.\r\nUn atelier convivial pour préparer Noël ensemble.\r\nTout public à l'espace jeunesse.",
+   "occurrences": "2026-12-02T15:00:00+02:00_2026-12-02T17:00:00+02:00",
+   "address_name": "Bibliothèque François Villon",
+   "address_street": "81, boulevard de la Villette",
+   "address_zipcode": "75010",
+   "address_city": "Paris",
+   "lat_lon": {
+    "lon": 2.370797,
+    "lat": 48.877205
+   },
+   "price_type": "gratuit",
+   "qfap_tags": "Atelier;Enfants",
+   "contact_organisation_name": "bibliothèque François Villon",
+   "updated_at": "2026-10-08T15:37:39+00:00"
+  },
+  {
+   "id": "128005",
+   "url": "https://www.paris.fr/evenements/expo-creches-du-monde-128005",
+   "title": "Expo : Crèches du monde",
+   "lead_text": "Les Missions Etrangères de Paris exposent plus de 75 crèches.",
+   "occurrences": "2026-12-01T10:00:00+02:00_2026-12-01T18:00:00+02:00;2026-12-02T10:00:00+02:00_2026-12-02T18:00:00+02:00;2026-12-03T10:00:00+02:00_2026-12-03T18:00:00+02:00;2026-12-04T10:00:00+02:00_2026-12-04T18:00:00+02:00;2026-12-05T10:00:00+02:00_2026-12-05T18:00:00+02:00;2026-12-08T10:00:00+02:00_2026-12-08T18:00:00+02:00;2026-12-09T10:00:00+02:00_2026-12-09T18:00:00+02:00;2026-12-10T10:00:00+02:00_2026-12-10T18:00:00+02:00;2026-12-11T10:00:00+02:00_2026-12-11T18:00:00+02:00;2026-12-12T10:00:00+02:00_2026-12-12T18:00:00+02:00;2026-12-15T10:00:00+02:00_2026-12-15T18:00:00+02:00;2026-12-16T10:00:00+02:00_2026-12-16T18:00:00+02:00;2026-12-17T10:00:00+02:00_2026-12-17T18:00:00+02:00;2026-12-18T10:00:00+02:00_2026-12-18T18:00:00+02:00;2026-12-19T10:00:00+02:00_2026-12-19T18:00:00+02:00;2026-12-22T10:00:00+02:00_2026-12-22T18:00:00+02:00;2026-12-23T10:00:00+02:00_2026-12-23T18:00:00+02:00;2026-12-24T10:00:00+02:00_2026-12-24T18:00:00+02:00;2026-12-25T10:00:00+02:00_2026-12-25T18:00:00+02:00;2026-12-26T10:00:00+02:00_2026-12-26T18:00:00+02:00;2026-12-29T10:00:00+02:00_2026-12-29T18:00:00+02:00;2026-12-30T10:00:00+02:00_2026-12-30T18:00:00+02:00;2026-12-31T10:00:00+02:00_2026-12-31T18:00:00+02:00;2027-01-01T10:00:00+02:00_2027-01-01T18:00:00+02:00;2027-01-02T10:00:00+02:00_2027-01-02T18:00:00+02:00",
+   "address_name": "M128 - Missions Etrangères de Paris",
+   "address_street": "128 rue du Bac",
+   "address_zipcode": "75007",
+   "address_city": "Paris",
+   "lat_lon": {
+    "lon": 2.32344595823596,
+    "lat": 48.8518200157451
+   },
+   "price_type": "gratuit",
+   "qfap_tags": "Enfants;Expo",
+   "contact_organisation_name": "M128 - Missions Etrangères de Paris",
+   "updated_at": "2026-11-24T12:04:59+00:00"
+  }
+ ]
+}

@@ -7,7 +7,7 @@
   var NAAR_HASH = { nieuws: "nieuws", gem: "forum", acc: "profiel", zoek: "zoek", mod: "modules", sponsors: "sponsors", werkwijze: "zo-werken-wij", meldingen: "meldingen", tekoop: "tekoop", klusarchief: "klusarchief", kalender: "kalender", infofr: "infofrankrijk", gemeente: "gemeente", brief: "brief", categorieen: "categorieen", streek: "streek" };
   var KALID = /^[A-Za-z0-9][A-Za-z0-9_-]{0,119}$/;  // id van een item van Kalender Frankrijk
   var UUIDRE = /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/;  // evenement in In je streek (DATAtourisme)
-  var VERID = /^ver-[a-z0-9-]{3,140}$/;  // evenement van een Nederlandse vereniging in In je streek (verenigingenkalender); id = ver-<vereniging>-<datum>-<titel>
+  var VERID = /^(?:ver-[a-z0-9-]{3,140}|qfp-[0-9]{1,12})$/;  // evenement van een Nederlandse vereniging in In je streek (verenigingenkalender); id = ver-<vereniging>-<datum>-<titel>; of een evenement van Que faire à Paris: qfp-<id>
   var DEPRE = /^(\d{2}|2[AB]|97[1-6])$/;
   var SLUG = /^[a-z0-9%][a-z0-9%_-]*$/;  // % voor procent-gecodeerde WordPress-slugs (%e2%87%84)
 

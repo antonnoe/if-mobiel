@@ -50,6 +50,8 @@
     forum: "Bespreek op het forum",
     verBronVoet: " Evenementen van Nederlandse verenigingen komen uit de verenigingenkalender van Nederlanders.fr.",
     verPlaatsOnbekend: "Vraag de precieze plek na bij de vereniging",
+    qfpBronVoet: " Evenementen in Parijs komen uit Que faire à Paris (Ville de Paris, ODbL).",
+    qfpPagina: "Bekijk op Que faire à Paris \u2197",
     verBron: function (naam) { return "Bron: agenda van " + naam + ", via de verenigingenkalender van Nederlanders.fr. Ga je erheen, kijk dan vlak ervoor nog even bij de vereniging."; },
     verRegio: function (afk) { return "in de regio van " + afk; },
     verAgenda: function (afk) { return "Naar de agenda van " + afk + " \u2197"; },
@@ -659,6 +661,7 @@
   }
   function bronTekst(it) {
     if (it.ver) return T.verBron(it.ver.naam);
+    if (it.qfp) return qfpBronTekst(it);
     var wie = it.producent || "een office de tourisme";
     return "Bron: " + wie + " via DATAtourisme" + (it.bijgewerkt ? ", bijgewerkt " + datumKort(it.bijgewerkt) : "") + ". " + T.controle;
   }
@@ -780,8 +783,133 @@
   }
   function verRegioTekst(it) { return it && it.ver && !it.ver.dep && it.ver.werk ? T.verRegio(it.ver.afk) : ""; }
 
+  // ---- Que faire à Paris ? (Ville de Paris, Opendatasoft Explore v2.1, licentie ODbL): tweede bron voor departement 75, rechtstreeks uit de browser
+  // Velden (gemeten 02-12-2026, 3300 records): id, url, title, lead_text, occurrences ("<start>_<einde>;<start>_<einde>", lokale tijd; de offset in de tekst is niet
+  // betrouwbaar, dus alleen de lokale datum en tijd tellen), address_zipcode, address_city, address_street, address_name, lat_lon {lat, lon}, price_type
+  // (gratuit | payant | gratuit sous condition), qfap_tags ("Concert;Festival"), contact_organisation_name, updated_at. Records zonder occurrences hebben geen datum.
+  var QFP = {
+    basis: "https://opendata.paris.fr/api/explore/v2.1/catalog/datasets/que-faire-a-paris-/records",
+    velden: ["id", "url", "title", "lead_text", "occurrences", "address_name", "address_street", "address_zipcode", "address_city", "lat_lon", "price_type", "qfap_tags", "contact_organisation_name", "updated_at"],
+    tags: ["Concert", "Festival", "Spectacle", "Théâtre", "Danse", "Expo", "Art contemporain", "Brocante", "Cirque", "Humour", "Salon", "Ecrans", "Photo", "Peinture", "Street-art", "Gourmand", "Nuit"],
+    titels: ["Noël", "marché", "brocante", "vide-grenier", "fête", "réveillon", "feu d", "carnaval", "puces"],
+    pagina: 100, maxPaginas: 10, dagen: 30, maxPeriode: 92, maxVoorkomens: 8
+  };
+  var QFP_BRON = "Bron: Que faire à Paris ?, Ville de Paris (ODbL)";
+  // Aanvraag voor een pagina. Alleen Parijs (postcode 75...), alleen de relevante tags of titels, en records waarvan de periode het venster raakt.
+  // De server kan niet precies op de losse voorkomens filteren ("occurrences like" is een zoekopdracht op woorden, geen datumfilter): de exacte filtering
+  // op voorkomens in het venster gebeurt in qfpItem. Volgorde: einddatum, dan id (stabiel bij pagineren; wat het eerst afloopt staat vooraan, een
+  // tentoonstelling van maanden achteraan als het plafond bereikt wordt).
+  function qfpUrl(ven, offset, limit) {
+    var tg = QFP.tags.map(function (t) { return 'qfap_tags like "%' + t + '%"'; }).concat(QFP.titels.map(function (t) { return 'title like "%' + t + '%"'; })).join(" OR ");
+    var where = 'startswith(address_zipcode,"75") AND (' + tg + ") AND date_end >= date'" + ven.van + "' AND date_start <= date'" + ven.tot + "'";
+    return QFP.basis + "?select=" + encodeURIComponent(QFP.velden.join(",")) + "&where=" + encodeURIComponent(where) + "&order_by=" + encodeURIComponent("date_end,id") + "&limit=" + (limit || QFP.pagina) + "&offset=" + (offset || 0);
+  }
+  function qfpVenster(vandaag) { return { van: vandaag, tot: plusDagen(vandaag, QFP.dagen) }; }
+  function qfpTags(r) { return tekst(r && r.qfap_tags).split(";").map(function (x) { return x.trim(); }).filter(Boolean); }
+  // Soort en label uit titel en tags. Volgorde: kerstmarkt, brocante, markt, muziek, feest (witlijst), cultuur. null = geen uitgaan (workshop, lezing, sport, enz.).
+  var QFP_GEEN = /\b(atelier|ateliers|cours|stage|stages|initiation|visites?|conf[eé]rences?|rencontres?|permanence|formation|lectures?|club|b[eé]b[eé]s?|pilates|yoga|gym|jeu concours)\b/i;
+  var QFP_FEEST = /\bf[eê]tes?\b|r[eé]veillon|feux? d.?artifice|carnaval|guinguette|\bbals?\b|nouvel an|saint[- ]sylvestre|illuminations|f[eê]tes de fin d/i;
+  var QFP_CULTUURTAGS = ["Concert", "Festival", "Spectacle", "Spectacle musical", "Théâtre", "Danse", "Expo", "Art contemporain", "Peinture", "Photo", "Street-art", "Cirque", "Humour", "Ecrans"];
+  function qfpSoort(tags, titel) {
+    var t = tekst(titel), n = normTitel(t), has = function (x) { return tags.indexOf(x) >= 0; };
+    var cultuurTag = QFP_CULTUURTAGS.some(has);
+    if (/march[eé]s?[^.]{0,40}no[eë]l|no[eë]l[^.]{0,20}march[eé]s?|village de no[eë]l/i.test(t) && !has("Littérature") && !has("Conférence")) return { soort: "kerstmarkt", label: "Kerstmarkt", kort: "Kerstmarkt" };
+    if (/vide[- ]?(grenier|maison|dressing|jardin)/i.test(t)) return { soort: "brocante", label: "Rommelmarkt (vide-grenier)", kort: "Vide-grenier" };
+    if (/brocante|\bpuces\b|braderie|bourse aux|troc\b/i.test(t) && !QFP_GEEN.test(t)) return { soort: "brocante", label: "Brocante", kort: "Brocante" };
+    if ((woordMatch(n, "marche") || woordMatch(n, "marches")) && !QFP_GEEN.test(t) && !has("Concert")) return { soort: "markt", label: "Markt", kort: "Markt" };
+    if (has("Salon") && /salon|foire|bourse|march[eé]/i.test(t) && !QFP_GEEN.test(t)) return { soort: "markt", label: "Salon of beurs", kort: "Salon" };
+    if (QFP_GEEN.test(t) && !has("Concert")) return null; // workshops, cursussen, lezingen en rondleidingen zijn geen uitgaan
+    if (has("Concert") || has("Festival")) return has("Festival") ? { soort: "concert", label: "Festival", kort: "Festival" } : { soort: "concert", label: "Concert", kort: "Concert" };
+    if (QFP_FEEST.test(t) && (!cultuurTag || /r[eé]veillon|feux? d.?artifice|carnaval|guinguette|\bbals?\b|nouvel an|saint[- ]sylvestre/i.test(t))) {
+      if (VUURWERK.test(t)) return { soort: "feest", label: "Vuurwerk", kort: "Vuurwerk" };
+      return { soort: "feest", label: "Feest", kort: "Feest" };
+    }
+    var c = null;
+    if (has("Théâtre")) c = ["Theater", "Theater"];
+    else if (has("Danse")) c = ["Dans", "Dans"];
+    else if (has("Cirque")) c = ["Circus", "Circus"];
+    else if (has("Humour")) c = ["Comedy", "Comedy"];
+    else if (has("Spectacle musical") || has("Spectacle")) c = ["Voorstelling", "Voorstelling"];
+    else if (has("Ecrans")) c = ["Film", "Film"];
+    else if (has("Expo") || has("Art contemporain") || has("Peinture") || has("Photo") || has("Street-art")) c = ["Tentoonstelling", "Expo"];
+    if (!c) return null;
+    var cl = cultuurLabel(t, c);
+    return { soort: "cultuur", label: cl[0], kort: cl[1] };
+  }
+  // "2026-12-16T16:00:00+02:00_2026-12-16T16:45:00+02:00;..." naar [{van, tot, tijd}]. Een einde vlak na middernacht hoort bij dezelfde dag.
+  function qfpOccurrences(occ) {
+    var uit = [];
+    tekst(occ).split(";").forEach(function (o) {
+      var p = o.split("_"), a = tekst(p[0]), b = tekst(p[1]);
+      var van = a.slice(0, 10), tot = (b || a).slice(0, 10);
+      if (!isoOk(van)) return;
+      if (!isoOk(tot) || tot < van) tot = van;
+      var u1 = uur(a), u2 = uur(b);
+      if (tot > van && u2 && u2 < "06:00" && verschil(van, tot) === 1) tot = van;
+      uit.push({ van: van, tot: tot, tijd: u1 === "00:00" && (!u2 || u2 === "00:00" || u2 === "23:59") ? "" : tijdTekst(u1, tot === van || verschil(van, tot) >= 1 ? u2 : "") });
+    });
+    return uit;
+  }
+  // Voorkomens binnen het venster. Tot 8 voorkomens: elk apart. Meer (een tentoonstelling of een reeks voorstellingen die elke dag loopt): één periode
+  // van het eerste tot het laatste voorkomen als dat hoogstens 92 dagen beslaat, anders de eerste 8 in het venster.
+  function qfpVoorkomens(occ, ven) {
+    var alle = qfpOccurrences(occ);
+    if (!alle.length) return [];
+    var w = alle.filter(function (v) { return v.tot >= ven.van && v.van <= ven.tot; });
+    if (!w.length) return [];
+    if (w.length <= QFP.maxVoorkomens) return w;
+    var eerste = alle.reduce(function (m, v) { return v.van < m ? v.van : m; }, alle[0].van), laatste = alle.reduce(function (m, v) { return v.tot > m ? v.tot : m; }, alle[0].tot);
+    if (verschil(eerste, laatste) <= QFP.maxPeriode) return [{ van: eerste, tot: laatste, tijd: "" }];
+    w.sort(function (a, b) { return a.van < b.van ? -1 : a.van > b.van ? 1 : 0; });
+    return w.slice(0, QFP.maxVoorkomens);
+  }
+  function qfpGemeente(zip) {
+    var m = /^75(0\d\d)$/.exec(tekst(zip)), n = m ? parseInt(m[1], 10) : 0;
+    return n >= 1 && n <= 20 ? "Paris " + n + (n === 1 ? "er" : "e") : "Paris";
+  }
+  // Een record van Que faire à Paris naar een item (zelfde vorm als de DATAtourisme-items, extra veld qfp), of null.
+  function qfpItem(r, ven) {
+    if (!r || typeof r !== "object") return null;
+    var rid = tekst(String(r.id == null ? "" : r.id));
+    if (!/^[0-9]{1,12}$/.test(rid)) return null;
+    var titelOrig = schoonTekst(tx(r.title));
+    if (!titelOrig || titelOrig.length > 200) return null;
+    var zip = tekst(r.address_zipcode);
+    if (!/^75\d{3}$/.test(zip)) return null;
+    var tags = qfpTags(r), s = qfpSoort(tags, titelOrig);
+    if (!s) return null;
+    var voork = voegAansluitendSamen(qfpVoorkomens(r.occurrences, ven));
+    if (!voork.length) return null;
+    var titel = zonderNamen(titelOrig), ingekort = titel !== titelOrig;
+    var ll = r.lat_lon && typeof r.lat_lon === "object" ? r.lat_lon : {}, lat = getal(ll.lat), lon = getal(ll.lon);
+    if (lat === null || lon === null || lat < 48 || lat > 49.5 || lon < 1.5 || lon > 3.5) { lat = null; lon = null; } else { lat = Math.round(lat * 10000) / 10000; lon = Math.round(lon * 10000) / 10000; }
+    var straat = schoonTekst(tx(r.address_street)), naam = schoonTekst(tx(r.address_name)), plaats = schoonTekst(tx(r.address_city)) || "Paris";
+    var adres = [naam && naam !== straat ? naam : "", straat, zip + " " + plaats].filter(Boolean).join(", ").slice(0, 200);
+    var pt = tekst(r.price_type).toLowerCase(), prijs = pt === "gratuit" ? "Gratis" : pt === "gratuit sous condition" ? "Gratis onder voorwaarden" : pt === "payant" ? "Betalend" : "";
+    var bij = tekst(r.updated_at).slice(0, 10);
+    return {
+      id: "qfp-" + rid, titel: titel, soort: s.soort, typeLabel: s.label, kort: s.kort, voorkomens: voork, gemeente: qfpGemeente(zip), postcode: zip, adres: adres,
+      lat: lat, lon: lon, beschrijving: ingekort ? "" : knipBeschrijving(schoonTekst(tx(r.lead_text)), MAX_BESCHRIJVING), prijs: prijs, website: httpsUrl(r.url), telefoon: "",
+      producent: schoonTekst(tx(r.contact_organisation_name)).slice(0, 120), bijgewerkt: isoOk(bij) ? bij : "", qfp: { url: httpsUrl(r.url) }
+    };
+  }
+  // Alle records van een antwoord naar items, ontdubbeld op id.
+  function qfpLees(data, ven) {
+    if (!data || typeof data !== "object" || !Array.isArray(data.results)) return null;
+    var ids = {}, uit = [];
+    data.results.forEach(function (r) { var it = qfpItem(r, ven); if (it && !ids[it.id]) { ids[it.id] = 1; uit.push(it); } });
+    return uit;
+  }
+  // Ontdubbelen met DATAtourisme op genormaliseerde titel en begindatum: staat het evenement al in DATAtourisme, dan vervalt het Parijse item.
+  function qfpOntdubbel(qfpItems, andere) {
+    var sl = {};
+    (andere || []).forEach(function (a) { if (a && a.voorkomens && a.voorkomens[0]) sl[normTitel(a.titel) + "|" + a.voorkomens[0].van] = 1; });
+    return (qfpItems || []).filter(function (q) { return !(q.voorkomens && q.voorkomens[0] && sl[normTitel(q.titel) + "|" + q.voorkomens[0].van]); });
+  }
+  function qfpBronTekst(it) { return QFP_BRON + (it.bijgewerkt ? ", bijgewerkt " + datumKort(it.bijgewerkt) : "") + ". " + T.controle; }
+
   var api = {
-    PROXY: PROXY, VER: VER, verLees: verLees, verInDep: verInDep, zonderNamen: zonderNamen, verVoorDep: verVoorDep, verRegioTekst: verRegioTekst, verSchoon: verSchoon, verTijd: verTijd, T: T, CHIPS: CHIPS, KLEUR: KLEUR, GROEPNAAM: GROEPNAAM, TYPEN: TYPEN, TOEGESTAAN: TOEGESTAAN, BEELD: BEELD, VELDEN: VELDEN,
+    PROXY: PROXY, VER: VER, verLees: verLees, QFP: QFP, qfpUrl: qfpUrl, qfpVenster: qfpVenster, qfpSoort: qfpSoort, qfpItem: qfpItem, qfpLees: qfpLees, qfpOntdubbel: qfpOntdubbel, qfpOccurrences: qfpOccurrences, qfpVoorkomens: qfpVoorkomens, qfpBronTekst: qfpBronTekst, qfpGemeente: qfpGemeente, verInDep: verInDep, zonderNamen: zonderNamen, verVoorDep: verVoorDep, verRegioTekst: verRegioTekst, verSchoon: verSchoon, verTijd: verTijd, T: T, CHIPS: CHIPS, KLEUR: KLEUR, GROEPNAAM: GROEPNAAM, TYPEN: TYPEN, TOEGESTAAN: TOEGESTAAN, BEELD: BEELD, VELDEN: VELDEN,
     feestToegestaan: feestToegestaan, feestAfgewezen: feestAfgewezen, voegAansluitendSamen: voegAansluitendSamen, beeldKies: beeldKies, beeldenVoor: beeldenVoor, beeldenVolgorde: beeldenVolgorde, beeldTerugval: beeldTerugval, woordMatch: woordMatch, normTitel: normTitel, soortVan: soortVan, groepVan: groepVan, beeldUrl: beeldUrl, valideer: valideer, upstreamUrls: upstreamUrls, maakItem: maakItem, maakItems: maakItems, voorkomensVan: voorkomensVan,
     prijsVan: prijsVan, tx: tx, leesItem: leesItem, leesAntwoord: leesAntwoord, aanvraagUrl: aanvraagUrl, afstandKm: afstandKm, afstandTekst: afstandTekst, metAfstand: metAfstand,
     weekendVan: weekendVan, dagRegels: dagRegels, looptAl: looptAl, indeling: indeling, filterGroep: filterGroep, weekendKaart: weekendKaart, wanneerTekst: wanneerTekst, latereTekst: latereTekst, bronTekst: bronTekst,

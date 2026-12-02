@@ -46,4 +46,4 @@ test("DATAtourisme: titel ingekort en beschrijving weggelaten", () => {
   assert.equal(l.titel, "Mariage");
   assert.equal(l.beschrijving, "");
 });
-test("versie", () => { assert.match(fs.readFileSync(new URL("../sw.js", import.meta.url), "utf8"), /VERSIE = "2026-12-02-15"/); });
+test("versie", () => { assert.match(fs.readFileSync(new URL("../sw.js", import.meta.url), "utf8"), /VERSIE = "2026-12-02-16"/); });
