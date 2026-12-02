@@ -75,8 +75,8 @@ test("modules.json: ledenregel en vier tegels met precies een doel", () => {
 });
 test("volgorde van de startpagina in de template (B2)", () => {
   const a = html.indexOf('data-startpagina="1"'), i = s => { const n = html.indexOf(s, a); assert.ok(n > 0, s); return n; };
-  const rij = [i('data-woordbeeld="1"'), i('data-ledenregel="1"'), i('id="hubq"'), i('data-plaatsknop="hub"'), i('data-airegel="1"'), i('data-letop="1"'),
-    i('data-startberichten="1"'), i('data-ifblok="1"'), i('data-nedergids-regel="1"'), i('data-dossier-regel="1"'), i('data-categorieenregel="1"'), i('data-abonneeblok="1"'), i('data-voet-alles="1"')];
+  const rij = [i('data-woordbeeld="1"'), i('data-ledenregel="1"'), i('id="hubq"'), i('data-plaatsknop="hub"'), i('data-airegel="1"'), i('data-categorieenregel="1"'), i('data-letop="1"'),
+    i('data-startberichten="1"'), i('data-ifblok="1"'), i('data-nedergids-regel="1"'), i('data-dossier-regel="1"'), i('data-abonneeblok="1"'), i('data-voet-alles="1"')];
   assert.deepEqual(rij, rij.slice().sort((x, y) => x - y));
   assert.ok(!html.slice(a, html.indexOf("<!-- ============ HUB / VANDAAG")).includes("{{ begroetingTekst }}"));
   assert.ok(!html.slice(a, html.indexOf("<!-- ============ HUB / VANDAAG")).includes('data-vandaag="1"'), "geen groene band op de startpagina");
@@ -91,13 +91,14 @@ test("kopbalk: bordeaux op alle schermen, navigatiewoorden op de hub, theme-colo
   assert.match(man.theme_color, /^#fff(fff)?$/i);
   assert.match(html, /data-installbalk="1" style="[^"]*border-top:1px solid rgba\(255,255,255,\.28\)/);
 });
-test("scherm Categorieën is overal geregistreerd", () => {
+test("scherm De kern (hash categorieen, alias kern) is overal geregistreerd", () => {
   assert.equal(Nav.parseHash("#/categorieen").scherm, "categorieen");
+  assert.equal(Nav.parseHash("#/kern").scherm, "categorieen");
   assert.equal(Nav.bouwHash({ screen: "categorieen" }), "#/categorieen");
   assert.ok(Nav.isTop({ screen: "categorieen" }) === false);
   assert.match(html, /\|categorieen\)\$\/;/);
   assert.match(html, /const KOP_H1 = \[[^\]]*"categorieen"\]/);
-  assert.match(html, /categorieen:"Categorieën"/);
+  assert.match(html, /categorieen:"De kern"/);
   assert.match(html, /hubToontTegels: st\.screen === "categorieen"/);
   assert.equal(require("../hub-lib.js").tabVan("categorieen"), "hub");
   assert.ok(!html.includes('data-plaatsblok="hub"'));
@@ -116,7 +117,7 @@ test("geen lange streepjes en geen u-vormen in de nieuwe zichtbare teksten; serv
   assert.ok(!/[–—]/.test(tekst));
   assert.ok(sw.includes('"./startpagina-lib.js"'));
   assert.ok(html.includes('<script src="./startpagina-lib.js"></script>'));
-  assert.match(sw, /VERSIE = "2026-12-02-1"/);
+  assert.match(sw, /VERSIE = "2026-12-02-2"/);
 });
 
 test("Dossier Frankrijk (02-12-2026): regel na Nedergids, tegel en module linken naar de site, geen eigen scherm meer", () => {

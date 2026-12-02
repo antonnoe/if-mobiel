@@ -879,3 +879,11 @@ Besluit opdrachtgever, variant A: Infopoche toont Dossier Frankrijk niet meer me
 - **Weg:** het scherm `dossierdemo` (template, `openDossierDemo`, `laadDossierDemo`, `dsVals`, de `ds*`-state, de balk "Voorbeeld" met "Word abonnee" en "Al abonnee?", titel, subtitel en badge VOORBEELD, `isDossierdemo`, SHOWBACK-regel, de zoekdoel-case), `data/dossier-demo.json`, de planeet-scherm-regel `dossierdemo` (`modules.json` `planeet.schermen`) en het doel in `IfPl.DOELEN`. De module `dossierfrankrijk` staat zelf op de planeet (maan `app`), dus de ingang blijft vindbaar. Tests voor het scherm en het demodossier zijn verwijderd of aangepast.
 - **Oude link:** `#/dossierdemo` was nooit een route in `nav-lib.js`; elke onbekende hash valt terug op de startpagina (`parseHash` geeft `hub`), dus een oude link werkt zonder fout. Vastgelegd in `tests/startpagina.test.mjs`.
 - Service worker `VERSIE` 2026-12-02-1. Pinning bijgewerkt in `tests/ronde7.test.mjs` (en de gelijksoortige in kalender, versie, infofr, werkwijze en startpagina). Tests: `tests/startpagina.test.mjs`.
+
+## "De kern" in plaats van "Categorieën", hoger op de startpagina (02-12-2026)
+
+Besluit opdrachtgever: de regel "Categorieën" heet voortaan "De kern" en staat hoger. De subregel "de negen onderwerpen, tools en Chez moi" blijft.
+
+- **Naam:** zichtbaar overal "De kern": de regel op de startpagina en de kopbalktitel/h1 van het scherm (`titles.categorieen`). Het interne scherm-id en de hash blijven `categorieen` (`#/categorieen`); `#/kern` is een alias die hetzelfde scherm opent (`nav-lib.js` `TOP`, niet in `NAAR_HASH`, dus de adresbalk toont `#/categorieen`).
+- **Plek:** de regel (`data-categorieenregel`) staat direct onder de rij met vraagveld en "Plaats bericht" en de regel "Kort antwoord met AI", dus vóór "Let op" en "Berichten". Verder is de volgorde ongewijzigd: Let op, Berichten, Infofrankrijk-blok, Nedergids, Dossier Frankrijk, Word abonnee, voetregel.
+- Service worker `VERSIE` 2026-12-02-2. Tests: `tests/startpagina.test.mjs` (volgorde, titel, alias).
