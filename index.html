@@ -7453,11 +7453,12 @@ class Component extends DCLogic {
     const welVerder = klaar && (ind.volgende.length > 0 || ind.later.length > 0);
     const buurNamen = S.buurDeps(buren, dep).map(n => S.depNaam(deps, n)).filter(Boolean);
     const groepNaam = st.stGroep !== "alles" ? S.GROEPNAAM[st.stGroep] : "";
-    const uitwegen = [];
+    let uitwegen = [], leegKop = "";
     if (weekendLeeg) {
-      if (st.stGroep !== "alles" && indAlle && indAlle.weekend.length) uitwegen.push({titel:"Toon alle soorten dit weekend", sub:(indAlle.weekendAantal === 1 ? "1 evenement" : indAlle.weekendAantal + " evenementen") + " in " + depTxt, klik: () => this.setState({stGroep:"alles"})});
-      if (welVerder) uitwegen.push({titel:"Kijk verder vooruit", sub:(groepNaam || "Evenementen") + " in de komende vier weken", klik: () => { const e = document.getElementById("st-volgende") || document.getElementById("st-later"); if (e) e.scrollIntoView({block:"start", behavior:"smooth"}); }});
-      if (buurNamen.length) uitwegen.push({titel:"Kijk ook in de buurdepartementen", sub:buurNamen.join(", "), klik: () => this.setState({stBlad:true})});
+      const lw = S.leegWeekend({straal, depTxt, groepNaam, alleAantal: st.stGroep !== "alles" && indAlle ? indAlle.weekendAantal : 0, welVerder, buurNamen});
+      leegKop = lw.kop;
+      const kliks = {alles: () => this.setState({stGroep:"alles"}), verder: () => { const e = document.getElementById("st-volgende") || document.getElementById("st-later"); if (e) e.scrollIntoView({block:"start", behavior:"smooth"}); }, vergroot: () => this.stKiesStraal(volgStraal || 0), buren: () => this.setState({stBlad:true})};
+      uitwegen = lw.uitwegen.map(u => ({titel:u.titel, sub:u.sub, klik:kliks[u.id]}));
     }
     const stGeenDep = is && !dep;
     // ---- evenement
@@ -7496,7 +7497,7 @@ class Component extends DCLogic {
       stLooptToggle: () => this.setState({stLooptOpen:!this.state.stLooptOpen}), stLooptRijen: ind && st.stLooptOpen ? ind.loopt.map(rij) : [], stVoorPijl: st.stVoorOpen ? "▴" : "▾",
       stVoorToggle: () => this.setState({stVoorOpen:!this.state.stVoorOpen}), stVoorDagen: ind ? dagen(ind.voor) : [],
       stWeekendDagen: ind ? dagen(ind.weekend) : [], stWeekendLeeg: weekendLeeg,
-      stLeegKop: weekendLeeg ? "In " + depTxt + " staat dit weekend niets" + (groepNaam ? " bij " + groepNaam : "") + "." : "", stUitwegen: uitwegen,
+      stLeegKop: leegKop, stUitwegen: uitwegen,
       stHeeftVolgende: !!ind && ind.volgende.length > 0, stVolgendeDagen: ind ? dagen(ind.volgende) : [], stHeeftLater: !!ind && ind.later.length > 0, stLaterDagen: ind ? dagen(ind.later) : [],
       stBronVoet: "Gegevens van de offices de tourisme via DATAtourisme. Bij elk evenement staan het office en de datum van bijwerking." + ((st.stOnv || (qfpAlle.length && st.qfpOnv)) ? " Bij een grote agenda is niet alles opgehaald." : "") + (verAlle.length ? S.T.verBronVoet : "") + (qfpAlle.length ? S.T.qfpBronVoet : ""),
       siWeg: is && !!st.stItem && !it && st.verStatus !== "laden" && st.qfpStatus !== "laden" && (klaar || st.stStatus === "fout" || !dep), siKlaar: !!it, siTerug: () => this.stItemSluit(),

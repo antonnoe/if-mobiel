@@ -628,6 +628,19 @@
   var STRALEN = [20, 30, 50], STRAAL_STANDAARD = 30, BUREN_MARGE = 70, BUREN_MAX = 10;
   function geldigeStraal(n) { n = parseInt(n, 10); return STRALEN.indexOf(n) >= 0 ? n : STRAAL_STANDAARD; }
   function volgendeStraal(n) { var i = STRALEN.indexOf(parseInt(n, 10)); return i >= 0 && i < STRALEN.length - 1 ? STRALEN[i + 1] : 0; }
+  // Lege weekenduitkomst (03-12-2026, besluit opdrachtgever keuze A): bij een gekozen straal (20, 30, 50) in afstandstaal, nooit met het departement of de buurdepartementen;
+  // bij straal 0 (hele departement) de departementstekst en de knop naar de buurdepartementen. o: {straal, depTxt, groepNaam, alleAantal (evenementen in het weekend zonder soortfilter, 0 = geen of zelfde lijst), welVerder, buurNamen}
+  // Geeft {kop, uitwegen:[{id, titel, sub}]}; id is "alles", "verder", "vergroot" of "buren" (de klik regelt de aanroeper).
+  function leegWeekend(o) {
+    var straal = STRALEN.indexOf(parseInt(o.straal, 10)) >= 0 ? parseInt(o.straal, 10) : 0, gn = o.groepNaam || "";
+    var kop = (straal ? "Binnen " + straal + " km" : "In " + o.depTxt) + " staat dit weekend niets" + (gn ? " bij " + gn : "") + ".";
+    var uit = [], n = o.alleAantal || 0;
+    if (n > 0) uit.push({id:"alles", titel:"Toon alle soorten dit weekend", sub:(n === 1 ? "1 evenement" : n + " evenementen") + (straal ? " binnen " + straal + " km" : " in " + o.depTxt)});
+    if (o.welVerder) uit.push({id:"verder", titel:"Kijk verder vooruit", sub:(gn || "Evenementen") + " in de komende vier weken"});
+    if (straal) { var v = volgendeStraal(straal); uit.push({id:"vergroot", titel:v ? "Vergroot naar " + v + " km" : "Bekijk het hele departement", sub:""}); }
+    else if (o.buurNamen && o.buurNamen.length) uit.push({id:"buren", titel:"Kijk ook in de buurdepartementen", sub:o.buurNamen.join(", ")});
+    return {kop:kop, uitwegen:uit};
+  }
   // Departementen (zonder het eigen) waarvan het middelpunt binnen straal + marge van het centrum ligt, dichtstbijzijnde eerst, hooguit max.
   function burenBinnen(centrum, straal, centra, eigen, marge, max) {
     if (!centrum || typeof centrum.lat !== "number" || typeof centrum.lon !== "number" || !centra || !(straal > 0)) return [];
@@ -1031,7 +1044,7 @@
   var api = {
     PROXY: PROXY, VER: VER, verLees: verLees, QFP: QFP, qfpUrl: qfpUrl, qfpVenster: qfpVenster, qfpSoort: qfpSoort, qfpItem: qfpItem, qfpLees: qfpLees, qfpOntdubbel: qfpOntdubbel, qfpOccurrences: qfpOccurrences, qfpVoorkomens: qfpVoorkomens, qfpBronTekst: qfpBronTekst, qfpGemeente: qfpGemeente, verInDep: verInDep, zonderNamen: zonderNamen, verVoorDep: verVoorDep, verRegioTekst: verRegioTekst, verSchoon: verSchoon, verTijd: verTijd, T: T, CHIPS: CHIPS, KLEUR: KLEUR, GROEPNAAM: GROEPNAAM, TYPEN: TYPEN, TOEGESTAAN: TOEGESTAAN, BEELD: BEELD, VELDEN: VELDEN,
     feestToegestaan: feestToegestaan, feestAfgewezen: feestAfgewezen, voegAansluitendSamen: voegAansluitendSamen, beeldKies: beeldKies, beeldenVoor: beeldenVoor, beeldenVolgorde: beeldenVolgorde, beeldTerugval: beeldTerugval, woordMatch: woordMatch, normTitel: normTitel, soortVan: soortVan, muziekIndeling: muziekIndeling, groepVan: groepVan, beeldUrl: beeldUrl, valideer: valideer, upstreamUrls: upstreamUrls, maakItem: maakItem, maakItems: maakItems, voorkomensVan: voorkomensVan,
-    prijsVan: prijsVan, tx: tx, leesItem: leesItem, leesAntwoord: leesAntwoord, aanvraagUrl: aanvraagUrl, afstandKm: afstandKm, afstandTekst: afstandTekst, STRALEN: STRALEN, STRAAL_STANDAARD: STRAAL_STANDAARD, BUREN_MARGE: BUREN_MARGE, BUREN_MAX: BUREN_MAX, geldigeStraal: geldigeStraal, volgendeStraal: volgendeStraal, burenBinnen: burenBinnen, filterStraal: filterStraal, verInStraal: verInStraal, ontdubbel: ontdubbel, metAfstand: metAfstand,
+    prijsVan: prijsVan, tx: tx, leesItem: leesItem, leesAntwoord: leesAntwoord, aanvraagUrl: aanvraagUrl, afstandKm: afstandKm, afstandTekst: afstandTekst, STRALEN: STRALEN, leegWeekend: leegWeekend, STRAAL_STANDAARD: STRAAL_STANDAARD, BUREN_MARGE: BUREN_MARGE, BUREN_MAX: BUREN_MAX, geldigeStraal: geldigeStraal, volgendeStraal: volgendeStraal, burenBinnen: burenBinnen, filterStraal: filterStraal, verInStraal: verInStraal, ontdubbel: ontdubbel, metAfstand: metAfstand,
     weekendVan: weekendVan, dagRegels: dagRegels, looptAl: looptAl, indeling: indeling, filterGroep: filterGroep, weekendKaart: weekendKaart, wanneerTekst: wanneerTekst, latereTekst: latereTekst, bronTekst: bronTekst,
     kaartUrl: kaartUrl, dagGroepen: dagGroepen, rond2: rond2, vandaagParijs: vandaagParijs, venster: venster, plusDagen: plusDagen, weekdag: weekdag, dagNaam: dagNaam, datumKort: datumKort, isoOk: isoOk, uur: uur,
     knipBeschrijving: knipBeschrijving, feestUitgesloten: feestUitgesloten, cultuurUitBak: cultuurUitBak, cultuurLabel: cultuurLabel, FEEST_UITSLUITEN: FEEST_UITSLUITEN, depNaam: depNaam, depLabel: depLabel, depVoorPostcode: depVoorPostcode, zoekDeps: zoekDeps, alleDeps: alleDeps, buurDeps: buurDeps, depOk: depOk, httpsUrl: httpsUrl
