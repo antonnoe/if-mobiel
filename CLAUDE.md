@@ -25,7 +25,7 @@ Frankrijk).
    tegelijk via `state.screen`: `hub`, `mod`, `zoek`, `gem`, `tool`, `acc`,
    `over`, plus de uitgewerkte eigen schillen `nedergids`, `vastgoed`, `zorg`, `ruyter`,
    `energie`, en sinds 22-10-2026 `thema` (generiek themascherm), `lamaison`, `ondernemen` (route van vier stappen uit if-plek `ondernemen.json`, `ondernemen-lib.js`), `gezondheid`,
-   `nieuws`, `dossierdemo`, `sponsors` (Onze sponsors, hamburgermenu) en `tekoop` (Te koop in Frankrijk). De hub is een raster van negen themategels uit `themas` in
+   `nieuws`, `sponsors` (Onze sponsors, hamburgermenu) en `tekoop` (Te koop in Frankrijk). De hub is een raster van negen themategels uit `themas` in
    `modules.json`; elke module heeft een `thema`. Er is geen `login`- of `dossier`-scherm — de app werkt zonder account; wat
    betaald is krijgt een uitleg en een muur, niet een aparte inlogroute (zie `knip` per
    module, en de openstaande vragen over abonnementsstatus in `BOUWOPDRACHT.md`).
@@ -869,3 +869,13 @@ Besluit opdrachtgever 26-11-2026: Nieuwsvoorziening (nieuws.infofrankrijk.com) i
 - **Archief:** het archief van de oude stroom (`/api/actueel-archief`, 91 berichten van de oude motor) is vervallen. Gekozen is het eenvoudigste dat werkt: onderaan de lijst een link "Al het nieuws op nieuws.infofrankrijk.com" (nieuw tabblad). Een eigen "Ouder nieuws" voorbij de 40 kan niet zonder paginering in de API (maximum 100).
 - **Zacht falen:** valt Nieuwsvoorziening weg (netwerk, status, onbruikbare vorm, time-out) dan "Het nieuws is nu niet te laden. Probeer het zo nog eens." (overheid: eigen melding) met "Opnieuw proberen". Er is bewust GEEN terugval op de oude stroom, geen voorbeeldlijst en geen ontdubbeling meer. Een weggehaald bericht komt niet in de API, daar is niets extra voor gedaan.
 - Service worker `VERSIE` 2026-11-28-2 (sinds de tegelverhuizing).
+
+## Dossier Frankrijk verwijst naar de site (02-12-2026)
+
+Besluit opdrachtgever, variant A: Infopoche toont Dossier Frankrijk niet meer met een eigen voorbeeldscherm maar verwijst naar https://www.dossierfrankrijk.nl. Die site regelt zelf de toegang: niet ingelogd of geen abonnee ziet de presentatie met simulator, een ingelogde abonnee gaat naar zijn dashboard. Infopoche kent de abonneestatus niet en hoeft dat niet.
+
+- **Startpagina:** direct na de Nedergids-regel staat de regel "Dossier Frankrijk ↗" (`data-dossier-regel`, zelfde vorm als de Nedergids-regel, navy `#0E1A2E`, mapicoon) met de subregel "Je eigen dossier voor het leven in Frankrijk, voor abonnees". Gewone link, nieuw tabblad, `rel="noopener"`. Teksten en adres op één plek: `IfStart.DF_URL`, `DF_TITEL`, `DF_SUB` in `startpagina-lib.js`. Geen nieuwe tegel: de negen themategels blijven negen. Volgorde nu: Infofrankrijk-blok, Nedergids-regel, Dossier Frankrijk-regel, Categorieën, Word abonnee, voetregel.
+- **Andere ingangen:** de halve tegel `data-hubextra="dossier"` op Categorieën is een `<a>` naar dezelfde url (tekst gelijk, titel met ↗); de module `dossierfrankrijk` (`weergave: knop`) heeft `url` `https://www.dossierfrankrijk.nl`; het blok onder artikelen (`IfAbonnee.DOSSIER_BLOK`) wees al naar de site.
+- **Weg:** het scherm `dossierdemo` (template, `openDossierDemo`, `laadDossierDemo`, `dsVals`, de `ds*`-state, de balk "Voorbeeld" met "Word abonnee" en "Al abonnee?", titel, subtitel en badge VOORBEELD, `isDossierdemo`, SHOWBACK-regel, de zoekdoel-case), `data/dossier-demo.json`, de planeet-scherm-regel `dossierdemo` (`modules.json` `planeet.schermen`) en het doel in `IfPl.DOELEN`. De module `dossierfrankrijk` staat zelf op de planeet (maan `app`), dus de ingang blijft vindbaar. Tests voor het scherm en het demodossier zijn verwijderd of aangepast.
+- **Oude link:** `#/dossierdemo` was nooit een route in `nav-lib.js`; elke onbekende hash valt terug op de startpagina (`parseHash` geeft `hub`), dus een oude link werkt zonder fout. Vastgelegd in `tests/startpagina.test.mjs`.
+- Service worker `VERSIE` 2026-12-02-1. Pinning bijgewerkt in `tests/ronde7.test.mjs` (en de gelijksoortige in kalender, versie, infofr, werkwijze en startpagina). Tests: `tests/startpagina.test.mjs`.

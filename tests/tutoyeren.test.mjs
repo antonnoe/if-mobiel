@@ -13,7 +13,7 @@ const lees = (f) => readFileSync(join(root, f), 'utf8');
 
 const BESTANDEN = [
   'index.html', 'modules.json', 'piramide.json', 'sponsors.json', 'data/werkwijze.json', 'manifest.webmanifest', 'dossier.js',
-  'data/dossier-demo.json', 'data/streek-verhalen.ts', 'kennispiramide.html', 'Bosbranden Mobiel.html',
+  'data/streek-verhalen.ts', 'kennispiramide.html', 'Bosbranden Mobiel.html',
   ...readdirSync(root).filter((f) => /-lib\.js$/.test(f)),
 ];
 const CODEWOORDEN = new Set(['const', 'var', 'let', 'return', 'typeof', 'else', 'case', 'instanceof', 'delete', 'void', 'new']);

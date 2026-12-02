@@ -25,7 +25,7 @@ test("Alle modules is een hoofdscherm met eigen route", () => {
 test("kopbalk: hamburgerknop 46 px, aria, geen badge GRATIS, logo", () => {
   assert.match(html, /id="ifm-menuknop"[^>]*aria-label="Menu"[^>]*aria-expanded="\{\{ menuOpen \}\}"/);
   assert.match(html, /id="ifm-menuknop"[^>]*width:46px;height:46px/);
-  assert.match(html, /kopBadge: \(st\.screen === "dossierdemo" \|\| locked\)/);
+  assert.match(html, /kopBadge: locked/);
   assert.ok(html.includes("background:#0E1A2E") && html.includes("./icons/logo-goud.svg"));
   assert.ok(!html.includes(">FR</div>"));
   assert.ok(html.includes("Kennis en ervaring dans la poche"));

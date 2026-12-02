@@ -48,7 +48,7 @@ test("docs/ai-onderzoek.md noemt elke module en elk thema met ai, met een URL of
 test("het scherm leest de data en kent geen eigen lijst met tools", () => {
   assert.match(html, /aiVals\(\)/);
   assert.match(html, /x\.ai === "tool" \|\| x\.ai === "ondersteuning"/);
-  const blok = html.slice(html.indexOf("aiVals(){"), html.indexOf("openDossierDemo(){", html.indexOf("aiVals(){")));
+  const blok = html.slice(html.indexOf("aiVals(){"), html.indexOf("themaVals(){", html.indexOf("aiVals(){")));
   for (const m of cat.modules) assert.ok(!blok.includes('"' + m.id + '"'), "hardcoded id in aiVals: " + m.id);
 });
 

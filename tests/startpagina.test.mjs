@@ -76,7 +76,7 @@ test("modules.json: ledenregel en vier tegels met precies een doel", () => {
 test("volgorde van de startpagina in de template (B2)", () => {
   const a = html.indexOf('data-startpagina="1"'), i = s => { const n = html.indexOf(s, a); assert.ok(n > 0, s); return n; };
   const rij = [i('data-woordbeeld="1"'), i('data-ledenregel="1"'), i('id="hubq"'), i('data-plaatsknop="hub"'), i('data-airegel="1"'), i('data-letop="1"'),
-    i('data-startberichten="1"'), i('data-ifblok="1"'), i('data-nedergids-regel="1"'), i('data-categorieenregel="1"'), i('data-abonneeblok="1"'), i('data-voet-alles="1"')];
+    i('data-startberichten="1"'), i('data-ifblok="1"'), i('data-nedergids-regel="1"'), i('data-dossier-regel="1"'), i('data-categorieenregel="1"'), i('data-abonneeblok="1"'), i('data-voet-alles="1"')];
   assert.deepEqual(rij, rij.slice().sort((x, y) => x - y));
   assert.ok(!html.slice(a, html.indexOf("<!-- ============ HUB / VANDAAG")).includes("{{ begroetingTekst }}"));
   assert.ok(!html.slice(a, html.indexOf("<!-- ============ HUB / VANDAAG")).includes('data-vandaag="1"'), "geen groene band op de startpagina");
@@ -112,9 +112,23 @@ test("Dossier Frankrijk-blok onder een artikel, teksten op een plek", () => {
   assert.ok(html.slice(d, d + 1200).includes("#0E1A2E") && html.slice(d, d + 1200).includes("#E8B04A"));
 });
 test("geen lange streepjes en geen u-vormen in de nieuwe zichtbare teksten; service worker kent de lib", () => {
-  const tekst = [S.VOET_LINKS, S.VOET_RECHTS, S.IF_TERUGVAL, S.IF_SUB, S.NG_SUB, cat.startpagina.ledenRegel, Ab.DOSSIER_BLOK.tekst].join(" ");
+  const tekst = [S.VOET_LINKS, S.VOET_RECHTS, S.IF_TERUGVAL, S.IF_SUB, S.NG_SUB, S.DF_TITEL, S.DF_SUB, cat.startpagina.ledenRegel, Ab.DOSSIER_BLOK.tekst].join(" ");
   assert.ok(!/[–—]/.test(tekst));
   assert.ok(sw.includes('"./startpagina-lib.js"'));
   assert.ok(html.includes('<script src="./startpagina-lib.js"></script>'));
-  assert.match(sw, /VERSIE = "2026-11-28-2"/);
+  assert.match(sw, /VERSIE = "2026-12-02-1"/);
+});
+
+test("Dossier Frankrijk (02-12-2026): regel na Nedergids, tegel en module linken naar de site, geen eigen scherm meer", () => {
+  assert.equal(S.DF_URL, "https://www.dossierfrankrijk.nl");
+  assert.equal(S.DF_SUB, "Je eigen dossier voor het leven in Frankrijk, voor abonnees");
+  const r = html.indexOf('data-dossier-regel="1"');
+  assert.ok(r > html.indexOf('data-nedergids-regel="1"'));
+  assert.match(html.slice(r - 10, r + 400), /href="\{\{ dossierUrl \}\}" target="_blank" rel="noopener"/);
+  const t = html.indexOf('data-hubextra="dossier"');
+  assert.match(html.slice(t - 5, t + 300), /<a data-hubextra="dossier" href="\{\{ dossierUrl \}\}" target="_blank" rel="noopener"/);
+  assert.equal(cat.modules.find(m => m.id === "dossierfrankrijk").url, "https://www.dossierfrankrijk.nl");
+  assert.ok(!html.includes("dossierdemo") && !html.includes("openDossierDemo"));
+  assert.ok(!cat.planeet.schermen.some(x => x.doel === "dossierdemo"));
+  assert.equal(Nav.parseHash("#/dossierdemo").soort, "hub");
 });

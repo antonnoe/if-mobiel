@@ -100,7 +100,7 @@ test("detectie: ophalen bij start (nooit een balk) en bij terugkeer van de achte
 });
 
 test("service worker kent versie-lib.js en de versie is opgehoogd", () => {
-  assert.match(sw, /VERSIE = "2026-(10-(2[5-9]|3[01])|11-\d{2})-\d+"/);
+  assert.match(sw, /VERSIE = "2026-(10-(2[5-9]|3[01])|1[12]-\d{2})-\d+"/);
   assert.ok(sw.includes('"./versie-lib.js"'));
   assert.match(html, /<script src="\.\/versie-lib\.js"><\/script>/);
 });

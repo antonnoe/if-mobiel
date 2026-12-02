@@ -336,6 +336,11 @@ input::placeholder{color:#8D9396;font-weight:500;letter-spacing:0;opacity:1}
     <span style="flex:1;min-width:0"><b style="display:block;font:700 14px/1.3 Mulish;color:#1F4E8C;overflow-wrap:anywhere">{{ startNgTitel }}&nbsp;↗</b><span style="display:block;margin-top:2px;font:500 12.5px/1.35 Mulish;color:#3D4346">{{ startNgSub }}</span></span>
   </a>
 
+  <a data-dossier-regel="1" href="{{ dossierUrl }}" target="_blank" rel="noopener" style="display:flex;align-items:center;gap:12px;min-height:56px;margin:10px 16px 0;padding:10px 14px;box-sizing:border-box;border:1.5px solid rgba(14,26,46,.45);background:rgba(14,26,46,.06);border-radius:12px;text-decoration:none">
+    <svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#0E1A2E" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex:none"><path d="M3.5 7a2 2 0 0 1 2-2h4l2 2.2h7a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/></svg>
+    <span style="flex:1;min-width:0"><b style="display:block;font:700 14px/1.3 Mulish;color:#0E1A2E;overflow-wrap:anywhere">{{ startDfTitel }}&nbsp;↗</b><span style="display:block;margin-top:2px;font:500 12.5px/1.35 Mulish;color:#3D4346">{{ startDfSub }}</span></span>
+  </a>
+
   <button data-categorieenregel="1" onClick="{{ startCategorieen }}" style="display:flex;align-items:center;gap:12px;width:calc(100% - 32px);min-height:56px;margin:10px 16px 0;padding:10px 14px;box-sizing:border-box;border:1px solid rgba(128,0,0,.25);background:#fff;border-radius:12px;text-align:left;cursor:pointer">
     <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="#800000" style="flex:none"><rect x="4" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.6"/></svg>
     <span style="flex:1;min-width:0"><b style="display:block;font:700 14px/1.3 Mulish;color:#15181A">Categorieën</b><span style="display:block;margin-top:2px;font:500 12.5px/1.35 Mulish;color:#5F6669">de negen onderwerpen, tools en Chez moi</span></span>
@@ -403,14 +408,14 @@ input::placeholder{color:#8D9396;font-weight:500;letter-spacing:0;opacity:1}
     </sc-if>
     <div style="padding:22px 18px 0;font:700 13px Mulish;color:#800000">Meer</div>
     <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:14px 16px 0">
-      <button data-hubextra="dossier" onClick="{{ openDossierDemo }}" aria-label="Dossier Frankrijk, je eigen dossier, voor abonnees" style="min-height:112px;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:9px;text-align:left;background:#fff;border:1.5px solid #800000;border-radius:16px;padding:13px;cursor:pointer">
+      <a data-hubextra="dossier" href="{{ dossierUrl }}" target="_blank" rel="noopener" aria-label="Dossier Frankrijk, je eigen dossier, voor abonnees, opent in een nieuw tabblad" style="min-height:112px;box-sizing:border-box;text-decoration:none;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:9px;text-align:left;background:#fff;border:1.5px solid #800000;border-radius:16px;padding:13px;cursor:pointer">
         <span style="{{ dfCirkelStyle }}"><span style="{{ dfIcoStyle }}"></span></span>
         <span style="line-height:1.25;min-width:0;overflow-wrap:anywhere">
-          <b style="display:block;font-family:Poppins,system-ui,sans-serif;font-weight:600;font-size:15px;color:#15181A">Dossier Frankrijk</b>
+          <b style="display:block;font-family:Poppins,system-ui,sans-serif;font-weight:600;font-size:15px;color:#15181A">Dossier Frankrijk&nbsp;↗</b>
           <span data-abonnee-label="1" style="display:inline-block;margin-top:5px;font:700 11.5px Mulish;padding:2px 7px;border-radius:999px;border:1px solid #800000;color:#800000;white-space:nowrap">{{ dossierLabel }}</span>
           <span style="display:block;font:500 12px/1.35 Mulish;color:#3D4346;margin-top:4px">Je eigen dossier, voor abonnees</span>
         </span>
-      </button>
+      </a>
       <button data-hubextra="aitools" onClick="{{ openAiTools }}" aria-label="AI-tools, hulp bij je vragen" style="min-height:112px;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:9px;text-align:left;background:#fff;border:1.5px solid #800000;border-radius:16px;padding:13px;cursor:pointer">
         <span style="{{ vierCirkelStyle }}"><span style="{{ aiTegelIcoStyle }}"></span></span>
         <span style="line-height:1.25;min-width:0;overflow-wrap:anywhere">
@@ -1024,143 +1029,6 @@ input::placeholder{color:#8D9396;font-weight:500;letter-spacing:0;opacity:1}
   </div>
   </sc-if>
   <div style="height:26px"></div>
-</div>
-</sc-if>
-
-<!-- ============ MIJN DOSSIER (voorbeeld, data/dossier-demo.json) ============ -->
-<sc-if value="{{ isDossierdemo }}" hint-placeholder-val="{{ false }}">
-<div>
-  <sc-if value="{{ dsLaden }}" hint-placeholder-val="{{ false }}">
-  <div style="padding:24px 18px;font:600 14px Mulish;color:#5F6669">Voorbeeld laden…</div>
-  </sc-if>
-  <sc-if value="{{ dsFout }}" hint-placeholder-val="{{ false }}">
-  <div style="margin:18px 14px 0;padding:16px;border-radius:16px;background:#fff;border:1px solid rgba(21,24,26,.10)">
-    <b style="display:block;font:700 14px Mulish;color:#15181A">Voorbeeld kon niet geladen worden</b>
-    <button onClick="{{ dsOpnieuw }}" style="width:100%;min-height:50px;border:0;border-radius:13px;background:#800000;color:#fff;font:800 14px Mulish;cursor:pointer;margin-top:12px">Opnieuw</button>
-  </div>
-  </sc-if>
-  <sc-if value="{{ dsKlaar }}" hint-placeholder-val="{{ true }}">
-  <div>
-    <div style="padding:18px 18px 0">
-      <div style="display:inline-block;font:800 11.5px Mulish;letter-spacing:.04em;padding:5px 8px;border-radius:999px;background:rgba(128,0,0,.10);color:#800000">VOORBEELD</div>
-      <h1 style="font-family:'Source Serif 4',Georgia,serif;font-weight:500;font-size:26px;line-height:1.1;margin:9px 0 0">{{ dsTitel }}</h1>
-      <p style="font-size:13.5px;line-height:1.8;color:#3D4346;margin:8px 0 0;text-wrap:pretty">{{ dsOndertitel }}</p>
-    </div>
-    <div style="display:flex;gap:8px;overflow-x:auto;padding:14px 16px 2px">
-      <sc-for list="{{ dsTabs }}" as="c" hint-placeholder-count="5">
-      <button onClick="{{ c.pick }}" style="{{ c.style }}">{{ c.naam }}</button>
-      </sc-for>
-    </div>
-
-    <sc-if value="{{ dsIsOverzicht }}" hint-placeholder-val="{{ true }}">
-    <div>
-      <p style="font-size:14px;line-height:1.8;color:#3D4346;margin:12px 18px 0;text-wrap:pretty">{{ dsWelkom }}</p>
-      <div style="margin:14px 14px 0;padding:14px 16px;border-radius:16px;background:rgba(128,0,0,.06);border:1px solid rgba(128,0,0,.16)">
-        <div style="font:700 12px Mulish;letter-spacing:.11em;text-transform:uppercase;color:#800000">Eerstvolgende termijn</div>
-        <div style="font:700 14px/1.4 Mulish;color:#15181A;margin-top:5px">{{ dsEerstTitel }}</div>
-        <div style="font:600 12px Mulish;color:#5F6669;margin-top:2px">{{ dsEerstDatum }}</div>
-      </div>
-      <div style="padding:20px 18px 8px;font:600 12px Mulish;letter-spacing:.10em;text-transform:uppercase;color:#5F6669">Onderdelen</div>
-      <div style="background:#fff;border:1px solid rgba(21,24,26,.10);border-radius:16px;margin:0 14px;overflow:hidden">
-        <sc-for list="{{ dsOnderdelen }}" as="o" hint-placeholder-count="4">
-        <button onClick="{{ o.open }}" style="width:100%;display:flex;align-items:center;gap:11px;padding:13px 15px;background:none;border:0;border-top:1px solid rgba(21,24,26,.06);text-align:left;cursor:pointer;min-height:60px">
-          <span style="flex:1;min-width:0">
-            <b style="display:block;font:700 14.5px Mulish;color:#15181A">{{ o.naam }}</b>
-            <span style="display:block;font:500 12.5px/1.4 Mulish;color:#5F6669;margin-top:2px">{{ o.tel }}</span>
-          </span>
-          <span style="font:700 13px Mulish;color:#800000">→</span>
-        </button>
-        </sc-for>
-      </div>
-    </div>
-    </sc-if>
-
-    <sc-if value="{{ dsIsOnderdeel }}" hint-placeholder-val="{{ false }}">
-    <div>
-      <button onClick="{{ dsNaarOverzicht }}" style="margin:12px 14px 0;min-height:44px;padding:0 14px;border:1px solid rgba(21,24,26,.10);border-radius:12px;background:#fff;color:#15181A;font:700 13px Mulish;cursor:pointer">← Overzicht</button>
-      <div style="padding:14px 18px 0">
-        <h2 style="font-family:'Source Serif 4',Georgia,serif;font-weight:500;font-size:22px;line-height:1.15;margin:0">{{ dsOndNaam }}</h2>
-        <p style="font-size:14px;line-height:1.8;color:#3D4346;margin:6px 0 0;text-wrap:pretty">{{ dsOndWat }}</p>
-      </div>
-      <div style="background:#fff;border:1px solid rgba(21,24,26,.10);border-radius:16px;margin:12px 14px 0;overflow:hidden">
-        <sc-for list="{{ dsOndPunten }}" as="p" hint-placeholder-count="3">
-        <div style="padding:13px 15px;border-top:1px solid rgba(21,24,26,.06)">
-          <div style="display:flex;align-items:baseline;gap:8px"><b style="font:700 14px Mulish;color:#15181A">{{ p.titel }}</b><span style="margin-left:auto;font:800 11.5px Mulish;letter-spacing:.04em;padding:3px 7px;border-radius:999px;background:rgba(21,24,26,.06);color:#3D4346">{{ p.status }}</span></div>
-          <div style="font:500 13px/1.7 Mulish;color:#3D4346;margin-top:4px;text-wrap:pretty">{{ p.tekst }}</div>
-        </div>
-        </sc-for>
-      </div>
-      <div style="padding:18px 18px 8px;font:600 12px Mulish;letter-spacing:.10em;text-transform:uppercase;color:#5F6669">Documenten bij {{ dsOndNaam }}</div>
-      <div style="background:#fff;border:1px solid rgba(21,24,26,.10);border-radius:16px;margin:0 14px;overflow:hidden">
-        <sc-for list="{{ dsOndDocs }}" as="d" hint-placeholder-count="2">
-        <div style="padding:12px 15px;border-top:1px solid rgba(21,24,26,.06)"><b style="display:block;font:700 13.5px Mulish;color:#15181A">{{ d.titel }}</b><span style="font:600 12px Mulish;color:#5F6669">{{ d.datum }}</span></div>
-        </sc-for>
-      </div>
-      <div style="padding:18px 18px 8px;font:600 12px Mulish;letter-spacing:.10em;text-transform:uppercase;color:#5F6669">Termijnen bij {{ dsOndNaam }}</div>
-      <div style="background:#fff;border:1px solid rgba(21,24,26,.10);border-radius:16px;margin:0 14px;overflow:hidden">
-        <sc-for list="{{ dsOndTermijnen }}" as="t" hint-placeholder-count="2">
-        <div style="padding:12px 15px;border-top:1px solid rgba(21,24,26,.06)"><b style="display:block;font:700 13.5px Mulish;color:#15181A">{{ t.titel }}</b><span style="font:600 12px Mulish;color:#5F6669">{{ t.datum }} · {{ t.stand }}</span></div>
-        </sc-for>
-      </div>
-    </div>
-    </sc-if>
-
-    <sc-if value="{{ dsIsOpgeslagen }}" hint-placeholder-val="{{ false }}">
-    <div style="margin:14px 14px 0;background:#fff;border:1px solid rgba(21,24,26,.10);border-radius:16px;overflow:hidden">
-      <sc-for list="{{ dsOpgeslagen }}" as="o" hint-placeholder-count="3">
-      <div style="border-top:1px solid rgba(21,24,26,.06)">
-        <button onClick="{{ o.toggle }}" aria-expanded="{{ o.ariaOpen }}" style="width:100%;display:flex;align-items:center;gap:10px;padding:13px 15px;background:none;border:0;text-align:left;cursor:pointer;min-height:60px">
-          <span style="flex:1;min-width:0"><span style="display:block;font:800 11.5px Mulish;letter-spacing:.04em;color:#800000">{{ o.soort }}</span><b style="display:block;font:700 14px/1.35 Mulish;color:#15181A;margin-top:2px">{{ o.titel }}</b><span style="font:600 12px Mulish;color:#5F6669">{{ o.datum }} · {{ o.bron }}</span></span>
-          <span style="font:700 14px Mulish;color:#800000">{{ o.pijl }}</span>
-        </button>
-        <sc-if value="{{ o.open }}" hint-placeholder-val="{{ false }}"><div style="padding:0 15px 14px;font:500 13px/1.7 Mulish;color:#3D4346">{{ o.tekst }}</div></sc-if>
-      </div>
-      </sc-for>
-    </div>
-    </sc-if>
-
-    <sc-if value="{{ dsIsDocumenten }}" hint-placeholder-val="{{ false }}">
-    <div>
-      <div style="margin:14px 14px 0;background:#fff;border:1px solid rgba(21,24,26,.10);border-radius:16px;overflow:hidden">
-        <sc-for list="{{ dsDocumenten }}" as="d" hint-placeholder-count="5">
-        <div style="padding:12px 15px;border-top:1px solid rgba(21,24,26,.06)"><b style="display:block;font:700 13.5px/1.35 Mulish;color:#15181A">{{ d.titel }}</b><span style="font:600 12px Mulish;color:#5F6669">{{ d.onderdeel }} · {{ d.datum }}</span></div>
-        </sc-for>
-      </div>
-      <div style="margin:12px 14px 0">
-        <button disabled style="width:100%;min-height:50px;border:1px solid rgba(21,24,26,.10);border-radius:13px;background:rgba(21,24,26,.04);color:#5F6669;font:700 13.5px Mulish;cursor:not-allowed">Document toevoegen</button>
-        <div style="font:500 12px/1.6 Mulish;color:#5F6669;margin-top:6px;text-align:center">In het voorbeeld niet beschikbaar</div>
-      </div>
-    </div>
-    </sc-if>
-
-    <sc-if value="{{ dsIsTermijnen }}" hint-placeholder-val="{{ false }}">
-    <div style="margin:14px 14px 0;background:#fff;border:1px solid rgba(21,24,26,.10);border-radius:16px;overflow:hidden">
-      <sc-for list="{{ dsTermijnen }}" as="t" hint-placeholder-count="4">
-      <div style="padding:13px 15px;border-top:1px solid rgba(21,24,26,.06)">
-        <div style="display:flex;align-items:baseline;gap:8px"><b style="font:700 14px/1.35 Mulish;color:#15181A">{{ t.titel }}</b><span style="margin-left:auto;flex:none;font:800 11.5px Mulish;letter-spacing:.04em;padding:3px 7px;border-radius:999px;background:rgba(21,24,26,.06);color:#3D4346">{{ t.stand }}</span></div>
-        <div style="font:600 12px Mulish;color:#5F6669;margin-top:2px">{{ t.datum }} · {{ t.onderdeel }}</div>
-        <div style="font:500 13px/1.7 Mulish;color:#3D4346;margin-top:4px">{{ t.toelichting }}</div>
-      </div>
-      </sc-for>
-    </div>
-    </sc-if>
-
-    <sc-if value="{{ dsIsNotities }}" hint-placeholder-val="{{ false }}">
-    <div>
-      <div style="margin:14px 14px 0;background:#fff;border:1px solid rgba(21,24,26,.10);border-radius:16px;overflow:hidden">
-        <sc-for list="{{ dsNotities }}" as="n" hint-placeholder-count="2">
-        <div style="padding:13px 15px;border-top:1px solid rgba(21,24,26,.06)"><b style="display:block;font:700 14px Mulish;color:#15181A">{{ n.titel }}</b><span style="font:600 12px Mulish;color:#5F6669">{{ n.datum }}</span><div style="font:500 13px/1.7 Mulish;color:#3D4346;margin-top:4px">{{ n.tekst }}</div></div>
-        </sc-for>
-      </div>
-      <div style="margin:12px 14px 0">
-        <button disabled style="width:100%;min-height:50px;border:1px solid rgba(21,24,26,.10);border-radius:13px;background:rgba(21,24,26,.04);color:#5F6669;font:700 13.5px Mulish;cursor:not-allowed">Notitie toevoegen</button>
-        <div style="font:500 12px/1.6 Mulish;color:#5F6669;margin-top:6px;text-align:center">In het voorbeeld niet beschikbaar</div>
-      </div>
-    </div>
-    </sc-if>
-    <div style="height:26px"></div>
-  </div>
-  </sc-if>
 </div>
 </sc-if>
 
@@ -4222,16 +4090,6 @@ input::placeholder{color:#8D9396;font-weight:500;letter-spacing:0;opacity:1}
 
 </div>
 
-<sc-if value="{{ isDossierdemo }}" hint-placeholder-val="{{ false }}">
-<div style="{{ zoomCss }}flex:none;padding:8px 14px 10px;background:#EFE4E3;border-top:1px solid rgba(128,0,0,.20)">
-  <div style="font:700 12px/1.35 Mulish;color:#5C0000">Voorbeeld. Dossier Frankrijk is er voor abonnees van Infofrankrijk. Je houdt altijd en onbeperkt toegang tot je dossier, ook als je abonnement niet verlengd wordt; alleen de dossierassistent stopt dan.</div>
-  <div style="display:flex;gap:8px;margin-top:7px">
-    <a href="{{ abonneeUrl }}" target="_blank" rel="noopener" style="flex:1;min-height:44px;display:flex;align-items:center;justify-content:center;border-radius:11px;background:#800000;color:#fff;font:800 12.5px Mulish;text-decoration:none;text-align:center">Word abonnee →</a>
-    <a href="https://dossierfrankrijk.nl" target="_blank" rel="noopener" style="flex:1;min-height:44px;display:flex;align-items:center;justify-content:center;border-radius:11px;border:1px solid rgba(128,0,0,.30);background:#fff;color:#800000;font:700 12px/1.25 Mulish;text-decoration:none;text-align:center;padding:0 6px">Al abonnee? Naar dossierfrankrijk.nl</a>
-  </div>
-</div>
-</sc-if>
-
 <div style="{{ zoomCss }}view-transition-name:ifm-tabs;flex:none;min-height:74px;padding-bottom:env(safe-area-inset-bottom);background:rgba(244,241,240,.96);border-top:1px solid rgba(21,24,26,.10);display:grid;grid-template-columns:repeat(5,1fr)">
   <sc-for list="{{ tabs }}" as="t" hint-placeholder-count="5">
   <button onClick="{{ t.go }}" aria-label="{{ t.label }}" style="{{ t.style }}"><span style="{{ t.iconStyle }}"></span>{{ t.label }}</button>
@@ -4431,7 +4289,7 @@ const SCHERM_ART = "artikel";
 // Rechten die een module in `rechten` (modules.json) mag vragen voor haar iframe. Een nieuw recht (bijvoorbeeld camera) is een bewuste regel hier,
 // nooit een vrije tekst uit de JSON.
 const IFRAME_RECHTEN = ["geolocation"];
-const SHOWBACK = /^(tool|over|keuze|nedergids|vastgoed|zorg|ruyter|energie|piramide|draad|thema|nieuws|gezondheid|lamaison|ondernemen|dossierdemo|aitools|artikel|sponsors|werkwijze|meldingen|tekoop|klusarchief|kalender|infofr|hygiene|gemeente|linklijst|brief|categorieen)$/;
+const SHOWBACK = /^(tool|over|keuze|nedergids|vastgoed|zorg|ruyter|energie|piramide|draad|thema|nieuws|gezondheid|lamaison|ondernemen|aitools|artikel|sponsors|werkwijze|meldingen|tekoop|klusarchief|kalender|infofr|hygiene|gemeente|linklijst|brief|categorieen)$/;
 // Adres van de app zelf, voor deelbare artikellinks (#/artikel/<slug>).
 const APP_URL = "https://infopoche.fr";
 // Schermen zonder eigen h1 in de inhoud: de schermtitel in de kopbalk is daar de h1 (elk scherm heeft er precies één).
@@ -4841,7 +4699,7 @@ class Component extends DCLogic {
     art:null, artStack:[], forumBlad:null, pcGewist:null, zaq:{q:"", status:"leeg", items:[]}, artForumMld:"", artDeelMld:"", artGelezen:false, oproep:false, installBlad:null, installAf:false, installStatus:"", balkWeg:false, landingOpen:!!window.__ifmLandingOpen, installTik:0, viaDeelLinkEersteKeer:false,
     skOnd:"", skVraag:"", plVan:false, ifNieuw:[], ifNStatus:"", ifOnd:null, ifChip:"", ifCh:null, ifMedia:{}, ifL:{status:"", items:[], pagina:0, paginas:0, meer:""},
     gzStatus:"leeg", gzTitels:{}, gzOpen:[], gzOnd:null, gzArtTitels:{}, gzLijst:null, onStap:null, gzHfd:null, gzHfdFout:false,
-    themaId:null, lmStatus:"leeg", lmDelen:null, lmTab:"kopen", lmFase:1, dsStatus:"leeg", dsData:null, dsView:"overzicht", dsOnd:null, dsOpen:null, onStatus:"leeg", onStappen:null, onDicht:[] };
+    themaId:null, lmStatus:"leeg", lmDelen:null, lmTab:"kopen", lmFase:1, onStatus:"leeg", onStappen:null, onDicht:[] };
 
   // KOPPELVLAK THEMA'S. Een tegel met `scherm` in modules.json (themas) opent het scherm uit dit
   // register. De drie stubs hieronder tonen tijdelijk het generieke themascherm met de tekst
@@ -5224,59 +5082,6 @@ class Component extends DCLogic {
       aiGroepen: groepen, aiLeeg: groepen.length === 0,
       aiUitHeeft: uit.length > 0,
       aiUitTekst: uit.length === 1 ? "Nog 1 AI-tool staat uit in Mijn modules: " + uit[0].naam + "." : "Nog " + uit.length + " AI-tools staan uit in Mijn modules: " + uit.map(m => m.naam).join(", ") + "."
-    };
-  }
-  openDossierDemo(){
-    this.setState({screen:"dossierdemo", from:"hub", dsView:"overzicht", dsOnd:null, dsOpen:null, q:"", tool:null});
-    this.laadDossierDemo();
-  }
-  laadDossierDemo(){
-    if (this.state.dsStatus === "klaar" || this.state.dsStatus === "laden") return;
-    this.setState({dsStatus:"laden"});
-    fetch("data/dossier-demo.json").then(r => r.ok ? r.json() : Promise.reject(new Error("status " + r.status)))
-      .then(d => {
-        if (!d || !Array.isArray(d.onderdelen)) throw new Error("vorm");
-        this.setState({dsData:d, dsStatus:"klaar"});
-      })
-      .catch(() => this.setState({dsStatus:"fout"}));
-  }
-  dsVals(){
-    const st = this.state, d = st.dsData || {};
-    const onds = d.onderdelen || [], docs = d.documenten || [], term = d.termijnen || [];
-    const ondNaam = id => (onds.find(o => o.id === id) || {}).naam || "";
-    const dat = v => { const t = new Date(v); if (isNaN(t)) return v || ""; try { return t.toLocaleDateString("nl-NL", {day:"numeric", month:"long", year:"numeric"}); } catch(e){ return v || ""; } };
-    const stand = t => t.klaar ? "Klaar" : "Open";
-    const open = term.filter(t => !t.klaar).sort((a, b) => String(a.datum).localeCompare(String(b.datum)))[0];
-    const ond = onds.find(o => o.id === st.dsOnd) || {};
-    const tabs = [["overzicht","Overzicht"],["opgeslagen","Opgeslagen"],["documenten","Documenten"],["termijnen","Termijnen"],["notities","Notities"]];
-    const actief = st.dsView === "onderdeel" ? "overzicht" : st.dsView;
-    const n = (k, een, meer) => k === 1 ? een : k + " " + meer;
-    return {
-      isDossierdemo: st.screen === "dossierdemo",
-      dsLaden: st.dsStatus === "laden" || st.dsStatus === "leeg",
-      dsFout: st.dsStatus === "fout",
-      dsKlaar: st.dsStatus === "klaar",
-      dsOpnieuw: () => this.laadDossierDemo(),
-      dsTitel: d.titel || "", dsOndertitel: d.ondertitel || "", dsWelkom: d.welkom || "",
-      dsTabs: tabs.map(([id, naam]) => ({naam, style: this.chipStyle(actief === id), pick: () => this.setState({dsView:id, dsOnd:null, dsOpen:null})})),
-      dsIsOverzicht: st.dsView === "overzicht", dsIsOnderdeel: st.dsView === "onderdeel",
-      dsIsOpgeslagen: st.dsView === "opgeslagen", dsIsDocumenten: st.dsView === "documenten",
-      dsIsTermijnen: st.dsView === "termijnen", dsIsNotities: st.dsView === "notities",
-      dsEerstTitel: open ? open.titel : "Geen open termijnen", dsEerstDatum: open ? dat(open.datum) : "",
-      dsOnderdelen: onds.map(o => ({naam:o.naam,
-        tel: n(docs.filter(x => x.onderdeel === o.id).length, "1 document", "documenten") + " · " + n(term.filter(x => x.onderdeel === o.id).length, "1 termijn", "termijnen"),
-        open: () => this.setState({dsView:"onderdeel", dsOnd:o.id})})),
-      dsNaarOverzicht: () => this.setState({dsView:"overzicht", dsOnd:null}),
-      dsOndNaam: ond.naam || "", dsOndWat: ond.wat || "",
-      dsOndPunten: (ond.punten || []).map(p => ({titel:p.titel, tekst:p.tekst, status:({klaar:"Klaar", loopt:"Loopt", open:"Open"})[p.status] || p.status})),
-      dsOndDocs: docs.filter(x => x.onderdeel === st.dsOnd).map(x => ({titel:x.titel, datum:dat(x.datum)})),
-      dsOndTermijnen: term.filter(x => x.onderdeel === st.dsOnd).map(x => ({titel:x.titel, datum:dat(x.datum), stand:stand(x)})),
-      dsOpgeslagen: (d.opgeslagen || []).map(o => ({soort:o.soort.toUpperCase(), titel:o.titel, datum:dat(o.datum), bron:o.bron, tekst:o.tekst,
-        open: st.dsOpen === o.id, ariaOpen: st.dsOpen === o.id ? "true" : "false", pijl: st.dsOpen === o.id ? "−" : "+",
-        toggle: () => this.setState({dsOpen: st.dsOpen === o.id ? null : o.id})})),
-      dsDocumenten: docs.map(x => ({titel:x.titel, onderdeel:ondNaam(x.onderdeel), datum:dat(x.datum)})),
-      dsTermijnen: term.slice().sort((a, b) => String(a.datum).localeCompare(String(b.datum))).map(x => ({titel:x.titel, datum:dat(x.datum), onderdeel:ondNaam(x.onderdeel), toelichting:x.toelichting, stand:stand(x)})),
-      dsNotities: (d.notities || []).map(x => ({titel:x.titel, datum:dat(x.datum), tekst:x.tekst}))
     };
   }
   themaVals(){
@@ -7651,6 +7456,7 @@ class Component extends DCLogic {
       startIfTeller: hub ? S.ifTeller(st.ifTotaal, instrumenten) : "", startIfSub: S ? S.IF_SUB : "",
       startIfOpen: () => this.go("infofr"),
       startNgUrl: ngLink.href || "https://nedergids.nl/", startNgTitel: ng.titel, startNgSub: ng.sub,
+      startDfTitel: S ? S.DF_TITEL : "", startDfSub: S ? S.DF_SUB : "",
       startCategorieen: () => this.go("categorieen"),
       startAlles: () => { if (planeet) { this.go("zoek"); this.setState({skOnd:"planeet", skVraag:""}); this.skBoven(); } else this.go("mod"); },
       startVoetLinks: S ? S.VOET_LINKS : "", startVoetRechts: S ? S.VOET_RECHTS : ""
@@ -8254,7 +8060,6 @@ class Component extends DCLogic {
       case "keuze": this.menuNaar({screen:"keuze", from:"zoek"}); break;
       case "over": this.menuNaar({screen:"over", from:"zoek"}); break;
       case "mod": this.setState({screen:"mod", from:"zoek", q:"", tool:null, menu:false, plVan:true}); break;
-      case "dossierdemo": this.setState({screen:"dossierdemo", from:"zoek", dsView:"overzicht", dsOnd:null, dsOpen:null, q:"", tool:null, menu:false}); break;
       case "feedback": this.fbOpenen(); break;
       case "installeer": this.installOpen(); break;
       case "postcode": this.menuNaar({vraagPostcode:true, pcInfo:false, pcInvoer: st.postcode || "", pcNaarGemeente:false}); break;
@@ -9409,14 +9214,13 @@ class Component extends DCLogic {
       vb_rows: vb.rows.map(([k,v]) => ({k,v})),
       uit_rows: vb.uit.map(([k,v]) => ({k,v}))} : null;
     const en = this.enVals(T, st);
-    this._docTitel = tv.isThema ? tv.themaNaam : st.screen === "dossierdemo" ? "Mijn Dossier Frankrijk" : titles[st.screen] || "";
+    this._docTitel = tv.isThema ? tv.themaNaam : titles[st.screen] || "";
     this._opEn = !!en.enEigenKlaar && st.screen === "energie";
     return {
-      title: tv.isThema ? tv.themaNaam : st.screen === "dossierdemo" ? "Mijn Dossier Frankrijk" : st.screen === "nedergids" ? "" : titles[st.screen] || "InfoPoche",
-      subtitle: tv.isThema ? (tv.themaStub ? "In ontwikkeling" : "Onderwerp") : st.screen === "dossierdemo" ? "Voorbeeld · Dossier Frankrijk" : subs[st.screen] || "",
+      title: tv.isThema ? tv.themaNaam : st.screen === "nedergids" ? "" : titles[st.screen] || "InfoPoche",
+      subtitle: tv.isThema ? (tv.themaStub ? "In ontwikkeling" : "Onderwerp") : subs[st.screen] || "",
       ...tv,
       ...this.gzVals(),
-      ...this.dsVals(),
       ...this.aiVals(),
       ...this.lmVals(),
       ...this.spVals(),
@@ -9435,7 +9239,7 @@ class Component extends DCLogic {
       ...this.vdVals(),
       ...this.versieVals(),
       ...this.onVals(),
-      badge: st.screen === "dossierdemo" ? "VOORBEELD" : locked ? "ABONNEMENT" : "GRATIS",
+      badge: locked ? "ABONNEMENT" : "GRATIS",
       subStijl: st.screen === "hub" ? "white-space:normal;overflow-wrap:anywhere" : "white-space:nowrap;overflow:hidden;text-overflow:ellipsis",
       ...this.installVals(),
       menuOpen: !!st.menu, menuDicht: !st.menu,
@@ -9608,11 +9412,11 @@ class Component extends DCLogic {
       aiRegelVet: (() => { const r = window.IfVraag ? window.IfVraag.REGEL : ""; const i = r.indexOf(": "); return i < 0 ? r : r.slice(i + 2); })(),
       kalMaandLabel: window.IfVraag ? window.IfVraag.LABEL : "abonnee",
       dossierLabel: window.IfVraag ? window.IfVraag.LABEL_DOSSIER : "abonnee",
+      dossierUrl: window.IfStart ? window.IfStart.DF_URL : "https://www.dossierfrankrijk.nl",
       vierCirkelStyle: cirkelStijl("#800000", 44),
       rijIcoStyleNavy: themaIcoStijl("slot", "#15213A", 20), rijIcoStyleAi: themaIcoStijl("ai", "#15213A", 20),
       dfCirkelStyle: cirkelStijl("#15213A", 44), dfIcoStyle: themaIcoStijl("slot", "#fff", 24), aiTegelIcoStyle: themaIcoStijl("ai", "#fff", 24),
       openAiTools: () => this.openAiTools(),
-      openDossierDemo: () => this.openDossierDemo(),
       aiCirkelStyle: cirkelStijl("rgba(128,0,0,.08)", 44),
       aiIcoStyle: themaIcoStijl("ai"), slotIcoStyle: themaIcoStijl("slot"),
       toolOntw: this.inOntw(T),
@@ -9757,7 +9561,7 @@ class Component extends DCLogic {
       isVolledig: !!(T && T.kind === "iframe" && T.url && T.weergave === "volledig"),
       kopDeel: st.screen === "artikel" && !!st.art && st.art.status === "klaar",
       kopLink: st.screen === "tool" && !!(T && T.kind === "iframe" && T.url && T.weergave === "volledig"),
-      kopBadge: (st.screen === "dossierdemo" || locked) && st.screen !== "aitools" && st.screen !== "artikel" && st.screen !== "keuze" && st.screen !== "lamaison" && st.screen !== "ondernemen" && !tv.isThema && !(st.screen === "tool" && T && T.kind === "iframe" && T.url && T.weergave === "volledig"),
+      kopBadge: locked && st.screen !== "aitools" && st.screen !== "artikel" && st.screen !== "keuze" && st.screen !== "lamaison" && st.screen !== "ondernemen" && !tv.isThema && !(st.screen === "tool" && T && T.kind === "iframe" && T.url && T.weergave === "volledig"),
       scrollOverflow: (st.menu || (st.screen === "tool" && T && T.kind === "iframe" && T.url && T.weergave === "volledig")) ? "hidden" : "auto",
       isKnop: !!(T && T.kind === "iframe" && T.url && T.weergave === "knop"),
       isVoorvertoning: !!(T && T.kind === "iframe" && T.url && T.weergave !== "volledig" && T.weergave !== "knop"),

@@ -16,6 +16,10 @@
   var IF_SUB = "zoeken, per onderwerp, nieuwste eerst";
   var NG_SUB = "praktische adressen en diensten bij jou in de buurt";
   var NG_ZONDER_PC = "Nedergids: adressen bij jou";
+  // Dossier Frankrijk (02-12-2026): Infopoche verwijst, de site regelt zelf de toegang (teaser of dashboard).
+  var DF_URL = "https://www.dossierfrankrijk.nl";
+  var DF_TITEL = "Dossier Frankrijk";
+  var DF_SUB = "Je eigen dossier voor het leven in Frankrijk, voor abonnees";
 
   function schoon(t) { return String(t == null ? "" : t).replace(/\s+[—–]\s+/g, ", ").replace(/\s+/g, " ").trim(); }
 
@@ -97,7 +101,7 @@
   }
 
   var api = { MAX_LET_OP: MAX_LET_OP, MAX_DEADLINES: MAX_DEADLINES, MAX_DAGEN: MAX_DAGEN, SIGNALEN: SIGNALEN, VOET_LINKS: VOET_LINKS, VOET_RECHTS: VOET_RECHTS,
-    IF_TERUGVAL: IF_TERUGVAL, IF_SUB: IF_SUB, NG_SUB: NG_SUB, NG_ZONDER_PC: NG_ZONDER_PC, signaalSleutel: signaalSleutel, letOp: letOp,
+    IF_TERUGVAL: IF_TERUGVAL, IF_SUB: IF_SUB, NG_SUB: NG_SUB, NG_ZONDER_PC: NG_ZONDER_PC, DF_URL: DF_URL, DF_TITEL: DF_TITEL, DF_SUB: DF_SUB, signaalSleutel: signaalSleutel, letOp: letOp,
     naamVoorKomma: naamVoorKomma, forumMeta: forumMeta, ifTeller: ifTeller, totaalUitHeader: totaalUitHeader, nedergidsTekst: nedergidsTekst, ifTegels: ifTegels };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   root.IfStart = api;

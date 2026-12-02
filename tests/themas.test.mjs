@@ -93,22 +93,7 @@ test("elke iframe-module heeft een url", () => {
 
 test("hub en themascherm hebben de afgesproken koppelvlakken", () => {
   const index = lees("index.html");
-  for (const naam of ["SCHERMEN_VOOR_THEMA", "openThema", "strookVoorThema", "strookZichtbaar", "strookItems", "themaNaam", "isDossierdemo"]) assert.ok(index.includes(naam), naam);
-});
-
-test("demodossier is geldig en bevat geen echte gegevens", () => {
-  const ruw = lees("data", "dossier-demo.json");
-  const d = JSON.parse(ruw);
-  assert.equal(d.voorbeeld, true);
-  assert.ok(d.onderdelen.length >= 3 && d.onderdelen.length <= 4);
-  assert.ok(d.documenten.length > 0 && d.termijnen.length > 0);
-  d.documenten.forEach(x => assert.ok(d.onderdelen.some(o => o.id === x.onderdeel), x.id));
-  d.termijnen.forEach(x => assert.ok(d.onderdelen.some(o => o.id === x.onderdeel), x.id));
-  assert.ok(!/[A-Z]{2}\d{2}[ ]?[A-Z0-9]{4}[ ]?\d{4}/.test(ruw), "IBAN-patroon");
-  assert.ok(!/[\w.+-]+@[\w-]+\.[a-z]{2,}/i.test(ruw), "mailadres");
-  assert.ok(!/(\+|00)\d{2}[ \d]{8,}|\b0\d([ .]?\d{2}){4}\b/.test(ruw), "telefoonnummer");
-  assert.ok(!/\b\d{9}\b/.test(ruw), "BSN-patroon");
-  assert.ok(/Voorbeeld/.test(d.naam));
+  for (const naam of ["SCHERMEN_VOOR_THEMA", "openThema", "strookVoorThema", "strookZichtbaar", "strookItems", "themaNaam"]) assert.ok(index.includes(naam), naam);
 });
 
 test("thema Verenigingen (voorheen Adressen): id en kleur blijven, Nedergids staat er niet dubbel", () => {

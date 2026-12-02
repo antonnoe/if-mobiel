@@ -18,7 +18,6 @@ zonder app-winkel.
 | `manifest.webmanifest`, `icons/` | Naam, kleuren en pictogrammen voor "zet op beginscherm". Bron van de pictogrammen: `icons/icon.svg` |
 | `modules.json` | De modulecatalogus: negen `themas` (de indeling van de hub), de modules met elk een `thema`, en per-kind extra's (`vastgoed`, `zorg`, `ruyter`, `nedergids`, `departementen`, `gezondheid`). Nooit modulegegevens terug in de code zetten |
 | `dossier.js`, `lamaison-lib.js`, `nieuws-lib.js` | Kleine gewone JS-bestanden zonder buildstap (ophalen en opschonen van het zorgdossier, validatie van `la-maison.json`, nieuwslogica); testbaar in Node |
-| `data/dossier-demo.json` | Fictief demodossier voor Mijn dossier (statisch, geen echte personen) |
 | `engine/` | Rekenmotor EnergiePortaal — ONGEWIJZIGD uit `antonnoe/energieportaal`, alleen gesynchroniseerd; bronrepo en commit staan in `engine/BRON.md` |
 | `Bosbranden Mobiel.html` | Brandrisico-module (Leaflet-kaart met Météo-France, feux-foret.gouv.fr, NASA FIRMS, Copernicus). **Op dit moment niet aangesloten**: bij de v3-overzetting ging de module `veiligheid` naar de pagina op nederlanders.fr en bleef dit bestand achter. Weer aansluiten of weghalen is een redactiekeuze — zie "Nog te doen" |
 | `kennispiramide.html` | Deelbare losse pagina voor de kennispiramide — een dunne schil die dezelfde module laadt als het scherm in de app, dus geen tweede implementatie |
@@ -172,7 +171,7 @@ gefaseerde lijst. Fase 0 daaruit is uitgevoerd: React lokaal, titel en manifest,
 
 ## Hub met negen themategels (22-10-2026)
 
-De hub is een raster van 3x3 tegels: Geld, Overheid, Gezondheid, Adressen, Nieuws, Ervaring, Ondernemen, Wonen, Taal. De indeling staat op één plek: `themas` en het veld `thema` per module in `modules.json`. Modules die standaard uit staan blijven uit, ook binnen hun tegel. Onder de tegels staan het blok AI-tools (alleen Café Claude) en Mijn dossier (demodossier uit `data/dossier-demo.json`, vaste balk naar de abonnementspagina).
+De hub is een raster van 3x3 tegels: Geld, Overheid, Gezondheid, Adressen, Nieuws, Ervaring, Ondernemen, Wonen, Taal. De indeling staat op één plek: `themas` en het veld `thema` per module in `modules.json`. Modules die standaard uit staan blijven uit, ook binnen hun tegel. Onder de tegels staan het blok AI-tools (alleen Café Claude) en Dossier Frankrijk (sinds 02-12-2026 een link naar https://www.dossierfrankrijk.nl, geen eigen scherm meer).
 
 - **Wonen** is La Maison: tabs en fasen komen live uit `https://if-plek.vercel.app/la-maison.json` (bron van waarheid is `public/la-maison.json` in `if-plek`, ook gebruikt door `plek.js` op Infofrankrijk). Artikelen openen in de browser, omdat infofrankrijk.com framing weigert.
 - **Gezondheid** laadt de hoofdstukken van het dossier "Ouder worden in Frankrijk" live via de WP REST API (geen tekst in de repo); de indeling in fasen staat in `modules.json` onder `gezondheid`.

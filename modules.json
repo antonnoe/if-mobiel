@@ -828,7 +828,7 @@
       "status": "af",
       "kind": "iframe",
       "weergave": "knop",
-      "url": "https://dossierfrankrijk.nl",
+      "url": "https://www.dossierfrankrijk.nl",
       "nagekeken": "2026-10-21",
       "over": "Je eigen archief voor Infofrankrijk-artikelen, uitkomsten van tools en antwoorden van Café Claude. Opslaan, ordenen en later terugvinden. Een slimme assistent waarschuwt als iets verouderd is of niet meer klopt. Voor abonnees van Infofrankrijk; je houdt altijd en onbeperkt toegang tot je dossier, ook als je abonnement niet verlengd wordt. Alleen de dossierassistent stopt dan."
     },
@@ -4585,7 +4585,6 @@
       { "id": "profiel", "maan": "app", "titel": "Profiel", "regel": "Je voorkeuren en wat er op dit toestel staat.", "bron": "ip", "doel": "acc" },
       { "id": "mijnmodules", "maan": "app", "titel": "Mijn modules", "regel": "Kies welke modules je ziet.", "bron": "ip", "doel": "keuze" },
       { "id": "allemodules", "maan": "app", "titel": "Alle modules", "regel": "Alles op een rij, per onderwerp.", "bron": "ip", "doel": "mod" },
-      { "id": "dossierdemo", "maan": "app", "titel": "Dossier Frankrijk, voorbeeld", "regel": "Zo ziet je persoonlijke archief eruit.", "bron": "if", "doel": "dossierdemo" },
       { "id": "postcode", "maan": "app", "titel": "Je postcode", "regel": "Stel hem in voor je gemeente en je departement.", "bron": "ip", "doel": "postcode" },
       { "id": "beginscherm", "maan": "app", "titel": "Zet op je beginscherm", "regel": "Open InfoPoche als app.", "bron": "ip", "doel": "installeer" },
       { "id": "feedback", "maan": "app", "titel": "Feedback geven", "regel": "Deel een ervaring, een verbetering of een suggestie.", "bron": "ip", "doel": "feedback" },
