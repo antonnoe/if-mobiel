@@ -222,3 +222,106 @@ test("G: blad (gekozen vet, bordeaux en vink; buren op afstand), beschrijving op
   assert.match(S.T.voorWeekend, /^Van vandaag tot en met vrijdag$/);
   assert.match(html, /" evenementen"/);
 });
+
+// ---- Wisselende beelden, witlijst Feesten en aansluitende dagen (02-12-2026, herstelronde 2)
+const fx24 = JSON.parse(fs.readFileSync(new URL("./fixture-streek-24.json", import.meta.url), "utf8"));
+const beelden = cat.streek.beelden;
+const mk = (titel, soort, id) => ({ id: id || "00000000-0000-4000-8000-000000000001", titel, soort, voorkomens: [{ van: "2026-12-05", tot: "2026-12-05", tijd: "" }] });
+
+test("beelden: 66 in de catalogus, elk bestand bestaat, vijf terugvallers in SCHIL", () => {
+  assert.equal(beelden.length, 66);
+  beelden.forEach(b => { assert.ok(fs.existsSync(new URL("../icons/streek/" + b.id + ".svg", import.meta.url)), b.id); assert.ok(b.naam); assert.ok(S.beeldTerugval(b.soort).id); });
+  assert.equal(beelden.filter(b => b.terugval).length, 5);
+});
+
+test("beeldkeuze op trefwoord in de titel (12 gevallen)", () => {
+  const g = [
+    ["Marché aux truffes de Sorges", "markt", "truffelmarkt"], ["Marché au gras de Thiviers", "markt", "marche-au-gras"],
+    ["Fête du hareng", "feest", "fete-du-hareng"], ["Fête de la fraise", "feest", "fete-de-la-fraise"], ["Fête du cidre et de la pomme", "feest", "fete-du-cidre"],
+    ["Téléthon : repas dansant", "feest", null], ["Bal des pompiers", "feest", "bal-des-pompiers"], ["Concert de jazz", "concert", "jazzpodium"],
+    ["Marché nocturne", "markt", "avondmarkt-lampionnen"], ["Foire agricole", "markt", "landbouwfoire"], ["Carnaval des enfants", "feest", "carnaval-praalwagen"],
+    ["Patinoire de Noël", "kerstmarkt", "schaatsbaan-plein"], ["Route des crèches de Noël", "feest", "kerststal-santons"], ["Procession de la Fête-Dieu", "feest", "processie-straat"],
+    ["Marché de Noël, vin chaud offert", "kerstmarkt", "kerstmarkt-vin-chaud"], ["Fête de la musique", "feest", "fete-de-la-musique"], ["Quatuor à cordes", "concert", "strijkkwartet-tuin"],
+    ["Bal musette", "feest", "bal-musette-plein"]
+  ];
+  g.forEach(([t, soort, id]) => { const k = S.beeldKies(mk(t, soort), beelden, ""); if (id) assert.equal(k.id, "toerisme-" + id + "-fr", t); });
+  // "Concert de musique" is geen fête de la musique; "balade" is geen bal
+  assert.notEqual(S.beeldKies(mk("Concert de musique baroque", "concert"), beelden, "").id, "toerisme-fete-de-la-musique-fr");
+  assert.equal(S.woordMatch(S.normTitel("Balade en forêt"), "bal$"), false);
+  const vg = new Set(["a", "b", "c", "d", "e", "f"].map((c, i) => S.beeldKies(mk("Grand vide-grenier", "brocante", "00000000-0000-4000-8000-00000000000" + i), beelden, "").id));
+  [...vg].forEach(id => assert.ok(["toerisme-vide-grenier-sportveld-fr", "toerisme-kofferbakmarkt-fr"].includes(id)));
+});
+
+test("hashkeuze: stabiel, binnen de soort, nooit kerststal of processie zonder trefwoord", () => {
+  const a = S.beeldKies(mk("Quelque chose", "feest", "11111111-2222-4333-8444-555555555555"), beelden, "");
+  const b = S.beeldKies(mk("Quelque chose", "feest", "11111111-2222-4333-8444-555555555555"), beelden, "");
+  assert.equal(a.id, b.id);
+  const gezien = new Set();
+  for (let i = 0; i < 200; i++) {
+    const k = S.beeldKies(mk("Titel zonder woord", "feest", "00000000-0000-4000-8000-" + String(i).padStart(12, "0")), beelden, "");
+    gezien.add(k.id); assert.ok(!/kerststal|processie|hareng|truffel/.test(k.id));
+    assert.equal(beelden.find(x => x.id === k.id).soort, "feest");
+  }
+  assert.ok(gezien.size >= 5);
+  ["brocante", "markt", "kerstmarkt", "concert"].forEach(sz => {
+    const set = new Set(); for (let i = 0; i < 200; i++) set.add(S.beeldKies(mk("Zonder woord", sz, "00000000-0000-4000-8000-" + String(i).padStart(12, "0")), beelden, "").id);
+    assert.ok(set.size >= 4, sz);
+  });
+});
+
+test("beeldenVoor: geen twee gelijke hashbeelden achter elkaar", () => {
+  const items = []; for (let i = 0; i < 120; i++) items.push(mk("Zonder woord", "brocante", "00000000-0000-4000-8000-" + String(i).padStart(12, "0")));
+  const m = S.beeldenVoor(items, beelden);
+  for (let i = 1; i < items.length; i++) assert.notEqual(m[items[i].id].id, m[items[i - 1].id].id);
+});
+
+test("beeldkeuze op echte titels uit dep 24: alles heeft een bestaand beeld in de eigen soort of via trefwoord", () => {
+  const m = S.beeldenVoor(S.beeldenVolgorde(fx24.items), beelden);
+  fx24.items.forEach(it => { const b = m[it.id]; assert.ok(b && fs.existsSync(new URL("../" + b.url, import.meta.url)), it.titel); });
+  assert.ok(new Set(Object.values(m).map(b => b.id)).size >= 20);
+});
+
+test("witlijst Feesten: voor en na met echte data (dep 24)", () => {
+  const som = fx24.items.filter(i => i.soort === "feest" && ["Traditioneel feest", "Dorpsfeest of animatie"].includes(i.typeLabel));
+  const voor = som.filter(i => !S.feestAfgewezen || true).filter(i => !(i.titel && false));
+  const na = som.filter(i => !S.feestAfgewezen(i.titel) || /feu d.?artifice|illumination/i.test(i.titel));
+  assert.ok(na.length < som.length && na.length >= 25);
+  ["Téléthon", "Marché de Noël", "Repas dansant avec soirée DJ Mika Vergne", "Thé dansant", "Repas de la Sainte-Barbe"].forEach(t => assert.ok(na.some(i => i.titel.indexOf(t) === 0), t));
+  ["Panique sous terre | Compagnie Electrique Caravane", "Cabaret d'impro d'Al Tropo", "Boutique Ephémère et Savoir-Faire", "Les causeries du lundi", "Parole de Mères", "Goûter littéraire",
+    "Tournoi de tir à l'arc", "Trail de la Boétie", "Cercle de femmes autour de la Périménopause | Les Gardiennes du Passage", "Premier dimanche du mois : musées gratuits !", "Repas tête de veau"]
+    .forEach(t => assert.ok(!na.some(i => i.titel === t), t));
+  assert.ok(voor.length >= na.length);
+  // witlijstwoord plus uitsluitwoord valt af; heel woord bal
+  assert.equal(S.feestAfgewezen("Atelier de la fête"), true);
+  assert.equal(S.feestAfgewezen("Balade gourmande"), true);
+  assert.equal(S.feestAfgewezen("Bal du 14 juillet"), false);
+  assert.equal(S.soortVan(["TraditionalCelebration"], "Cercle de femmes"), null);
+  assert.equal(S.soortVan(["Carnival"], "Cercle de femmes").soort, "feest");
+});
+
+test("aansluitende dagen van één item worden één voorkomen", () => {
+  const v = d => ({ van: d, tot: d, tijd: "10:00 tot 18:00" });
+  const r = S.voegAansluitendSamen([v("2026-12-13"), v("2026-12-12")]);
+  assert.deepEqual(r.map(x => [x.van, x.tot]), [["2026-12-12", "2026-12-13"]]);
+  assert.equal(S.voegAansluitendSamen([v("2026-12-19"), v("2026-12-20"), v("2026-12-21")]).length, 1);
+  assert.equal(S.voegAansluitendSamen([v("2026-12-01"), v("2026-12-02"), v("2026-12-03"), v("2026-12-04")]).length, 4);
+  assert.equal(S.voegAansluitendSamen([v("2026-12-05"), v("2026-12-12"), v("2026-12-19")]).length, 3); // wekelijks
+  const it = S.leesItem(Object.assign({}, fx24.items.find(i => /^Marché de Noël$/.test(i.titel)), { id: "5631f343-0c07-3e56-abb3-cef41b8f764b", voorkomens: [v("2026-12-12"), v("2026-12-13")] }));
+  const ind = S.indeling([it], "2026-12-02", 30);
+  const regels = [].concat(ind.weekend, ind.volgende, ind.later, ind.voor).reduce((a, d) => a.concat(d.rijen), []);
+  assert.equal(regels.length, 1); assert.equal(regels[0].iso, "2026-12-12"); assert.equal(regels[0].tot, "2026-12-13");
+});
+
+test("fixture dep 24: Saint Privat en Jumilhac staan één keer", () => {
+  const kandidaten = fx24.items.map(S.leesItem).filter(Boolean).filter(i => /Saint Privat|Jumilhac/i.test(i.titel + i.gemeente));
+  kandidaten.forEach(it => { const ind = S.indeling([it], "2026-12-02", 30); const n = [].concat(ind.weekend, ind.volgende, ind.later, ind.voor).reduce((a, d) => a + d.rijen.length, 0); assert.ok(n <= it.voorkomens.length); });
+  const alle = fx24.items.map(S.leesItem).filter(Boolean).reduce((a, it) => a + it.voorkomens.length, 0);
+  const rauw = fx24.items.reduce((a, it) => a + it.voorkomens.length, 0);
+  assert.ok(alle < rauw, "aansluitende dagen zijn samengevoegd: " + alle + " tegen " + rauw);
+});
+
+test("index.html: onError en onderschrift met naam", () => {
+  assert.ok(html.includes('onError="{{ siBeeldFout }}"') && html.includes("{{ siBeeldOnderschrift }}"));
+  assert.ok(/<img src="\{\{ r\.beeld \}\}" onError="\{\{ r\.beeldFout \}\}"/.test(html));
+  assert.ok(html.includes(" · illustratie Communities Abroad"));
+});

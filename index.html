@@ -3700,7 +3700,7 @@ input::placeholder{color:#8D9396;font-weight:500;letter-spacing:0;opacity:1}
         <h3 style="margin:10px 18px 6px;font:700 12.5px Mulish;letter-spacing:.08em;text-transform:uppercase;color:#5F6669">{{ d.kop }}</h3>
         <sc-for list="{{ d.rijen }}" as="r" hint-placeholder-count="2">
         <button data-st-rij="1" onClick="{{ r.open }}" aria-label="{{ r.label }}" style="display:flex;align-items:center;gap:12px;width:calc(100% - 32px);margin:0 16px 8px;min-height:64px;padding:10px 6px 10px 14px;box-sizing:border-box;background:#fff;border:1px solid rgba(21,24,26,.10);border-radius:16px;text-align:left;cursor:pointer;font-family:inherit">
-          <img src="{{ r.beeld }}" alt="" loading="lazy" width="44" height="44" decoding="async" style="flex:none;display:block;width:44px;height:44px;border-radius:10px;object-fit:cover;background:#faf7f4">
+          <img src="{{ r.beeld }}" onError="{{ r.beeldFout }}" alt="" loading="lazy" width="44" height="44" decoding="async" style="flex:none;display:block;width:44px;height:44px;border-radius:10px;object-fit:cover;background:#faf7f4">
           <span style="flex:1;min-width:0"><span style="{{ r.soortStijl }}">{{ r.soort }}</span><span style="display:block;margin-top:2px;font:600 15px/1.28 Poppins,system-ui,sans-serif;color:#15181A;overflow-wrap:anywhere">{{ r.titel }}</span><span style="display:block;margin-top:3px;font:500 13px/1.35 Mulish;color:#3D4346;overflow-wrap:anywhere">{{ r.meta }}</span></span>
           <span style="flex:none;display:flex;flex-direction:column;align-items:flex-end;justify-content:center;gap:4px;padding:0 8px 0 2px"><sc-if value="{{ r.heeftKm }}" hint-placeholder-val="{{ true }}"><span style="font:800 14px Mulish;color:#15181A;white-space:nowrap">{{ r.km }}</span></sc-if><span aria-hidden="true" style="font:700 20px Mulish;color:#800000;line-height:1">&#8250;</span></span>
         </button>
@@ -3716,7 +3716,7 @@ input::placeholder{color:#8D9396;font-weight:500;letter-spacing:0;opacity:1}
     <div style="padding-top:10px">
       <sc-for list="{{ stLooptRijen }}" as="r" hint-placeholder-count="2">
       <button data-st-rij="1" onClick="{{ r.open }}" aria-label="{{ r.label }}" style="display:flex;align-items:center;gap:12px;width:calc(100% - 32px);margin:0 16px 8px;min-height:64px;padding:10px 6px 10px 14px;box-sizing:border-box;background:#fff;border:1px solid rgba(21,24,26,.10);border-radius:16px;text-align:left;cursor:pointer;font-family:inherit">
-        <img src="{{ r.beeld }}" alt="" loading="lazy" width="44" height="44" decoding="async" style="flex:none;display:block;width:44px;height:44px;border-radius:10px;object-fit:cover;background:#faf7f4">
+        <img src="{{ r.beeld }}" onError="{{ r.beeldFout }}" alt="" loading="lazy" width="44" height="44" decoding="async" style="flex:none;display:block;width:44px;height:44px;border-radius:10px;object-fit:cover;background:#faf7f4">
         <span style="flex:1;min-width:0"><span style="{{ r.soortStijl }}">{{ r.soort }}</span><span style="display:block;margin-top:2px;font:600 15px/1.28 Poppins,system-ui,sans-serif;color:#15181A;overflow-wrap:anywhere">{{ r.titel }}</span><span style="display:block;margin-top:3px;font:500 13px/1.35 Mulish;color:#3D4346;overflow-wrap:anywhere">{{ r.meta }}</span></span>
         <span style="flex:none;display:flex;flex-direction:column;align-items:flex-end;justify-content:center;gap:4px;padding:0 8px 0 2px"><sc-if value="{{ r.heeftKm }}" hint-placeholder-val="{{ true }}"><span style="font:800 14px Mulish;color:#15181A;white-space:nowrap">{{ r.km }}</span></sc-if><span aria-hidden="true" style="font:700 20px Mulish;color:#800000;line-height:1">&#8250;</span></span>
       </button>
@@ -3730,7 +3730,7 @@ input::placeholder{color:#8D9396;font-weight:500;letter-spacing:0;opacity:1}
       <h3 style="margin:10px 18px 6px;font:700 12.5px Mulish;letter-spacing:.08em;text-transform:uppercase;color:#5F6669">{{ d.kop }}</h3>
       <sc-for list="{{ d.rijen }}" as="r" hint-placeholder-count="3">
       <button data-st-rij="1" onClick="{{ r.open }}" aria-label="{{ r.label }}" style="display:flex;align-items:center;gap:12px;width:calc(100% - 32px);margin:0 16px 8px;min-height:64px;padding:10px 6px 10px 14px;box-sizing:border-box;background:#fff;border:1px solid rgba(21,24,26,.10);border-radius:16px;text-align:left;cursor:pointer;font-family:inherit">
-        <img src="{{ r.beeld }}" alt="" loading="lazy" width="44" height="44" decoding="async" style="flex:none;display:block;width:44px;height:44px;border-radius:10px;object-fit:cover;background:#faf7f4">
+        <img src="{{ r.beeld }}" onError="{{ r.beeldFout }}" alt="" loading="lazy" width="44" height="44" decoding="async" style="flex:none;display:block;width:44px;height:44px;border-radius:10px;object-fit:cover;background:#faf7f4">
         <span style="flex:1;min-width:0"><span style="{{ r.soortStijl }}">{{ r.soort }}</span><span style="display:block;margin-top:2px;font:600 15px/1.28 Poppins,system-ui,sans-serif;color:#15181A;overflow-wrap:anywhere">{{ r.titel }}</span><span style="display:block;margin-top:3px;font:500 13px/1.35 Mulish;color:#3D4346;overflow-wrap:anywhere">{{ r.meta }}</span></span>
         <span style="flex:none;display:flex;flex-direction:column;align-items:flex-end;justify-content:center;gap:4px;padding:0 8px 0 2px"><sc-if value="{{ r.heeftKm }}" hint-placeholder-val="{{ true }}"><span style="font:800 14px Mulish;color:#15181A;white-space:nowrap">{{ r.km }}</span></sc-if><span aria-hidden="true" style="font:700 20px Mulish;color:#800000;line-height:1">&#8250;</span></span>
       </button>
@@ -3753,7 +3753,7 @@ input::placeholder{color:#8D9396;font-weight:500;letter-spacing:0;opacity:1}
       <h3 style="margin:10px 18px 6px;font:700 12.5px Mulish;letter-spacing:.08em;text-transform:uppercase;color:#5F6669">{{ d.kop }}</h3>
       <sc-for list="{{ d.rijen }}" as="r" hint-placeholder-count="2">
       <button data-st-rij="1" onClick="{{ r.open }}" aria-label="{{ r.label }}" style="display:flex;align-items:center;gap:12px;width:calc(100% - 32px);margin:0 16px 8px;min-height:64px;padding:10px 6px 10px 14px;box-sizing:border-box;background:#fff;border:1px solid rgba(21,24,26,.10);border-radius:16px;text-align:left;cursor:pointer;font-family:inherit">
-        <img src="{{ r.beeld }}" alt="" loading="lazy" width="44" height="44" decoding="async" style="flex:none;display:block;width:44px;height:44px;border-radius:10px;object-fit:cover;background:#faf7f4">
+        <img src="{{ r.beeld }}" onError="{{ r.beeldFout }}" alt="" loading="lazy" width="44" height="44" decoding="async" style="flex:none;display:block;width:44px;height:44px;border-radius:10px;object-fit:cover;background:#faf7f4">
         <span style="flex:1;min-width:0"><span style="{{ r.soortStijl }}">{{ r.soort }}</span><span style="display:block;margin-top:2px;font:600 15px/1.28 Poppins,system-ui,sans-serif;color:#15181A;overflow-wrap:anywhere">{{ r.titel }}</span><span style="display:block;margin-top:3px;font:500 13px/1.35 Mulish;color:#3D4346;overflow-wrap:anywhere">{{ r.meta }}</span></span>
         <span style="flex:none;display:flex;flex-direction:column;align-items:flex-end;justify-content:center;gap:4px;padding:0 8px 0 2px"><sc-if value="{{ r.heeftKm }}" hint-placeholder-val="{{ true }}"><span style="font:800 14px Mulish;color:#15181A;white-space:nowrap">{{ r.km }}</span></sc-if><span aria-hidden="true" style="font:700 20px Mulish;color:#800000;line-height:1">&#8250;</span></span>
       </button>
@@ -3768,7 +3768,7 @@ input::placeholder{color:#8D9396;font-weight:500;letter-spacing:0;opacity:1}
       <h3 style="margin:10px 18px 6px;font:700 12.5px Mulish;letter-spacing:.08em;text-transform:uppercase;color:#5F6669">{{ d.kop }}</h3>
       <sc-for list="{{ d.rijen }}" as="r" hint-placeholder-count="2">
       <button data-st-rij="1" onClick="{{ r.open }}" aria-label="{{ r.label }}" style="display:flex;align-items:center;gap:12px;width:calc(100% - 32px);margin:0 16px 8px;min-height:64px;padding:10px 6px 10px 14px;box-sizing:border-box;background:#fff;border:1px solid rgba(21,24,26,.10);border-radius:16px;text-align:left;cursor:pointer;font-family:inherit">
-        <img src="{{ r.beeld }}" alt="" loading="lazy" width="44" height="44" decoding="async" style="flex:none;display:block;width:44px;height:44px;border-radius:10px;object-fit:cover;background:#faf7f4">
+        <img src="{{ r.beeld }}" onError="{{ r.beeldFout }}" alt="" loading="lazy" width="44" height="44" decoding="async" style="flex:none;display:block;width:44px;height:44px;border-radius:10px;object-fit:cover;background:#faf7f4">
         <span style="flex:1;min-width:0"><span style="{{ r.soortStijl }}">{{ r.soort }}</span><span style="display:block;margin-top:2px;font:600 15px/1.28 Poppins,system-ui,sans-serif;color:#15181A;overflow-wrap:anywhere">{{ r.titel }}</span><span style="display:block;margin-top:3px;font:500 13px/1.35 Mulish;color:#3D4346;overflow-wrap:anywhere">{{ r.meta }}</span></span>
         <span style="flex:none;display:flex;flex-direction:column;align-items:flex-end;justify-content:center;gap:4px;padding:0 8px 0 2px"><sc-if value="{{ r.heeftKm }}" hint-placeholder-val="{{ true }}"><span style="font:800 14px Mulish;color:#15181A;white-space:nowrap">{{ r.km }}</span></sc-if><span aria-hidden="true" style="font:700 20px Mulish;color:#800000;line-height:1">&#8250;</span></span>
       </button>
@@ -3793,8 +3793,8 @@ input::placeholder{color:#8D9396;font-weight:500;letter-spacing:0;opacity:1}
     <sc-if value="{{ siKlaar }}" hint-placeholder-val="{{ false }}">
     <article style="padding:16px 16px 0">
       <figure style="margin:0 0 14px">
-        <img src="{{ siBeeld }}" alt="" loading="lazy" width="358" height="201" decoding="async" style="display:block;width:100%;aspect-ratio:16/9;object-fit:contain;border-radius:16px;background:#faf7f4;border:1px solid rgba(21,24,26,.08)">
-        <figcaption style="margin-top:6px;font:500 12px/1.4 Mulish;color:#5F6669">illustratie Communities Abroad</figcaption>
+        <img src="{{ siBeeld }}" onError="{{ siBeeldFout }}" alt="" loading="lazy" width="358" height="201" decoding="async" style="display:block;width:100%;aspect-ratio:16/9;object-fit:contain;border-radius:16px;background:#faf7f4;border:1px solid rgba(21,24,26,.08)">
+        <figcaption style="margin-top:6px;font:500 12px/1.4 Mulish;color:#5F6669">{{ siBeeldOnderschrift }}</figcaption>
       </figure>
       <span data-st-chip-soort="1" style="{{ siChipStijl }}"><span aria-hidden="true" style="{{ siDotStijl }}"></span>{{ siChipTekst }}</span>
       <h1 data-st-titel="1" lang="fr" style="margin:10px 0 0;font:500 27px/1.2 'Source Serif 4',Georgia,serif;color:#15181A;overflow-wrap:anywhere;text-wrap:balance">{{ siTitel }}</h1>
@@ -4190,7 +4190,7 @@ input::placeholder{color:#8D9396;font-weight:500;letter-spacing:0;opacity:1}
       <div style="margin-top:4px">
         <sc-for list="{{ stKaartRijen }}" as="r" hint-placeholder-count="3">
         <button data-buurt-rij="1" onClick="{{ r.open }}" aria-label="{{ r.label }}" style="{{ r.stijl }}">
-          <img src="{{ r.beeld }}" alt="" loading="lazy" width="44" height="44" decoding="async" style="flex:none;display:block;width:44px;height:44px;border-radius:10px;object-fit:cover;background:#faf7f4">
+          <img src="{{ r.beeld }}" onError="{{ r.beeldFout }}" alt="" loading="lazy" width="44" height="44" decoding="async" style="flex:none;display:block;width:44px;height:44px;border-radius:10px;object-fit:cover;background:#faf7f4">
           <span style="flex:1;min-width:0"><span style="display:block;font:600 14.5px/1.3 Poppins,system-ui,sans-serif;color:#15181A;overflow-wrap:anywhere">{{ r.titel }}</span><span style="display:block;margin-top:3px;font:500 12.5px/1.4 Mulish;color:#4F575B;overflow-wrap:anywhere">{{ r.meta }}</span></span>
           <sc-if value="{{ r.heeftKm }}" hint-placeholder-val="{{ true }}"><span style="flex:none;font:800 13.5px Mulish;color:#15181A;white-space:nowrap">{{ r.km }}</span></sc-if>
         </button>
@@ -7274,8 +7274,14 @@ class Component extends DCLogic {
     const bu = st.stBuurt || {}, gm = st.gm || {};
     let kaart = null;
     if (S && st.screen === "gemeente" && gm.gemeente && bu.status === "klaar" && bu.items && bu.items.length) kaart = S.weekendKaart(S.metAfstand(bu.items, {lat:bu.lat, lon:bu.lon}), vandaag, 3);
+    // Wisselende beelden (modules.json streek.beelden): toewijzing per lijst in vaste volgorde; valt een beeld weg, dan het vaste beeld van de soort.
+    const beeldenCat = (cat.streek || {}).beelden || [];
+    const kaartBeelden = S && bu.items ? S.beeldenVoor(S.beeldenVolgorde(bu.items), beeldenCat) : {};
+    let lijstBeelden = (this._stBeeldNu = this._stBeeldNu || {});
+    const bk = it => (lijstBeelden[it.id] || kaartBeelden[it.id] || S.beeldKies(it, beeldenCat, ""));
+    const bFout = it => ev => { try { const e = ev.target, v = S.beeldTerugval(it.soort).url; if (e.getAttribute("src") !== v) e.setAttribute("src", v); else e.style.visibility = "hidden"; } catch (x) {} };
     const kaartRij = (it, dag) => ({
-      titel:it.titel, meta:[it.kort, dag, it.gemeente].filter(Boolean).join(" · "), heeftKm:it.km !== null && it.km !== undefined, km:S.afstandTekst(it.km), beeld:S.beeldUrl(it.soort),
+      titel:it.titel, meta:[it.kort, dag, it.gemeente].filter(Boolean).join(" · "), heeftKm:it.km !== null && it.km !== undefined, km:S.afstandTekst(it.km), beeld:(kaartBeelden[it.id] || bk(it)).url, beeldFout:bFout(it),
       label:it.titel + ", " + it.kort + ", " + dag + (it.gemeente ? ", " + it.gemeente : "") + (it.km !== null && it.km !== undefined ? ", " + S.afstandTekst(it.km) : ""),
       stijl:"display:flex;align-items:center;gap:12px;width:100%;min-height:62px;padding:9px 0;box-sizing:border-box;border:0;border-top:1px solid rgba(21,24,26,.08);background:none;text-align:left;cursor:pointer;font-family:inherit",
       open: () => this.stOpen("gemeente", {item:it})
@@ -7293,12 +7299,16 @@ class Component extends DCLogic {
     const gef = S.filterGroep(alle, st.stGroep);
     const ind = klaar ? S.indeling(gef, vandaag, 30) : null;
     const indAlle = klaar && st.stGroep !== "alles" ? S.indeling(alle, vandaag, 30) : ind;
+    if (ind) { // beelden in weergavevolgorde: hash per evenement, bij twee gelijke direct onder elkaar schuift de tweede op; blijft per sessie staan zodat lijst en evenement hetzelfde beeld tonen
+      const volg = []; [ind.weekend, ind.volgende, ind.later, ind.voor].forEach(g => (g || []).forEach(d => d.rijen.forEach(r => volg.push(r.item)))); (ind.loopt || []).forEach(r => volg.push(r.item));
+      S.beeldenVoor(volg, beeldenCat, lijstBeelden);
+    }
     const rij = r => {
       const it = r.item, k = S.KLEUR[S.groepVan(it.soort)] || S.KLEUR.feest;
       const tijd = [r.tijd, r.tot ? "tot en met " + S.dagNaam(r.tot, false) : ""].filter(Boolean).join(", ");
       const meta = [it.gemeente, tijd, it.prijs].filter(Boolean).join(" · ");
       return {titel:it.titel, soort:it.kort, soortStijl:"display:block;font:700 12px Mulish;letter-spacing:.02em;color:" + k.kleur, meta, heeftKm:it.km !== null && it.km !== undefined, km:S.afstandTekst(it.km),
-        beeld:S.beeldUrl(it.soort), label:it.titel + ", " + it.kort + (meta ? ", " + meta : ""), open: () => this.stItemOpen(it.id)};
+        beeld:bk(it).url, beeldFout:bFout(it), label:it.titel + ", " + it.kort + (meta ? ", " + meta : ""), open: () => this.stItemOpen(it.id)};
     };
     const dagen = g => (g || []).map(d => ({kop:d.kop, rijen:d.rijen.map(rij)}));
     const chipStijl = on => "display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 14px;box-sizing:border-box;border-radius:22px;border:1px solid " + (on ? "rgba(128,0,0,.35)" : "rgba(21,24,26,.14)") + ";background:" + (on ? "rgba(128,0,0,.08)" : "#fff") + ";color:" + (on ? "#800000" : "#15181A") + ";font:600 14px Mulish;white-space:nowrap;cursor:pointer;font-family:inherit";
@@ -7350,7 +7360,7 @@ class Component extends DCLogic {
       stHeeftVolgende: !!ind && ind.volgende.length > 0, stVolgendeDagen: ind ? dagen(ind.volgende) : [], stHeeftLater: !!ind && ind.later.length > 0, stLaterDagen: ind ? dagen(ind.later) : [],
       stBronVoet: "Gegevens van de offices de tourisme via DATAtourisme. Bij elk evenement staan het office en de datum van bijwerking." + (st.stOnv ? " Bij een grote agenda is niet alles opgehaald." : ""),
       siWeg: is && !!st.stItem && !it && (klaar || st.stStatus === "fout" || !dep), siKlaar: !!it, siTerug: () => this.stItemSluit(),
-      siBeeld: it ? S.beeldUrl(it.soort) : "", siChipTekst: it ? S.GROEPNAAM[g] + " · " + it.typeLabel : "", siDotStijl: "width:8px;height:8px;border-radius:50%;background:" + kl.kleur,
+      siBeeld: it ? bk(it).url : "", siBeeldFout: it ? bFout(it) : () => {}, siBeeldOnderschrift: it && bk(it).naam ? bk(it).naam + " · illustratie Communities Abroad" : "illustratie Communities Abroad", siChipTekst: it ? S.GROEPNAAM[g] + " · " + it.typeLabel : "", siDotStijl: "width:8px;height:8px;border-radius:50%;background:" + kl.kleur,
       siChipStijl: "display:inline-flex;align-items:center;gap:7px;padding:4px 10px;border-radius:999px;font:700 12.5px Mulish;background:" + kl.tint + ";color:" + kl.kleur,
       siTitel: it ? it.titel : "", siWanneer: it ? S.wanneerTekst(it) : "", siLater: !!it && S.latereTekst(it) !== "", siLaterTekst: it ? S.latereTekst(it) : "",
       siHeeftWaar: !!bevat, siAdres: it ? [it.adres || it.gemeente].filter(Boolean).join("") : "", siHeeftAfstand: !!afst, siAfstand: afst,

@@ -86,11 +86,34 @@
   var FEEST_SOMS = ["TraditionalCelebration", "LocalAnimation"];
   var FEEST_SOMS_LABELS = ["Traditioneel feest", "Dorpsfeest of animatie"];
   function normTitel(s) { s = String(s || "").toLowerCase(); try { s = s.normalize("NFD").replace(/[\u0300-\u036f]/g, ""); } catch (e) {} return " " + s.replace(/[^a-z0-9]+/g, " ").trim(); }
+  // Woord in een genormaliseerde titel: op woordbegin; een trefwoord dat op $ eindigt moet een heel woord zijn (bal$ matcht niet balade of ballet).
+  function woordMatch(n, kw) {
+    var heel = kw.charAt(kw.length - 1) === "$", w = heel ? kw.slice(0, -1) : kw, i = n.indexOf(" " + w);
+    while (i >= 0) {
+      if (!heel) return true;
+      var c = n.charAt(i + 1 + w.length);
+      if (c === "" || c === " ") return true;
+      i = n.indexOf(" " + w, i + 1);
+    }
+    return false;
+  }
   function feestUitgesloten(titel) {
     var n = normTitel(titel);
     for (var i = 0; i < FEEST_UITSLUITEN.length; i++) if (n.indexOf(" " + FEEST_UITSLUITEN[i]) >= 0) return true;
     return false;
   }
+  // Witlijst (02-12-2026, herstelronde 2): TraditionalCelebration en LocalAnimation tellen alleen als feest als de titel een van deze woorden bevat
+  // (accent- en hoofdletterongevoelig, op woordbegin) EN geen woord uit FEEST_UITSLUITEN. Eén plek: pas alleen deze lijst aan.
+  var FEEST_TOEGESTAAN = ["fete", "fetes", "feste", "telethon", "reveillon", "saint sylvestre", "nouvel an", "bal$", "bals$", "guinguette", "carnaval", "defile",
+    "corso", "parade", "feu d artifice", "feux", "illumination", "lumieres", "marche de noel", "village de noel", "noel des enfants", "arbre de noel", "festival",
+    "kermesse", "foire", "frairie", "ferrade", "vendanges", "transhumance", "repas dansant", "the dansant", "banquet", "mechoui", "sardinade", "soiree dansante",
+    "cavalcade", "saint jean", "sainte barbe", "saint vincent", "14 juillet"];
+  function feestToegestaan(titel) {
+    var n = normTitel(titel);
+    for (var i = 0; i < FEEST_TOEGESTAAN.length; i++) if (woordMatch(n, FEEST_TOEGESTAAN[i])) return true;
+    return false;
+  }
+  function feestAfgewezen(titel) { return feestUitgesloten(titel) || !feestToegestaan(titel); }
 
   function tekst(v) { return typeof v === "string" ? v.trim() : ""; }
   function getal(v) { var n = typeof v === "number" ? v : parseFloat(v); return isFinite(n) ? n : null; }
@@ -161,7 +184,7 @@
       if (namen.indexOf(TYPEN[i][0]) < 0) continue;
       var typ = TYPEN[i][0], soort = TYPEN[i][1], label = TYPEN[i][2], kort = TYPEN[i][3];
       if (typ === "VisualArtsEvent" && !VUURWERK.test(t)) continue; // alleen vuurwerk en lichtshows, geen kunsttentoonstelling
-      if (FEEST_SOMS.indexOf(typ) >= 0 && !VUURWERK.test(t) && feestUitgesloten(t)) continue; // verzamelbak: geen feest
+      if (FEEST_SOMS.indexOf(typ) >= 0 && !VUURWERK.test(t) && feestAfgewezen(t)) continue; // verzamelbak: geen feest
       if ((typ === "Market" || typ === "FairOrShow") && KERST.test(t)) { soort = "kerstmarkt"; label = "Kerstmarkt"; kort = "Kerstmarkt"; }
       if (typ === "BricABrac" && VIDE.test(t)) { label = "Rommelmarkt (vide-grenier)"; kort = "Vide-grenier"; }
       if (typ === "TraditionalCelebration" && VUURWERK.test(t)) { label = "Vuurwerk"; kort = "Vuurwerk"; }
@@ -171,6 +194,56 @@
   }
   function groepVan(soort) { return soort === "kerstmarkt" ? "markt" : soort === "concert" ? "muziek" : soort; }
   function beeldUrl(soort) { return "icons/streek/" + (BEELD[soort] || BEELD.feest) + ".svg"; }
+
+  // ---- wisselende beelden per soort (beeldenlijst uit modules.json streek.beelden: {id, soort, naam, pool, titel:[woorden], trefwoorden})
+  // Keuze: 1) trefwoord op de titel (langste treffer wint, bij gelijk stand een vaste keuze op hash van het id), 2) anders een vast beeld uit de pool van de soort
+  // op hash van het id (stabiel; kerststal, processie en andere uitgesproken beelden staan niet in de pool), 3) in een lijst geen twee gelijke beelden direct
+  // achter elkaar (alleen bij de hashkeuze), 4) zonder lijst of bij een weggevallen beeld het vaste beeld van de soort.
+  function hash(s) { var h = 2166136261; s = String(s); for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return h >>> 0; }
+  function beeldPad(id) { return "icons/streek/" + id + ".svg"; }
+  function beeldTerugval(soort) { return { id: BEELD[soort] || BEELD.feest, naam: "", url: beeldUrl(soort), trefwoord: false }; }
+  function beeldKies(it, beelden, vorige) {
+    if (!it || !Array.isArray(beelden) || !beelden.length) return beeldTerugval(it && it.soort);
+    var n = normTitel(it.titel), beste = 0, kand = [], i, j;
+    for (i = 0; i < beelden.length; i++) {
+      var b = beelden[i], w = Array.isArray(b.titel) ? b.titel : [];
+      for (j = 0; j < w.length; j++) {
+        var kw = String(w[j]), p = kw.indexOf(":");
+        if (p > 0) { if (kw.slice(0, p) !== it.soort) continue; kw = kw.slice(p + 1); }
+        if (!woordMatch(n, kw)) continue;
+        var sc = kw.length; if (sc > beste) { beste = sc; kand = [b]; } else if (sc === beste && kand.indexOf(b) < 0) kand.push(b);
+      }
+    }
+    var gekozen = null, tw = false, h = hash(it.id);
+    if (kand.length) { kand.sort(function (a, c) { return a.id < c.id ? -1 : 1; }); gekozen = kand[h % kand.length]; tw = true; }
+    else {
+      var pool = beelden.filter(function (b) { return b.soort === it.soort && b.pool; });
+      if (pool.length) {
+        var k = h % pool.length;
+        if (vorige && pool.length > 1 && pool[k].id === vorige) k = (k + 1) % pool.length;
+        gekozen = pool[k];
+      }
+    }
+    if (!gekozen) return beeldTerugval(it.soort);
+    return { id: gekozen.id, naam: tekst(gekozen.naam), url: beeldPad(gekozen.id), trefwoord: tw };
+  }
+  // Wijst voor een hele lijst beelden toe, in de volgorde van de lijst, zonder twee gelijke hashkeuzes achter elkaar. Sleutel = id van het evenement.
+  function beeldenVoor(items, beelden, bestaand) {
+    var kaart = bestaand || {}, vorige = "";
+    (items || []).forEach(function (it) {
+      if (!it) return;
+      if (kaart[it.id]) { vorige = kaart[it.id].trefwoord ? "" : kaart[it.id].id; return; }
+      var b = beeldKies(it, beelden, vorige); kaart[it.id] = b; vorige = b.trefwoord ? "" : b.id;
+    });
+    return kaart;
+  }
+  // Volgorde voor de vaste toewijzing: eerste datum, dan titel (niet afhankelijk van filter of afstand, dus stabiel).
+  function beeldenVolgorde(items) {
+    return (items || []).slice().sort(function (a, b) {
+      var x = a.voorkomens && a.voorkomens[0] ? a.voorkomens[0].van : "", y = b.voorkomens && b.voorkomens[0] ? b.voorkomens[0].van : "";
+      return x < y ? -1 : x > y ? 1 : a.titel < b.titel ? -1 : a.titel > b.titel ? 1 : a.id < b.id ? -1 : 1;
+    });
+  }
 
   // ---- parameters en aanvraag (server)
   function rond2(n) { return Math.round(n * 100) / 100; }
@@ -281,6 +354,18 @@
   }
   // takesPlaceAt omzetten naar voorkomens {van, tot, tijd} binnen het venster. Een lange periode met weekdagen wordt per passende dag
   // uitgeschreven; een lange periode zonder weekdagen (seizoen, tentoonstelling) valt weg.
+  // Aansluitende losse dagen (zelfde item, bv. za 12 en zo 13 december) worden één voorkomen "tot en met"; een reeks van 2 of 3 dagen, langer niet
+  // (een markt die elke dag is, blijft per dag). Idempotent.
+  function voegAansluitendSamen(vk) {
+    var l = vk.slice().sort(function (a, b) { return a.van < b.van ? -1 : a.van > b.van ? 1 : 0; }), uit = [], i = 0;
+    while (i < l.length) {
+      var j = i;
+      while (j + 1 < l.length && l[j + 1].van === plusDagen(l[j].tot, 1)) j++;
+      if (j > i && verschil(l[i].van, l[j].tot) <= 2) { uit.push({ van: l[i].van, tot: l[j].tot, tijd: l[i].tijd }); i = j + 1; }
+      else { for (var q = i; q <= j; q++) uit.push(l[q]); i = j + 1; }
+    }
+    return uit;
+  }
   function voorkomensVan(poi, ven) {
     var uit = [], gezien = {};
     function zet(van, tot, tijd) {
@@ -311,7 +396,7 @@
     if (!titel || titel.length > 200) return null;
     var s = soortVan(poi.type, titel);
     if (!s) return null;
-    var voork = voorkomensVan(poi, ven);
+    var voork = voegAansluitendSamen(voorkomensVan(poi, ven));
     if (!voork.length) return null;
     var ad = adresVan(poi), co = coordVan(poi);
     var producent = schoonTekst(tx(lijst(poi.hasBeenCreatedBy)[0] && (lijst(poi.hasBeenCreatedBy)[0].legalName || lijst(poi.hasBeenCreatedBy)[0].name || lijst(poi.hasBeenCreatedBy)[0].label))).slice(0, 120);
@@ -341,9 +426,10 @@
     var soort = tekst(x.soort);
     if (!BEELD[soort]) return null;
     // Ook een antwoord dat de server (of een oude cache) nog als feest doorgaf, wordt hier tegen de uitsluitlijst gehouden.
-    if (soort === "feest" && FEEST_SOMS_LABELS.indexOf(tekst(x.typeLabel)) >= 0 && feestUitgesloten(x.titel)) return null;
+    if (soort === "feest" && FEEST_SOMS_LABELS.indexOf(tekst(x.typeLabel)) >= 0 && !VUURWERK.test(x.titel) && feestAfgewezen(x.titel)) return null;
     var voork = (Array.isArray(x.voorkomens) ? x.voorkomens : []).filter(function (v) { return v && isoOk(v.van) && isoOk(v.tot) && v.tot >= v.van; })
       .map(function (v) { return { van: v.van, tot: v.tot, tijd: tekst(v.tijd).slice(0, 40) }; });
+    voork = voegAansluitendSamen(voork);
     if (!voork.length) return null;
     var lat = getal(x.lat), lon = getal(x.lon);
     return {
@@ -510,7 +596,7 @@
 
   var api = {
     PROXY: PROXY, T: T, CHIPS: CHIPS, KLEUR: KLEUR, GROEPNAAM: GROEPNAAM, TYPEN: TYPEN, TOEGESTAAN: TOEGESTAAN, BEELD: BEELD, VELDEN: VELDEN,
-    soortVan: soortVan, groepVan: groepVan, beeldUrl: beeldUrl, valideer: valideer, upstreamUrls: upstreamUrls, maakItem: maakItem, maakItems: maakItems, voorkomensVan: voorkomensVan,
+    feestToegestaan: feestToegestaan, feestAfgewezen: feestAfgewezen, voegAansluitendSamen: voegAansluitendSamen, beeldKies: beeldKies, beeldenVoor: beeldenVoor, beeldenVolgorde: beeldenVolgorde, beeldTerugval: beeldTerugval, woordMatch: woordMatch, normTitel: normTitel, soortVan: soortVan, groepVan: groepVan, beeldUrl: beeldUrl, valideer: valideer, upstreamUrls: upstreamUrls, maakItem: maakItem, maakItems: maakItems, voorkomensVan: voorkomensVan,
     prijsVan: prijsVan, tx: tx, leesItem: leesItem, leesAntwoord: leesAntwoord, aanvraagUrl: aanvraagUrl, afstandKm: afstandKm, afstandTekst: afstandTekst, metAfstand: metAfstand,
     weekendVan: weekendVan, dagRegels: dagRegels, looptAl: looptAl, indeling: indeling, filterGroep: filterGroep, weekendKaart: weekendKaart, wanneerTekst: wanneerTekst, latereTekst: latereTekst, bronTekst: bronTekst,
     kaartUrl: kaartUrl, dagGroepen: dagGroepen, rond2: rond2, vandaagParijs: vandaagParijs, venster: venster, plusDagen: plusDagen, weekdag: weekdag, dagNaam: dagNaam, datumKort: datumKort, isoOk: isoOk, uur: uur,
