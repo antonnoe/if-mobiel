@@ -49,7 +49,7 @@ test("verzamelbak: cultuurwoord gaat naar cultuur, andere uitsluitwoorden blijve
     assert.equal(typ(b, "Séance de cinéma").label, "Film");
     assert.equal(typ(b, "Projection du film").soort, "cultuur");
     assert.equal(typ(b, "Conférence sur l'histoire locale").soort, "cultuur");
-    assert.equal(typ(b, "Heure du conte").soort, "cultuur");
+    assert.equal(typ(b, "Heure du conte"), null, "kinderuurtjes vallen af (02-12-2026)");
     assert.equal(typ(b, "Dédicace de l'auteur").soort, "cultuur");
     assert.equal(typ(b, "Atelier créatif"), null);
     assert.equal(typ(b, "Loto du club"), null);

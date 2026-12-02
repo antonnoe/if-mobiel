@@ -1,4 +1,4 @@
-// Kerkconcert krijgt het koorbeeld (zonder tenten): plaatswoorden en titelwoorden in streek.beelden, zwakker dan elke titeltreffer.
+// Kerkconcert krijgt het kerkconcertbeeld (zonder tenten): plaatswoorden en titelwoorden in streek.beelden, zwakker dan elke titeltreffer.
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -7,7 +7,7 @@ const require = createRequire(import.meta.url);
 const S = require("../streek-lib.js");
 const mods = JSON.parse(fs.readFileSync(new URL("../modules.json", import.meta.url), "utf8"));
 const B = mods.streek.beelden;
-const KERK = "toerisme-koor-nl", FEST = "toerisme-festivalterrein-tenten-fr";
+const KERK = "toerisme-kerkconcert-fr", FEST = "toerisme-festivalterrein-tenten-fr";
 const fx = JSON.parse(fs.readFileSync(new URL("./fixture-quefaire.json", import.meta.url), "utf8"));
 const base = JSON.parse(JSON.stringify(S.qfpLees(fx, S.qfpVenster("2026-12-02")).find(i => i.soort === "concert")));
 const mk = (id, titel, adres) => Object.assign({}, base, { id: id, titel: titel, adres: adres, soort: "concert" });

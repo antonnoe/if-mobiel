@@ -101,7 +101,8 @@
   var FEEST_UITSLUITEN = ["atelier", "visite", "degustation", "portes ouvertes", "conference", "lecture", "conte", "randonnee", "balade", "marche nordique",
     "exposition", "expo", "vernissage", "stage", "initiation", "cours", "permanence", "don du sang", "loto", "belote", "concours", "dictee", "projection",
     "cinema", "cine", "spectacle", "theatre", "reunion", "assemblee", "formation", "sensibilisation", "bebe", "yoga", "gym", "club", "jeux", "jeu", "cafe", "apero livre",
-    "rencontre", "lancement", "livre", "centre culturel", "decoration", "mediatheque", "dedicace", "parenthese", "odyssee"];
+    "rencontre", "lancement", "livre", "centre culturel", "decoration", "mediatheque", "dedicace", "parenthese", "odyssee",
+    "heure du", "heure des", "histoires", "lecteur", "lecteurs"];
   // Cultuurwoorden uit de uitsluitlijst: een verzamelbak-item (TraditionalCelebration, LocalAnimation) met zo'n woord valt niet weg maar wordt cultuur,
   // tenzij de titel ook een ander uitsluitwoord (atelier, loto, yoga, ...) bevat. $ = heel woord.
   var CULTUUR_WOORDEN = ["exposition", "expo$", "expos$", "vernissage", "spectacle", "theatre", "cinema", "cine$", "projection", "conference", "lecture", "conte$", "contes$", "dedicace"];
@@ -131,7 +132,8 @@
     "corso", "parade", "feu d artifice", "feux", "illumination", "lumieres", "marche de noel", "village de noel", "noel des enfants", "arbre de noel", "festival",
     "kermesse", "foire", "frairie", "ferrade", "vendanges", "transhumance", "repas dansant", "the dansant", "banquet", "mechoui", "sardinade", "soiree dansante",
     "cavalcade", "saint jean", "sainte barbe", "saint vincent", "14 juillet",
-    "creche", "creches", "pere noel", "patinoire", "mapping", "soiree de noel"];
+    "creche", "creches", "pere noel", "patinoire", "mapping", "soiree de noel",
+    "defile", "defiles", "telethon", "diner dansant", "soiree dansante", "poule au pot", "feu d artifice", "festivites", "illumine", "noel a", "journee de noel", "magie de noel"];
   function feestToegestaan(titel) {
     var n = normTitel(titel);
     for (var i = 0; i < FEEST_TOEGESTAAN.length; i++) if (woordMatch(n, FEEST_TOEGESTAAN[i])) return true;
@@ -223,6 +225,34 @@
     return m && Object.prototype.hasOwnProperty.call(DAGEN_ENG, m[1]) ? DAGEN_ENG[m[1]] : -1;
   }
 
+
+  // ---- Muziek (02-12-2026, dep 50): de DATAtourisme-klassen Festival en Concert zijn een verzamelbak (ateliers, optochten, kinderuurtjes, dansavonden).
+  // Muziek alleen bij een echt muziektype (Concert) of een muziekwoord in de titel. Festival zonder muziekwoord: feest als de witlijst raakt, cultuur bij een
+  // cultuurwoord (zonder lezing, conte en conference: kinderuurtjes en lezingen vallen af), anders valt het weg. Eén plek: pas alleen deze lijsten aan.
+  var MUZIEK_WOORDEN = ["concert", "musique", "music", "musical", "musicien", "recital", "chorale", "choeur", "orchestre", "orgue", "orgel", "jazz", "gospel", "opera",
+    "symphon", "fanfare", "harmonie", "chant", "chants", "chanson", "chansons", "rock", "blues", "folk", "slam", "karaoke", "quatuor", "quintette", "piano", "guitare", "violon",
+    "violoncelle", "clarinette", "saxophone", "harpe", "accordeon", "requiem", "audition", "dj$", "trio$", "duo$", "hip hop"];
+  var MUZIEK_STERK = ["concert", "recital", "orchestre", "chorale", "festival de musique"];
+  var MUZIEK_HARD_UIT = ["atelier", "cours", "stage", "initiation", "formation", "yoga", "gym", "bebe", "conference", "heure du", "heure des", "roller dance"];
+  var CULTUUR_STRIKT = ["exposition", "expo$", "expos$", "vernissage", "spectacle", "theatre", "cinema", "cine$", "projection", "dedicace", "comedy", "humour", "one man show", "marionnette", "cirque"];
+  function metWoord(n, lijst_) { for (var i = 0; i < lijst_.length; i++) if (woordMatch(n, lijst_[i])) return lijst_[i]; return ""; }
+  // typ: "Concert" of "Festival" (de klasse in de bron). Geeft {soort, label, kort} of null (valt weg).
+  function muziekIndeling(typ, titel) {
+    var t = tekst(titel), n = normTitel(t), muziek = !!metWoord(n, MUZIEK_WOORDEN), sterk = !!metWoord(n, MUZIEK_STERK) || n.indexOf(" festival de musique") >= 0;
+    var cultuur = metWoord(n, CULTUUR_STRIKT), hard = !!metWoord(n, MUZIEK_HARD_UIT);
+    var lbl = typ === "Festival" ? ["Festival", "Festival"] : ["Concert", "Concert"];
+    var mz = { soort: "concert", label: lbl[0], kort: lbl[1] };
+    function cult() { var cl = cultuurLabel(t, ["Voorstelling", "Voorstelling"]); return { soort: "cultuur", label: cl[0], kort: cl[1] }; }
+    if (hard && !sterk) return null;                                   // atelier, cursus, kinderuurtje: nooit uitgaan
+    if (muziek) return mz;
+    if (typ === "Concert") return cultuur ? cult() : mz;               // echt muziektype zonder muziekwoord: muziek, tenzij het duidelijk een voorstelling is
+    if (VUURWERK.test(t)) return { soort: "feest", label: "Vuurwerk", kort: "Vuurwerk" };
+    if (cultuur) return cult();
+    if (feestUitgesloten(t) || !feestToegestaan(t)) return null;
+    if (/\bmarch\u00e9s? de no[e\u00eb]l|village de no[e\u00eb]l/i.test(t)) return { soort: "kerstmarkt", label: "Kerstmarkt", kort: "Kerstmarkt" }; // alleen met accent: "La Marche de Noël" is een wandeling
+    return { soort: "feest", label: "Feest", kort: "Feest" };
+  }
+
   // ---- soort van een POI
   function soortVan(types, titel) {
     var namen = lijst(types).map(lokaleNaam).filter(Boolean), t = tekst(titel);
@@ -234,6 +264,11 @@
         // verzamelbak: geen feest; met een cultuurwoord (expositie, voorstelling, film, ...) wel cultuur, anders weg
         if (!cultuurUitBak(t)) continue;
         soort = "cultuur"; label = "Voorstelling"; kort = "Voorstelling";
+      }
+      if (typ === "Concert" || typ === "Festival") {
+        var mi = muziekIndeling(typ, t);
+        if (!mi) continue;
+        soort = mi.soort; label = mi.label; kort = mi.kort;
       }
       if (soort === "cultuur") { var cl = cultuurLabel(t, [label, kort]); label = cl[0]; kort = cl[1]; }
       if (soort === "feest" && FEEST_SOMS.indexOf(typ) >= 0 && /march[eé]s? de no[eë]l|village de no[eë]l|christmas fa(?:ir|yre)/i.test(t)) { soort = "kerstmarkt"; label = "Kerstmarkt"; kort = "Kerstmarkt"; }
@@ -536,13 +571,21 @@
     if (!BEELD[soort]) return null;
     // Ook een antwoord dat de server (of een oude cache) nog als feest doorgaf, wordt hier tegen de uitsluitlijst gehouden.
     if (soort === "feest" && FEEST_SOMS_LABELS.indexOf(tekst(x.typeLabel)) >= 0 && !VUURWERK.test(x.titel) && feestAfgewezen(x.titel)) return null;
+    var typeLabelIn = tekst(x.typeLabel), kortIn = tekst(x.kort);
+    // Ook een oud antwoord uit de cache dat een Festival of Concert nog als muziek doorgaf, wordt opnieuw ingedeeld (02-12-2026).
+    if (soort === "concert" && (typeLabelIn === "Festival" || typeLabelIn === "Concert")) {
+      var mi2 = muziekIndeling(typeLabelIn, schoonTekst(x.titel));
+      if (!mi2) return null;
+      soort = mi2.soort; typeLabelIn = mi2.label; kortIn = mi2.kort;
+      if (!BEELD[soort]) return null;
+    }
     var voork = (Array.isArray(x.voorkomens) ? x.voorkomens : []).filter(function (v) { return v && isoOk(v.van) && isoOk(v.tot) && v.tot >= v.van; })
       .map(function (v) { return { van: v.van, tot: v.tot, tijd: tekst(v.tijd).slice(0, 40) }; });
     voork = voegAansluitendSamen(voork);
     if (!voork.length) return null;
     var lat = getal(x.lat), lon = getal(x.lon), titelRuw = schoonTekst(x.titel), titelKort = zonderNamen(titelRuw);
     return {
-      id: tekst(x.id), titel: titelKort, soort: soort, typeLabel: tekst(x.typeLabel) || "Evenement", kort: tekst(x.kort) || tekst(x.typeLabel) || "Evenement",
+      id: tekst(x.id), titel: titelKort, soort: soort, typeLabel: typeLabelIn || "Evenement", kort: kortIn || typeLabelIn || "Evenement",
       voorkomens: voork, gemeente: tekst(x.gemeente), postcode: /^\d{5}$/.test(tekst(x.postcode)) ? tekst(x.postcode) : "", adres: tekst(x.adres),
       lat: lat !== null && lon !== null ? lat : null, lon: lat !== null && lon !== null ? lon : null, beschrijving: titelKort !== titelRuw ? "" : knipBeschrijving(tekst(x.beschrijving), MAX_BESCHRIJVING), prijs: tekst(x.prijs).slice(0, 60),
       website: httpsUrl(x.website), telefoon: /^[+0-9 ().\-]{6,25}$/.test(tekst(x.telefoon)) ? tekst(x.telefoon) : "", producent: tekst(x.producent), bijgewerkt: isoOk(tekst(x.bijgewerkt)) ? tekst(x.bijgewerkt) : ""
@@ -926,7 +969,7 @@
 
   var api = {
     PROXY: PROXY, VER: VER, verLees: verLees, QFP: QFP, qfpUrl: qfpUrl, qfpVenster: qfpVenster, qfpSoort: qfpSoort, qfpItem: qfpItem, qfpLees: qfpLees, qfpOntdubbel: qfpOntdubbel, qfpOccurrences: qfpOccurrences, qfpVoorkomens: qfpVoorkomens, qfpBronTekst: qfpBronTekst, qfpGemeente: qfpGemeente, verInDep: verInDep, zonderNamen: zonderNamen, verVoorDep: verVoorDep, verRegioTekst: verRegioTekst, verSchoon: verSchoon, verTijd: verTijd, T: T, CHIPS: CHIPS, KLEUR: KLEUR, GROEPNAAM: GROEPNAAM, TYPEN: TYPEN, TOEGESTAAN: TOEGESTAAN, BEELD: BEELD, VELDEN: VELDEN,
-    feestToegestaan: feestToegestaan, feestAfgewezen: feestAfgewezen, voegAansluitendSamen: voegAansluitendSamen, beeldKies: beeldKies, beeldenVoor: beeldenVoor, beeldenVolgorde: beeldenVolgorde, beeldTerugval: beeldTerugval, woordMatch: woordMatch, normTitel: normTitel, soortVan: soortVan, groepVan: groepVan, beeldUrl: beeldUrl, valideer: valideer, upstreamUrls: upstreamUrls, maakItem: maakItem, maakItems: maakItems, voorkomensVan: voorkomensVan,
+    feestToegestaan: feestToegestaan, feestAfgewezen: feestAfgewezen, voegAansluitendSamen: voegAansluitendSamen, beeldKies: beeldKies, beeldenVoor: beeldenVoor, beeldenVolgorde: beeldenVolgorde, beeldTerugval: beeldTerugval, woordMatch: woordMatch, normTitel: normTitel, soortVan: soortVan, muziekIndeling: muziekIndeling, groepVan: groepVan, beeldUrl: beeldUrl, valideer: valideer, upstreamUrls: upstreamUrls, maakItem: maakItem, maakItems: maakItems, voorkomensVan: voorkomensVan,
     prijsVan: prijsVan, tx: tx, leesItem: leesItem, leesAntwoord: leesAntwoord, aanvraagUrl: aanvraagUrl, afstandKm: afstandKm, afstandTekst: afstandTekst, metAfstand: metAfstand,
     weekendVan: weekendVan, dagRegels: dagRegels, looptAl: looptAl, indeling: indeling, filterGroep: filterGroep, weekendKaart: weekendKaart, wanneerTekst: wanneerTekst, latereTekst: latereTekst, bronTekst: bronTekst,
     kaartUrl: kaartUrl, dagGroepen: dagGroepen, rond2: rond2, vandaagParijs: vandaagParijs, venster: venster, plusDagen: plusDagen, weekdag: weekdag, dagNaam: dagNaam, datumKort: datumKort, isoOk: isoOk, uur: uur,
