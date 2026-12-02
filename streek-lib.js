@@ -81,7 +81,8 @@
   // vuurwerk blijven altijd feest. Wat zo afvalt komt niet in de agenda. Eén plek: pas alleen deze lijst aan.
   var FEEST_UITSLUITEN = ["atelier", "visite", "degustation", "portes ouvertes", "conference", "lecture", "conte", "randonnee", "balade", "marche nordique",
     "exposition", "expo", "vernissage", "stage", "initiation", "cours", "permanence", "don du sang", "loto", "belote", "concours", "dictee", "projection",
-    "cinema", "cine", "spectacle", "theatre", "reunion", "assemblee", "formation", "sensibilisation", "bebe", "yoga", "gym", "club", "jeux", "jeu", "cafe", "apero livre"];
+    "cinema", "cine", "spectacle", "theatre", "reunion", "assemblee", "formation", "sensibilisation", "bebe", "yoga", "gym", "club", "jeux", "jeu", "cafe", "apero livre",
+    "rencontre", "lancement", "livre", "centre culturel", "decoration", "mediatheque", "dedicace", "parenthese", "odyssee"];
   var FEEST_SOMS = ["TraditionalCelebration", "LocalAnimation"];
   var FEEST_SOMS_LABELS = ["Traditioneel feest", "Dorpsfeest of animatie"];
   function normTitel(s) { s = String(s || "").toLowerCase(); try { s = s.normalize("NFD").replace(/[\u0300-\u036f]/g, ""); } catch (e) {} return " " + s.replace(/[^a-z0-9]+/g, " ").trim(); }
