@@ -1,0 +1,1112 @@
+{
+ "_let_op": "NAGEMAAKT: geschreven naar het schema uit https://api.datatourisme.fr/v1/openapi.yml, niet opgehaald bij de echte API (er was geen sleutel). Controleer de vorm zodra er een sleutel is.",
+ "objects": [
+  {
+   "uuid": "3a43dba3-7f61-3116-bb01-000000000001",
+   "type": [
+    "EntertainmentAndEvent",
+    "SaleEvent",
+    "Market"
+   ],
+   "lastUpdate": "2026-11-28",
+   "isLocatedAt": [
+    {
+     "address": [
+      {
+       "streetAddress": [
+        "Place de la Myrpe"
+       ],
+       "postalCode": "24100",
+       "addressLocality": "Bergerac",
+       "hasAddressCity": {
+        "label": "Bergerac",
+        "insee": "24037"
+       }
+      }
+     ],
+     "geo": {
+      "latitude": 44.8505,
+      "longitude": 0.4806
+     }
+    }
+   ],
+   "hasBeenCreatedBy": {
+    "legalName": "Office de Tourisme Bergerac Sud Dordogne"
+   },
+   "hasContact": [
+    {
+     "homepage": [
+      "https://www.example-bergerac.fr/noel"
+     ],
+     "telephone": [
+      "+33 5 53 00 00 00"
+     ]
+    }
+   ],
+   "hasDescription": [
+    {
+     "description": {
+      "fr": [
+       "Une quarantaine de chalets au bord de la Dordogne : artisans, producteurs locaux, vin chaud et animations pour les enfants."
+      ]
+     },
+     "shortDescription": {
+      "fr": [
+       "Marché de Noël au bord de la Dordogne."
+      ]
+     }
+    }
+   ],
+   "offers": [
+    {
+     "textPriceSpecification": "Entrée libre",
+     "priceSpecification": [
+      {
+       "price": 0,
+       "priceCurrency": "EUR"
+      }
+     ]
+    }
+   ],
+   "label": {
+    "fr": [
+     "Marché de Noël de Bergerac"
+    ]
+   },
+   "takesPlaceAt": [
+    {
+     "startDate": "2026-12-05T00:00:00",
+     "endDate": "2026-12-05T00:00:00",
+     "startTime": "1970-01-01T10:00:00",
+     "endTime": "1970-01-01T19:00:00"
+    },
+    {
+     "startDate": "2026-12-06T00:00:00",
+     "endDate": "2026-12-06T00:00:00",
+     "startTime": "1970-01-01T10:00:00",
+     "endTime": "1970-01-01T18:00:00"
+    }
+   ]
+  },
+  {
+   "uuid": "3a43dba3-7f61-3116-bb01-000000000002",
+   "type": [
+    "EntertainmentAndEvent",
+    "SaleEvent",
+    "BricABrac"
+   ],
+   "lastUpdate": "2026-11-28",
+   "isLocatedAt": [
+    {
+     "address": [
+      {
+       "streetAddress": "Salle des fêtes",
+       "postalCode": "24130",
+       "addressLocality": "Prigonrieux"
+      }
+     ],
+     "geo": {
+      "latitude": "44.8686",
+      "longitude": "0.5129"
+     }
+    }
+   ],
+   "hasBeenCreatedBy": {
+    "legalName": "Mairie de Prigonrieux"
+   },
+   "hasContact": [
+    {
+     "homepage": [
+      "https://www.example-bergerac.fr/noel"
+     ],
+     "telephone": [
+      "+33 5 53 00 00 00"
+     ]
+    }
+   ],
+   "hasDescription": [
+    {
+     "description": {
+      "fr": [
+       "Une quarantaine de chalets au bord de la Dordogne : artisans, producteurs locaux, vin chaud et animations pour les enfants."
+      ]
+     },
+     "shortDescription": {
+      "fr": [
+       "Marché de Noël au bord de la Dordogne."
+      ]
+     }
+    }
+   ],
+   "offers": [
+    {
+     "textPriceSpecification": "Entrée libre",
+     "priceSpecification": [
+      {
+       "price": 0,
+       "priceCurrency": "EUR"
+      }
+     ]
+    }
+   ],
+   "label": "Brocante du Téléthon",
+   "takesPlaceAt": [
+    {
+     "startDate": "2026-12-05T00:00:00",
+     "endDate": "2026-12-05T00:00:00",
+     "startTime": "1970-01-01T08:00:00",
+     "endTime": "1970-01-01T17:00:00"
+    }
+   ]
+  },
+  {
+   "uuid": "3a43dba3-7f61-3116-bb01-000000000003",
+   "type": [
+    "SaleEvent",
+    "GarageSale"
+   ],
+   "lastUpdate": "2026-11-28",
+   "isLocatedAt": [
+    {
+     "address": [
+      {
+       "postalCode": "24100",
+       "addressLocality": "Creysse"
+      }
+     ],
+     "geo": {
+      "latitude": 44.8277,
+      "longitude": 0.5309
+     }
+    }
+   ],
+   "hasBeenCreatedBy": {
+    "legalName": "Office de Tourisme Bergerac Sud Dordogne"
+   },
+   "hasContact": [
+    {
+     "homepage": [
+      "https://www.example-bergerac.fr/noel"
+     ],
+     "telephone": [
+      "+33 5 53 00 00 00"
+     ]
+    }
+   ],
+   "hasDescription": [
+    {
+     "description": {
+      "fr": [
+       "Une quarantaine de chalets au bord de la Dordogne : artisans, producteurs locaux, vin chaud et animations pour les enfants."
+      ]
+     },
+     "shortDescription": {
+      "fr": [
+       "Marché de Noël au bord de la Dordogne."
+      ]
+     }
+    }
+   ],
+   "offers": [],
+   "label": "Vide-grenier de Noël",
+   "takesPlaceAt": [
+    {
+     "startDate": "2026-12-06T00:00:00",
+     "endDate": "2026-12-06T00:00:00",
+     "startTime": "1970-01-01T08:00:00",
+     "endTime": "1970-01-01T18:00:00"
+    }
+   ]
+  },
+  {
+   "uuid": "3a43dba3-7f61-3116-bb01-000000000004",
+   "type": [
+    "Market",
+    "SaleEvent"
+   ],
+   "lastUpdate": "2026-11-28",
+   "isLocatedAt": [
+    {
+     "address": [
+      {
+       "postalCode": "24560",
+       "addressLocality": "Issigeac"
+      }
+     ],
+     "geo": {
+      "latitude": 44.7589,
+      "longitude": 0.6567
+     }
+    }
+   ],
+   "hasBeenCreatedBy": {
+    "legalName": "Office de Tourisme Bergerac Sud Dordogne"
+   },
+   "hasContact": [
+    {
+     "homepage": [
+      "https://www.example-bergerac.fr/noel"
+     ],
+     "telephone": [
+      "+33 5 53 00 00 00"
+     ]
+    }
+   ],
+   "hasDescription": [
+    {
+     "description": {
+      "fr": [
+       "Une quarantaine de chalets au bord de la Dordogne : artisans, producteurs locaux, vin chaud et animations pour les enfants."
+      ]
+     },
+     "shortDescription": {
+      "fr": [
+       "Marché de Noël au bord de la Dordogne."
+      ]
+     }
+    }
+   ],
+   "offers": [
+    {
+     "textPriceSpecification": "Entrée libre",
+     "priceSpecification": [
+      {
+       "price": 0,
+       "priceCurrency": "EUR"
+      }
+     ]
+    }
+   ],
+   "label": "Marché au gras et aux truffes",
+   "takesPlaceAt": [
+    {
+     "startDate": "2026-12-05T00:00:00",
+     "endDate": "2026-12-05T00:00:00",
+     "startTime": "1970-01-01T09:00:00",
+     "endTime": "1970-01-01T12:30:00"
+    }
+   ]
+  },
+  {
+   "uuid": "3a43dba3-7f61-3116-bb01-000000000005",
+   "type": [
+    "CulturalEvent",
+    "Concert"
+   ],
+   "lastUpdate": "2026-11-28",
+   "isLocatedAt": [
+    {
+     "address": [
+      {
+       "streetAddress": [
+        "Place de la Myrpe"
+       ],
+       "postalCode": "24100",
+       "addressLocality": "Bergerac",
+       "hasAddressCity": {
+        "label": "Bergerac",
+        "insee": "24037"
+       }
+      }
+     ],
+     "geo": {
+      "latitude": 44.8505,
+      "longitude": 0.4806
+     }
+    }
+   ],
+   "hasBeenCreatedBy": {
+    "legalName": "Office de Tourisme Bergerac Sud Dordogne"
+   },
+   "hasContact": [
+    {
+     "homepage": [
+      "https://www.example-bergerac.fr/noel"
+     ],
+     "telephone": [
+      "+33 5 53 00 00 00"
+     ]
+    }
+   ],
+   "hasDescription": [
+    {
+     "description": {
+      "fr": [
+       "Une quarantaine de chalets au bord de la Dordogne : artisans, producteurs locaux, vin chaud et animations pour les enfants."
+      ]
+     },
+     "shortDescription": {
+      "fr": [
+       "Marché de Noël au bord de la Dordogne."
+      ]
+     }
+    }
+   ],
+   "offers": [
+    {
+     "priceSpecification": [
+      {
+       "minPrice": 10,
+       "priceCurrency": "EUR"
+      }
+     ]
+    }
+   ],
+   "label": "Concert de Noël, chorale Les Voix de la Dordogne",
+   "takesPlaceAt": [
+    {
+     "startDate": "2026-12-05T00:00:00",
+     "endDate": "2026-12-05T00:00:00",
+     "startTime": "1970-01-01T20:30:00"
+    }
+   ]
+  },
+  {
+   "uuid": "3a43dba3-7f61-3116-bb01-000000000006",
+   "type": [
+    "SocialEvent",
+    "LocalAnimation"
+   ],
+   "lastUpdate": "2026-11-28",
+   "isLocatedAt": [
+    {
+     "address": [
+      {
+       "postalCode": "24520",
+       "addressLocality": "Lamonzie-Saint-Martin"
+      }
+     ],
+     "geo": {
+      "latitude": 44.8267,
+      "longitude": 0.4017
+     }
+    }
+   ],
+   "hasBeenCreatedBy": {
+    "legalName": "Office de Tourisme Bergerac Sud Dordogne"
+   },
+   "hasContact": [
+    {
+     "homepage": "http://pas-https.example.fr"
+    }
+   ],
+   "hasDescription": [
+    {
+     "description": {
+      "fr": [
+       "Une quarantaine de chalets au bord de la Dordogne : artisans, producteurs locaux, vin chaud et animations pour les enfants."
+      ]
+     },
+     "shortDescription": {
+      "fr": [
+       "Marché de Noël au bord de la Dordogne."
+      ]
+     }
+    }
+   ],
+   "offers": [
+    {
+     "priceSpecification": [
+      {
+       "price": 22
+      }
+     ]
+    }
+   ],
+   "label": "Repas dansant et bal musette",
+   "takesPlaceAt": [
+    {
+     "startDate": "2026-12-06T00:00:00",
+     "endDate": "2026-12-06T00:00:00",
+     "startTime": "1970-01-01T12:00:00"
+    }
+   ]
+  },
+  {
+   "uuid": "3a43dba3-7f61-3116-bb01-000000000007",
+   "type": [
+    "CulturalEvent",
+    "VisualArtsEvent"
+   ],
+   "lastUpdate": "2026-11-28",
+   "isLocatedAt": [
+    {
+     "address": [
+      {
+       "postalCode": "24500",
+       "addressLocality": "Eymet"
+      }
+     ],
+     "geo": {
+      "latitude": 44.6679,
+      "longitude": 0.3953
+     }
+    }
+   ],
+   "hasBeenCreatedBy": {
+    "legalName": "Office de Tourisme Bergerac Sud Dordogne"
+   },
+   "hasContact": [
+    {
+     "homepage": [
+      "https://www.example-bergerac.fr/noel"
+     ],
+     "telephone": [
+      "+33 5 53 00 00 00"
+     ]
+    }
+   ],
+   "hasDescription": [
+    {
+     "description": {
+      "fr": [
+       "Une quarantaine de chalets au bord de la Dordogne : artisans, producteurs locaux, vin chaud et animations pour les enfants."
+      ]
+     },
+     "shortDescription": {
+      "fr": [
+       "Marché de Noël au bord de la Dordogne."
+      ]
+     }
+    }
+   ],
+   "offers": [
+    {
+     "textPriceSpecification": "Entrée libre",
+     "priceSpecification": [
+      {
+       "price": 0,
+       "priceCurrency": "EUR"
+      }
+     ]
+    }
+   ],
+   "label": "Illuminations de Noël et feu d’artifice",
+   "takesPlaceAt": [
+    {
+     "startDate": "2026-12-12T00:00:00",
+     "endDate": "2026-12-12T00:00:00",
+     "startTime": "1970-01-01T18:30:00"
+    }
+   ]
+  },
+  {
+   "uuid": "3a43dba3-7f61-3116-bb01-000000000008",
+   "type": [
+    "SportsEvent",
+    "SportsCompetition"
+   ],
+   "lastUpdate": "2026-11-28",
+   "isLocatedAt": [
+    {
+     "address": [
+      {
+       "streetAddress": [
+        "Place de la Myrpe"
+       ],
+       "postalCode": "24100",
+       "addressLocality": "Bergerac",
+       "hasAddressCity": {
+        "label": "Bergerac",
+        "insee": "24037"
+       }
+      }
+     ],
+     "geo": {
+      "latitude": 44.8505,
+      "longitude": 0.4806
+     }
+    }
+   ],
+   "hasBeenCreatedBy": {
+    "legalName": "Office de Tourisme Bergerac Sud Dordogne"
+   },
+   "hasContact": [
+    {
+     "homepage": [
+      "https://www.example-bergerac.fr/noel"
+     ],
+     "telephone": [
+      "+33 5 53 00 00 00"
+     ]
+    }
+   ],
+   "hasDescription": [
+    {
+     "description": {
+      "fr": [
+       "Une quarantaine de chalets au bord de la Dordogne : artisans, producteurs locaux, vin chaud et animations pour les enfants."
+      ]
+     },
+     "shortDescription": {
+      "fr": [
+       "Marché de Noël au bord de la Dordogne."
+      ]
+     }
+    }
+   ],
+   "offers": [
+    {
+     "textPriceSpecification": "Entrée libre",
+     "priceSpecification": [
+      {
+       "price": 0,
+       "priceCurrency": "EUR"
+      }
+     ]
+    }
+   ],
+   "label": "Trail des vendanges",
+   "takesPlaceAt": [
+    {
+     "startDate": "2026-12-05T00:00:00",
+     "endDate": "2026-12-05T00:00:00",
+     "startTime": "1970-01-01T09:00:00"
+    }
+   ]
+  },
+  {
+   "uuid": "3a43dba3-7f61-3116-bb01-000000000009",
+   "type": [
+    "BricABrac"
+   ],
+   "lastUpdate": "2026-11-28",
+   "isLocatedAt": [
+    {
+     "address": [
+      {
+       "streetAddress": [
+        "Place de la Myrpe"
+       ],
+       "postalCode": "24100",
+       "addressLocality": "Bergerac",
+       "hasAddressCity": {
+        "label": "Bergerac",
+        "insee": "24037"
+       }
+      }
+     ],
+     "geo": {
+      "latitude": 44.8505,
+      "longitude": 0.4806
+     }
+    }
+   ],
+   "hasBeenCreatedBy": {
+    "legalName": "Office de Tourisme Bergerac Sud Dordogne"
+   },
+   "hasContact": [
+    {
+     "homepage": [
+      "https://www.example-bergerac.fr/noel"
+     ],
+     "telephone": [
+      "+33 5 53 00 00 00"
+     ]
+    }
+   ],
+   "hasDescription": [
+    {
+     "description": {
+      "fr": [
+       "Une quarantaine de chalets au bord de la Dordogne : artisans, producteurs locaux, vin chaud et animations pour les enfants."
+      ]
+     },
+     "shortDescription": {
+      "fr": [
+       "Marché de Noël au bord de la Dordogne."
+      ]
+     }
+    }
+   ],
+   "offers": [
+    {
+     "textPriceSpecification": "Entrée libre",
+     "priceSpecification": [
+      {
+       "price": 0,
+       "priceCurrency": "EUR"
+      }
+     ]
+    }
+   ],
+   "label": "Brocante de novembre",
+   "takesPlaceAt": [
+    {
+     "startDate": "2026-11-15T00:00:00",
+     "endDate": "2026-11-15T00:00:00",
+     "startTime": "1970-01-01T08:00:00"
+    }
+   ]
+  },
+  {
+   "uuid": "3a43dba3-7f61-3116-bb01-000000000010",
+   "type": [
+    "VisualArtsEvent"
+   ],
+   "lastUpdate": "2026-11-28",
+   "isLocatedAt": [
+    {
+     "address": [
+      {
+       "streetAddress": [
+        "Place de la Myrpe"
+       ],
+       "postalCode": "24100",
+       "addressLocality": "Bergerac",
+       "hasAddressCity": {
+        "label": "Bergerac",
+        "insee": "24037"
+       }
+      }
+     ],
+     "geo": {
+      "latitude": 44.8505,
+      "longitude": 0.4806
+     }
+    }
+   ],
+   "hasBeenCreatedBy": {
+    "legalName": "Office de Tourisme Bergerac Sud Dordogne"
+   },
+   "hasContact": [
+    {
+     "homepage": [
+      "https://www.example-bergerac.fr/noel"
+     ],
+     "telephone": [
+      "+33 5 53 00 00 00"
+     ]
+    }
+   ],
+   "hasDescription": [
+    {
+     "description": {
+      "fr": [
+       "Une quarantaine de chalets au bord de la Dordogne : artisans, producteurs locaux, vin chaud et animations pour les enfants."
+      ]
+     },
+     "shortDescription": {
+      "fr": [
+       "Marché de Noël au bord de la Dordogne."
+      ]
+     }
+    }
+   ],
+   "offers": [
+    {
+     "textPriceSpecification": "Entrée libre",
+     "priceSpecification": [
+      {
+       "price": 0,
+       "priceCurrency": "EUR"
+      }
+     ]
+    }
+   ],
+   "label": "Exposition de peinture",
+   "takesPlaceAt": [
+    {
+     "startDate": "2026-12-05T00:00:00",
+     "endDate": "2026-12-06T00:00:00",
+     "startTime": "1970-01-01T10:00:00"
+    }
+   ]
+  },
+  {
+   "uuid": "3a43dba3-7f61-3116-bb01-000000000011",
+   "type": [
+    "Market"
+   ],
+   "lastUpdate": "2026-11-28",
+   "isLocatedAt": [
+    {
+     "address": [
+      {
+       "streetAddress": [
+        "Place de la Myrpe"
+       ],
+       "postalCode": "24100",
+       "addressLocality": "Bergerac",
+       "hasAddressCity": {
+        "label": "Bergerac",
+        "insee": "24037"
+       }
+      }
+     ],
+     "geo": {
+      "latitude": 44.8505,
+      "longitude": 0.4806
+     }
+    }
+   ],
+   "hasBeenCreatedBy": {
+    "legalName": "Office de Tourisme Bergerac Sud Dordogne"
+   },
+   "hasContact": [
+    {
+     "homepage": [
+      "https://www.example-bergerac.fr/noel"
+     ],
+     "telephone": [
+      "+33 5 53 00 00 00"
+     ]
+    }
+   ],
+   "hasDescription": [
+    {
+     "description": {
+      "fr": [
+       "Une quarantaine de chalets au bord de la Dordogne : artisans, producteurs locaux, vin chaud et animations pour les enfants."
+      ]
+     },
+     "shortDescription": {
+      "fr": [
+       "Marché de Noël au bord de la Dordogne."
+      ]
+     }
+    }
+   ],
+   "offers": [
+    {
+     "textPriceSpecification": "Entrée libre",
+     "priceSpecification": [
+      {
+       "price": 0,
+       "priceCurrency": "EUR"
+      }
+     ]
+    }
+   ],
+   "label": "Marché hebdomadaire de Bergerac",
+   "takesPlaceAt": [
+    {
+     "startDate": "2026-10-01T00:00:00",
+     "endDate": "2027-03-31T00:00:00",
+     "startTime": "1970-01-01T08:00:00",
+     "endTime": "1970-01-01T13:00:00",
+     "appliesOnDay": [
+      {
+       "key": "Saturday",
+       "label": "samedi"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "uuid": "3a43dba3-7f61-3116-bb01-000000000012",
+   "type": [
+    "FairOrShow"
+   ],
+   "lastUpdate": "2026-11-28",
+   "isLocatedAt": [
+    {
+     "address": [
+      {
+       "streetAddress": [
+        "Place de la Myrpe"
+       ],
+       "postalCode": "24100",
+       "addressLocality": "Bergerac",
+       "hasAddressCity": {
+        "label": "Bergerac",
+        "insee": "24037"
+       }
+      }
+     ],
+     "geo": {
+      "latitude": 44.8505,
+      "longitude": 0.4806
+     }
+    }
+   ],
+   "hasBeenCreatedBy": {
+    "legalName": "Office de Tourisme Bergerac Sud Dordogne"
+   },
+   "hasContact": [
+    {
+     "homepage": [
+      "https://www.example-bergerac.fr/noel"
+     ],
+     "telephone": [
+      "+33 5 53 00 00 00"
+     ]
+    }
+   ],
+   "hasDescription": [
+    {
+     "description": {
+      "fr": [
+       "Une quarantaine de chalets au bord de la Dordogne : artisans, producteurs locaux, vin chaud et animations pour les enfants."
+      ]
+     },
+     "shortDescription": {
+      "fr": [
+       "Marché de Noël au bord de la Dordogne."
+      ]
+     }
+    }
+   ],
+   "offers": [
+    {
+     "textPriceSpecification": "Entrée libre",
+     "priceSpecification": [
+      {
+       "price": 0,
+       "priceCurrency": "EUR"
+      }
+     ]
+    }
+   ],
+   "label": "Salon permanent des antiquaires",
+   "takesPlaceAt": [
+    {
+     "startDate": "2026-09-01T00:00:00",
+     "endDate": "2027-06-30T00:00:00",
+     "startTime": "1970-01-01T10:00:00",
+     "endTime": "1970-01-01T18:00:00"
+    }
+   ]
+  },
+  {
+   "uuid": "3a43dba3-7f61-3116-bb01-000000000013",
+   "type": [
+    "Market"
+   ],
+   "lastUpdate": "2026-11-28",
+   "isLocatedAt": [
+    {
+     "address": [
+      {
+       "streetAddress": [
+        "Place de la Myrpe"
+       ],
+       "postalCode": "24100",
+       "addressLocality": "Bergerac",
+       "hasAddressCity": {
+        "label": "Bergerac",
+        "insee": "24037"
+       }
+      }
+     ],
+     "geo": {
+      "latitude": 44.8505,
+      "longitude": 0.4806
+     }
+    }
+   ],
+   "hasBeenCreatedBy": {
+    "legalName": "Ville de Bergerac"
+   },
+   "hasContact": [
+    {
+     "homepage": [
+      "https://www.example-bergerac.fr/noel"
+     ],
+     "telephone": [
+      "+33 5 53 00 00 00"
+     ]
+    }
+   ],
+   "hasDescription": [
+    {
+     "description": {
+      "fr": [
+       "Une quarantaine de chalets au bord de la Dordogne : artisans, producteurs locaux, vin chaud et animations pour les enfants."
+      ]
+     },
+     "shortDescription": {
+      "fr": [
+       "Marché de Noël au bord de la Dordogne."
+      ]
+     }
+    }
+   ],
+   "offers": [
+    {
+     "textPriceSpecification": "Entrée libre",
+     "priceSpecification": [
+      {
+       "price": 0,
+       "priceCurrency": "EUR"
+      }
+     ]
+    }
+   ],
+   "label": "Marché de Noël de Bergerac",
+   "takesPlaceAt": [
+    {
+     "startDate": "2026-12-05T00:00:00",
+     "endDate": "2026-12-05T00:00:00",
+     "startTime": "1970-01-01T10:00:00",
+     "endTime": "1970-01-01T19:00:00"
+    }
+   ]
+  },
+  {
+   "uuid": "3a43dba3-7f61-3116-bb01-000000000014",
+   "type": [
+    "TraditionalCelebration"
+   ],
+   "lastUpdate": "2026-11-28",
+   "isLocatedAt": [
+    {
+     "address": [
+      {
+       "postalCode": "24100",
+       "addressLocality": "Bergerac"
+      }
+     ]
+    }
+   ],
+   "hasBeenCreatedBy": {
+    "legalName": "Office de Tourisme Bergerac Sud Dordogne"
+   },
+   "hasContact": [
+    {
+     "homepage": [
+      "https://www.example-bergerac.fr/noel"
+     ],
+     "telephone": [
+      "+33 5 53 00 00 00"
+     ]
+    }
+   ],
+   "hasDescription": [
+    {
+     "description": {
+      "fr": [
+       "Une quarantaine de chalets au bord de la Dordogne : artisans, producteurs locaux, vin chaud et animations pour les enfants."
+      ]
+     },
+     "shortDescription": {
+      "fr": [
+       "Marché de Noël au bord de la Dordogne."
+      ]
+     }
+    }
+   ],
+   "offers": [
+    {
+     "textPriceSpecification": "Entrée libre",
+     "priceSpecification": [
+      {
+       "price": 0,
+       "priceCurrency": "EUR"
+      }
+     ]
+    }
+   ],
+   "label": "Fête de la lumière",
+   "takesPlaceAt": [
+    {
+     "startDate": "2026-12-08T00:00:00",
+     "endDate": "2026-12-08T00:00:00",
+     "startTime": "1970-01-01T19:00:00"
+    }
+   ]
+  },
+  {
+   "uuid": "3a43dba3-7f61-3116-bb01-000000000015",
+   "type": [
+    "Market"
+   ],
+   "lastUpdate": "2026-11-28",
+   "isLocatedAt": [
+    {
+     "address": [
+      {
+       "postalCode": "24200",
+       "addressLocality": "Sarlat-la-Canéda"
+      }
+     ],
+     "geo": {
+      "latitude": 44.8899,
+      "longitude": 1.2161
+     }
+    }
+   ],
+   "hasBeenCreatedBy": {
+    "legalName": "Office de Tourisme Bergerac Sud Dordogne"
+   },
+   "hasContact": [
+    {
+     "homepage": [
+      "https://www.example-bergerac.fr/noel"
+     ],
+     "telephone": [
+      "+33 5 53 00 00 00"
+     ]
+    }
+   ],
+   "hasDescription": [
+    {
+     "description": {
+      "fr": [
+       "Une quarantaine de chalets au bord de la Dordogne : artisans, producteurs locaux, vin chaud et animations pour les enfants."
+      ]
+     },
+     "shortDescription": {
+      "fr": [
+       "Marché de Noël au bord de la Dordogne."
+      ]
+     }
+    }
+   ],
+   "offers": [
+    {
+     "textPriceSpecification": "Entrée libre",
+     "priceSpecification": [
+      {
+       "price": 0,
+       "priceCurrency": "EUR"
+      }
+     ]
+    }
+   ],
+   "label": "Marché de Noël de Sarlat",
+   "takesPlaceAt": [
+    {
+     "startDate": "2026-12-01T00:00:00",
+     "endDate": "2026-12-24T00:00:00",
+     "startTime": "1970-01-01T10:00:00",
+     "endTime": "1970-01-01T19:00:00"
+    }
+   ]
+  },
+  {
+   "uuid": "geen-uuid",
+   "label": "Zonder uuid",
+   "type": [
+    "Market"
+   ],
+   "takesPlaceAt": [
+    {
+     "startDate": "2026-12-05T00:00:00",
+     "endDate": "2026-12-05T00:00:00"
+    }
+   ]
+  },
+  {
+   "uuid": "3a43dba3-7f61-3116-bb01-000000000099",
+   "type": [
+    "Market"
+   ],
+   "takesPlaceAt": [
+    {
+     "startDate": "2026-12-05T00:00:00",
+     "endDate": "2026-12-05T00:00:00"
+    }
+   ]
+  }
+ ],
+ "meta": {
+  "total": 17,
+  "page": 1,
+  "page_size": 100,
+  "total_pages": 1,
+  "next": null,
+  "previous": null
+ }
+}

@@ -96,7 +96,7 @@ test("scherm De kern (hash categorieen, alias kern) is overal geregistreerd", ()
   assert.equal(Nav.parseHash("#/kern").scherm, "categorieen");
   assert.equal(Nav.bouwHash({ screen: "categorieen" }), "#/categorieen");
   assert.ok(Nav.isTop({ screen: "categorieen" }) === false);
-  assert.match(html, /\|categorieen\)\$\/;/);
+  assert.match(html, /\|categorieen(\|streek)?\)\$\/;/);
   assert.match(html, /const KOP_H1 = \[[^\]]*"categorieen"\]/);
   assert.match(html, /categorieen:"De kern"/);
   assert.match(html, /hubToontTegels: st\.screen === "categorieen"/);
@@ -117,7 +117,7 @@ test("geen lange streepjes en geen u-vormen in de nieuwe zichtbare teksten; serv
   assert.ok(!/[–—]/.test(tekst));
   assert.ok(sw.includes('"./startpagina-lib.js"'));
   assert.ok(html.includes('<script src="./startpagina-lib.js"></script>'));
-  assert.match(sw, /VERSIE = "2026-12-02-2"/);
+  assert.match(sw, /VERSIE = "2026-12-02-3"/);
 });
 
 test("Dossier Frankrijk (02-12-2026): regel na Nedergids, tegel en module linken naar de site, geen eigen scherm meer", () => {

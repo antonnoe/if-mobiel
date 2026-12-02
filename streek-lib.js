@@ -1,0 +1,477 @@
+// Te doen in de buurt en In je streek: pure logica zonder DOM (browser: window.IfStreek; tests en de tussenlaag api/streek.js: require).
+// Bron: DATAtourisme (Licence Ouverte 2.0), alleen via de tussenlaag /api/streek (de sleutel staat nooit in de app).
+// Dit bestand doet drie dingen: (1) de aanvraag aan DATAtourisme bouwen en het antwoord omzetten naar compacte items (server), (2) die items
+// valideren en indelen (app), (3) alle vaste teksten op een plek. Het formaat van de bron is nog niet tegen de echte API gecontroleerd
+// (geen sleutel tijdens het bouwen); daarom leest elke lees-functie tolerant (tekst als tekst, lijst of taalobject) en geeft nooit een fout.
+(function (root) {
+  var PROXY = "/api/streek";
+  var ISO = /^\d{4}-\d{2}-\d{2}$/;
+  var UUID = /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/;
+  var DEP = /^(\d{2}|2[AB]|97[1-6])$/;
+  var WEEKDAGEN = ["zondag", "maandag", "dinsdag", "woensdag", "donderdag", "vrijdag", "zaterdag"];
+  var MAANDEN = ["januari", "februari", "maart", "april", "mei", "juni", "juli", "augustus", "september", "oktober", "november", "december"];
+  var DAGEN_ENG = { monday: 0, tuesday: 1, wednesday: 2, thursday: 3, friday: 4, saturday: 5, sunday: 6, lundi: 0, mardi: 1, mercredi: 2, jeudi: 3, vendredi: 4, samedi: 5, dimanche: 6 };
+  var MAX_SPAN_DAG = 4;     // tot en met 4 dagen: elke dag een eigen regel
+  var MAX_SPAN_PERIODE = 35; // 5 tot en met 35 dagen (een kerstmarkt van drie weken): op de eerste dag en op elk weekend; langer: valt weg (een seizoen of tentoonstelling is geen evenement)
+  var MAX_ITEMS_GEO = 150, MAX_ITEMS_DEP = 400, MAX_BESCHRIJVING = 600;
+
+  // ---- vaste teksten (een plek)
+  var T = {
+    kaartTitel: "Te doen in de buurt",
+    kaartSub: "Dit weekend, dichtstbij eerst",
+    alles: "Bekijk alles ›",
+    kaartLeeg: function (plaats) { return "Voor dit weekend is er " + (plaats ? "rond " + plaats + " " : "") + "niets gemeld. Eerstvolgende:"; },
+    bronKort: "Bron: offices de tourisme via DATAtourisme",
+    schermTitel: "In je streek",
+    schermSub: "Brocantes, markten en feesten",
+    weekend: "Dit weekend",
+    voorWeekend: "Nog vandaag tot en met vrijdag",
+    voorVandaag: "Nog vandaag",
+    volgendeWeek: "Volgende week",
+    later: "Daarna",
+    wijzig: "Wijzig",
+    laadt: "De agenda wordt opgehaald...",
+    fout: "De agenda van de offices de tourisme is nu niet bereikbaar.",
+    foutSub: "De rest van InfoPoche werkt gewoon. Probeer het straks nog eens, of kijk op de site van de streek zelf.",
+    opnieuw: "Opnieuw proberen",
+    siteKnop: "Agenda op de toeristensite van de streek",
+    nietAlle: "Niet alle organisatoren melden hun evenement bij het office de tourisme. Kijk ook op de site van je mairie of in de lokale krant.",
+    geenDep: "Kies eerst waar je wilt kijken.",
+    bladTitel: "Waar wil je kijken?",
+    bladZoek: "Departement, nummer of plaats",
+    bladUitleg: "Typ je een plaats, dan zie je het departement van die plaats en de afstand vanaf daar.",
+    dichtbij: "DICHTBIJ",
+    alleDeps: "ALLE DEPARTEMENTEN",
+    beschrijvingKop: "Beschrijving van de organisator, in het Frans",
+    beeldOnderschrift: "illustratie Communities Abroad",
+    controle: "Ga je erheen, kijk dan vlak ervoor nog even bij de organisator.",
+    weg: "Dit evenement staat niet meer in de agenda.",
+    terug: "Terug naar de lijst",
+    forum: "Bespreek op het forum"
+  };
+  var CHIPS = [["alles", "Alles"], ["brocante", "Brocantes"], ["markt", "Markten"], ["muziek", "Concerten & festivals"], ["feest", "Feesten"]];
+  // Kleur per groep: uit de themakleuren van modules.json (geen nieuwe kleuren)
+  var KLEUR = { brocante: { kleur: "#775800", tint: "#F6EBC2" }, markt: { kleur: "#1B6B3A", tint: "#DDEFE3" }, muziek: { kleur: "#1D4F9E", tint: "#DCE6F7" }, feest: { kleur: "#6B3FA0", tint: "#E9E0F5" } };
+  var GROEPNAAM = { brocante: "Brocantes", markt: "Markten", muziek: "Concerten & festivals", feest: "Feesten" };
+
+  // ---- soorten en typen van de ontologie (dt:)
+  // Volgorde = voorrang als een POI meer typen heeft. [type, soort, label (Nederlands), kort label voor de kaart in Chez moi]
+  var TYPEN = [
+    ["BricABrac", "brocante", "Brocante", "Brocante"],
+    ["GarageSale", "brocante", "Rommelmarkt (vide-grenier)", "Vide-grenier"],
+    ["Market", "markt", "Markt", "Markt"],
+    ["FairOrShow", "markt", "Beurs of foire", "Foire"],
+    ["Concert", "concert", "Concert", "Concert"],
+    ["Festival", "concert", "Festival", "Festival"],
+    ["Carnival", "feest", "Carnaval", "Carnaval"],
+    ["Parade", "feest", "Optocht", "Optocht"],
+    ["TraditionalCelebration", "feest", "Traditioneel feest", "Feest"],
+    ["LocalAnimation", "feest", "Dorpsfeest of animatie", "Dorpsfeest"],
+    ["EphemeralGuinguette", "feest", "Tijdelijke guinguette", "Guinguette"],
+    ["VisualArtsEvent", "feest", "Vuurwerk", "Vuurwerk"]
+  ];
+  var TOEGESTAAN = TYPEN.map(function (t) { return t[0]; });
+  var BEELD = { brocante: "toerisme-brocante-fr", markt: "toerisme-kledingmarkt-fr", kerstmarkt: "toerisme-kerstmarkt-fr", concert: "toerisme-festivalpodium-fr", feest: "toerisme-dorpsfeest-fr" };
+  var VUURWERK = /feu d.?artifice|pyrotechn|illuminations?|son et lumi/i;
+  var KERST = /no[eë]l|christmas/i;
+  var VIDE = /vide[- ]?(grenier|maison|dressing|jardin)|d[eé]ballage/i;
+
+  function tekst(v) { return typeof v === "string" ? v.trim() : ""; }
+  function getal(v) { var n = typeof v === "number" ? v : parseFloat(v); return isFinite(n) ? n : null; }
+  function isoOk(s) {
+    if (typeof s !== "string" || !ISO.test(s)) return false;
+    var d = new Date(s + "T00:00:00Z"); return !isNaN(d.getTime()) && d.toISOString().slice(0, 10) === s;
+  }
+  function httpsUrl(u) { u = tekst(u); return /^https:\/\/[^\s]+$/i.test(u) && u.length <= 300 ? u : ""; }
+  function schoonTekst(s) {
+    return String(s == null ? "" : s).replace(/<[^>]*>/g, " ").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/&#0?39;|&rsquo;/g, "’")
+      .replace(/&quot;/g, '"').replace(/[–—]/g, ",").replace(/\s+/g, " ").trim();
+  }
+  // Tekst uit een waarde die een tekst, een lijst of een taalobject kan zijn ({fr:[...]}, {"@fr": ...}, {"@value": ...}).
+  function tx(v) {
+    if (v == null) return "";
+    if (typeof v === "string") return v.trim();
+    if (typeof v === "number") return String(v);
+    if (Array.isArray(v)) { for (var i = 0; i < v.length; i++) { var t = tx(v[i]); if (t) return t; } return ""; }
+    if (typeof v === "object") {
+      var sl = ["fr", "@fr", "fr-FR", "@value", "value", "label", "name"];
+      for (var j = 0; j < sl.length; j++) if (v[sl[j]] != null) { var u = tx(v[sl[j]]); if (u) return u; }
+    }
+    return "";
+  }
+  function lijst(v) { return Array.isArray(v) ? v : v == null ? [] : [v]; }
+  function lokaleNaam(t) { var s = tekst(t); var m = /([A-Za-z0-9]+)\/?$/.exec(s.replace(/[#:]/g, "/")); return m ? m[1] : ""; }
+
+  // ---- datums (alles op ISO-teksten, rekenen in UTC zodat zomertijd niets verschuift)
+  function dagMs(iso) { return Date.UTC(+iso.slice(0, 4), +iso.slice(5, 7) - 1, +iso.slice(8, 10)); }
+  function isoUitMs(ms) { return new Date(ms).toISOString().slice(0, 10); }
+  function plusDagen(iso, n) { return isoUitMs(dagMs(iso) + n * 86400000); }
+  function verschil(a, b) { return Math.round((dagMs(b) - dagMs(a)) / 86400000); }
+  function weekdag(iso) { return (new Date(dagMs(iso)).getUTCDay() + 6) % 7; } // 0 = maandag, 6 = zondag
+  function vandaagParijs(nu) {
+    try {
+      var p = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Paris", year: "numeric", month: "2-digit", day: "2-digit" }).format(nu || new Date());
+      if (ISO.test(p)) return p;
+    } catch (e) {}
+    return (nu || new Date()).toISOString().slice(0, 10);
+  }
+  function dagNaam(iso, metWeekdag) {
+    if (!isoOk(iso)) return "";
+    var d = +iso.slice(8, 10), m = MAANDEN[+iso.slice(5, 7) - 1];
+    return (metWeekdag === false ? "" : WEEKDAGEN[new Date(dagMs(iso)).getUTCDay()] + " ") + d + " " + m;
+  }
+  function datumKort(iso) { return isoOk(iso) ? iso.slice(8, 10) + "-" + iso.slice(5, 7) + "-" + iso.slice(0, 4) : ""; }
+  function hoofdletter(s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : s; }
+  function venster(vandaag, dagen) { return { van: vandaag, tot: plusDagen(vandaag, dagen) }; }
+
+  function uur(v) {
+    var s = tekst(v), m = /(?:T|^)(\d{1,2}):(\d{2})/.exec(s);
+    return m ? ("0" + m[1]).slice(-2) + ":" + m[2] : "";
+  }
+  function tijdTekst(a, b) {
+    if (a && b && a !== b) return a + " tot " + b;
+    return a || "";
+  }
+  function dagIndex(x) {
+    var s = (tx(x && (x.key || x.label) ? (x.key || x.label) : x) || "").toLowerCase();
+    var m = /([a-zé]+)\/?$/.exec(s.replace(/[#:]/g, "/"));
+    return m && Object.prototype.hasOwnProperty.call(DAGEN_ENG, m[1]) ? DAGEN_ENG[m[1]] : -1;
+  }
+
+  // ---- soort van een POI
+  function soortVan(types, titel) {
+    var namen = lijst(types).map(lokaleNaam).filter(Boolean), t = tekst(titel);
+    for (var i = 0; i < TYPEN.length; i++) {
+      if (namen.indexOf(TYPEN[i][0]) < 0) continue;
+      var typ = TYPEN[i][0], soort = TYPEN[i][1], label = TYPEN[i][2], kort = TYPEN[i][3];
+      if (typ === "VisualArtsEvent" && !VUURWERK.test(t)) continue; // alleen vuurwerk en lichtshows, geen kunsttentoonstelling
+      if ((typ === "Market" || typ === "FairOrShow") && KERST.test(t)) { soort = "kerstmarkt"; label = "Kerstmarkt"; kort = "Kerstmarkt"; }
+      if (typ === "BricABrac" && VIDE.test(t)) { label = "Rommelmarkt (vide-grenier)"; kort = "Vide-grenier"; }
+      if (typ === "TraditionalCelebration" && VUURWERK.test(t)) { label = "Vuurwerk"; kort = "Vuurwerk"; }
+      return { soort: soort, label: label, kort: kort, type: typ };
+    }
+    return null;
+  }
+  function groepVan(soort) { return soort === "kerstmarkt" ? "markt" : soort === "concert" ? "muziek" : soort; }
+  function beeldUrl(soort) { return "icons/streek/" + (BEELD[soort] || BEELD.feest) + ".svg"; }
+
+  // ---- parameters en aanvraag (server)
+  function rond2(n) { return Math.round(n * 100) / 100; }
+  // Streng valideren: geen open proxy. Geeft null bij een ongeldige aanvraag.
+  function valideer(p) {
+    p = p || {};
+    var dagen = p.dagen === undefined || p.dagen === "" ? 30 : parseInt(p.dagen, 10);
+    if (!(dagen >= 1 && dagen <= 60) || String(dagen) !== String(p.dagen === undefined || p.dagen === "" ? 30 : p.dagen)) return null;
+    if (p.dep !== undefined) {
+      var dep = String(p.dep).toUpperCase();
+      if (!DEP.test(dep) || p.lat !== undefined || p.lon !== undefined) return null;
+      return { modus: "dep", dep: dep, dagen: dagen };
+    }
+    var lat = /^-?\d{1,2}(\.\d{1,6})?$/.test(String(p.lat)) ? parseFloat(p.lat) : NaN, lon = /^-?\d{1,2}(\.\d{1,6})?$/.test(String(p.lon)) ? parseFloat(p.lon) : NaN;
+    if (!(lat >= 41 && lat <= 51.5 && lon >= -5.5 && lon <= 10)) return null;
+    var r = p.r === undefined || p.r === "" ? 20 : parseInt(p.r, 10);
+    if (!(r >= 1 && r <= 50) || String(r) !== String(p.r === undefined || p.r === "" ? 20 : p.r)) return null;
+    return { modus: "geo", lat: rond2(lat), lon: rond2(lon), r: r, dagen: dagen };
+  }
+  var VELDEN = ["uuid", "label", "type", "isLocatedAt.geo", "isLocatedAt.address", "hasBeenCreatedBy.legalName", "hasContact.homepage", "hasContact.telephone",
+    "hasDescription.description", "hasDescription.shortDescription", "takesPlaceAt", "offers", "lastUpdate"].join(",");
+  // De aanvraag in drie varianten: de volledige, zonder typefilter, en zonder datumgrenzen. Een 400 van de bron schuift een variant op
+  // (het formaat is zonder sleutel niet te toetsen); de uitkomst wordt in elk geval nogmaals in deze bibliotheek gefilterd.
+  function upstreamUrls(v, ven, pagina) {
+    var basis = "https://api.datatourisme.fr/v1/entertainmentAndEvent";
+    var qs = ["lang=fr", "page_size=100", "page=" + (pagina || 1), "fields=" + encodeURIComponent(VELDEN)];
+    qs.push(v.modus === "dep" ? "department=" + encodeURIComponent(v.dep) : "geo_distance=" + v.lat + "," + v.lon + "," + v.r + "km");
+    var typefilter = "filters=" + encodeURIComponent("type[in]=" + TOEGESTAAN.join(","));
+    var datums = ["start=" + ven.van, "end=" + ven.tot];
+    return [
+      basis + "?" + qs.concat([typefilter], datums).join("&"),
+      basis + "?" + qs.concat(datums).join("&"),
+      basis + "?" + qs.join("&")
+    ];
+  }
+
+  // ---- een POI omzetten naar een compact item
+  function adresVan(poi) {
+    var loc = lijst(poi.isLocatedAt)[0] || {}, a = lijst(loc.address)[0] || {};
+    var straat = tx(a.streetAddress), pc = tx(a.postalCode), plaats = tx(a.addressLocality) || tx(a.hasAddressCity);
+    var rest = [pc, plaats].filter(Boolean).join(" ");
+    return { adres: [straat, rest].filter(Boolean).join(", ").slice(0, 200), postcode: /^\d{5}$/.test(pc) ? pc : "", gemeente: plaats.slice(0, 80) };
+  }
+  function coordVan(poi) {
+    var loc = lijst(poi.isLocatedAt)[0] || {}, g = loc.geo || loc.geoPoint || {};
+    var lat = getal(Array.isArray(g.latitude) ? g.latitude[0] : g.latitude != null ? g.latitude : g.lat), lon = getal(Array.isArray(g.longitude) ? g.longitude[0] : g.longitude != null ? g.longitude : g.lon);
+    if (lat === null || lon === null || lat < -90 || lat > 90 || lon < -180 || lon > 180) return { lat: null, lon: null };
+    return { lat: Math.round(lat * 10000) / 10000, lon: Math.round(lon * 10000) / 10000 };
+  }
+  function beschrijvingVan(poi) {
+    var l = lijst(poi.hasDescription);
+    for (var k = 0; k < 2; k++) for (var i = 0; i < l.length; i++) {
+      var t = schoonTekst(tx(l[i] && l[i][k === 0 ? "description" : "shortDescription"]));
+      if (t) return t.length > MAX_BESCHRIJVING ? t.slice(0, MAX_BESCHRIJVING).replace(/\s+\S*$/, "") + "..." : t;
+    }
+    return "";
+  }
+  function prijsVan(poi) {
+    var min = null, max = null, gratisTekst = false;
+    lijst(poi.offers).forEach(function (o) {
+      if (!o) return;
+      if (/gratuit|gratis|entr[eé]e libre/i.test(tx(o.textPriceSpecification))) gratisTekst = true;
+      lijst(o.priceSpecification).forEach(function (p) {
+        if (!p) return;
+        [getal(tx(p.minPrice)), getal(tx(p.price)), getal(tx(p.maxPrice))].forEach(function (n) {
+          if (n === null || n < 0) return;
+          min = min === null ? n : Math.min(min, n); max = max === null ? n : Math.max(max, n);
+        });
+        if (/gratuit|gratis/i.test(tx(p.name) + " " + tx(p.additionalInformation))) gratisTekst = true;
+      });
+    });
+    function eur(n) { return "€ " + (Math.round(n * 100) / 100).toString().replace(".", ","); }
+    if (min !== null && max !== null) {
+      if (max === 0) return "Gratis";
+      if (min === 0 && gratisTekst) return "Gratis";
+      return min === max ? eur(min) : eur(min) + " tot " + eur(max);
+    }
+    return gratisTekst ? "Gratis" : "";
+  }
+  function contactVan(poi, veld) {
+    var l = lijst(poi.hasContact);
+    for (var i = 0; i < l.length; i++) {
+      var w = lijst(l[i] && l[i][veld]);
+      for (var j = 0; j < w.length; j++) {
+        var t = tx(w[j]);
+        if (veld === "homepage") { var u = httpsUrl(t); if (u) return u; }
+        else if (/^[+0-9 ().\-]{6,25}$/.test(t)) return t;
+      }
+    }
+    return "";
+  }
+  // takesPlaceAt omzetten naar voorkomens {van, tot, tijd} binnen het venster. Een lange periode met weekdagen wordt per passende dag
+  // uitgeschreven; een lange periode zonder weekdagen (seizoen, tentoonstelling) valt weg.
+  function voorkomensVan(poi, ven) {
+    var uit = [], gezien = {};
+    function zet(van, tot, tijd) {
+      if (tot < ven.van || van > ven.tot) return;
+      var k = van + "|" + tot + "|" + tijd; if (gezien[k]) return; gezien[k] = 1; uit.push({ van: van, tot: tot, tijd: tijd });
+    }
+    lijst(poi.takesPlaceAt).forEach(function (t) {
+      if (!t) return;
+      var van = tekst(t.startDate).slice(0, 10), tot = tekst(t.endDate).slice(0, 10) || van;
+      if (!isoOk(van)) return;
+      if (!isoOk(tot) || tot < van) tot = van;
+      var tijd = tijdTekst(uur(t.startTime), uur(t.endTime)), span = verschil(van, tot);
+      var dagen = lijst(t.appliesOnDay).map(dagIndex).filter(function (x) { return x >= 0; });
+      if (span <= MAX_SPAN_PERIODE) { zet(van, tot, tijd); return; }
+      if (!dagen.length) return;
+      var begin = van > ven.van ? van : ven.van, eind = tot < ven.tot ? tot : ven.tot;
+      for (var d = begin, n = 0; d <= eind && n < 70; d = plusDagen(d, 1), n++) if (dagen.indexOf(weekdag(d)) >= 0) zet(d, d, tijd);
+    });
+    uit.sort(function (a, b) { return a.van < b.van ? -1 : a.van > b.van ? 1 : 0; });
+    return uit.slice(0, 40);
+  }
+  // Een POI van de bron naar een item, of null als het geen bruikbaar evenement is.
+  function maakItem(poi, ven) {
+    if (!poi || typeof poi !== "object") return null;
+    var id = tekst(poi.uuid);
+    if (!UUID.test(id)) return null;
+    var titel = schoonTekst(tx(poi.label));
+    if (!titel || titel.length > 200) return null;
+    var s = soortVan(poi.type, titel);
+    if (!s) return null;
+    var voork = voorkomensVan(poi, ven);
+    if (!voork.length) return null;
+    var ad = adresVan(poi), co = coordVan(poi);
+    var producent = schoonTekst(tx(lijst(poi.hasBeenCreatedBy)[0] && (lijst(poi.hasBeenCreatedBy)[0].legalName || lijst(poi.hasBeenCreatedBy)[0].name || lijst(poi.hasBeenCreatedBy)[0].label))).slice(0, 120);
+    var bij = tekst(poi.lastUpdate).slice(0, 10);
+    return {
+      id: id, titel: titel, soort: s.soort, typeLabel: s.label, kort: s.kort, voorkomens: voork, gemeente: ad.gemeente, postcode: ad.postcode, adres: ad.adres,
+      lat: co.lat, lon: co.lon, beschrijving: beschrijvingVan(poi), prijs: prijsVan(poi), website: contactVan(poi, "homepage"), telefoon: contactVan(poi, "telephone"),
+      producent: producent, bijgewerkt: isoOk(bij) ? bij : ""
+    };
+  }
+  function sleutelVan(it) { return (it.titel + "|" + it.gemeente + "|" + it.voorkomens[0].van).toLowerCase().replace(/[^a-z0-9|]+/g, ""); }
+  // Alle POI's van de bron naar items: ontdubbeld, op eerste datum gesorteerd, begrensd.
+  function maakItems(objecten, ven, modus) {
+    var uit = [], gezien = {}, ids = {};
+    lijst(objecten).forEach(function (o) {
+      var it = maakItem(o, ven); if (!it || ids[it.id]) return;
+      var k = sleutelVan(it); if (gezien[k]) return;
+      ids[it.id] = 1; gezien[k] = 1; uit.push(it);
+    });
+    uit.sort(function (a, b) { return a.voorkomens[0].van < b.voorkomens[0].van ? -1 : a.voorkomens[0].van > b.voorkomens[0].van ? 1 : a.titel < b.titel ? -1 : 1; });
+    return uit.slice(0, modus === "dep" ? MAX_ITEMS_DEP : MAX_ITEMS_GEO);
+  }
+
+  // ---- de app: antwoord van de tussenlaag valideren
+  function leesItem(x) {
+    if (!x || typeof x !== "object" || !UUID.test(tekst(x.id)) || !tekst(x.titel)) return null;
+    var soort = tekst(x.soort);
+    if (!BEELD[soort]) return null;
+    var voork = (Array.isArray(x.voorkomens) ? x.voorkomens : []).filter(function (v) { return v && isoOk(v.van) && isoOk(v.tot) && v.tot >= v.van; })
+      .map(function (v) { return { van: v.van, tot: v.tot, tijd: tekst(v.tijd).slice(0, 40) }; });
+    if (!voork.length) return null;
+    var lat = getal(x.lat), lon = getal(x.lon);
+    return {
+      id: tekst(x.id), titel: schoonTekst(x.titel), soort: soort, typeLabel: tekst(x.typeLabel) || "Evenement", kort: tekst(x.kort) || tekst(x.typeLabel) || "Evenement",
+      voorkomens: voork, gemeente: tekst(x.gemeente), postcode: /^\d{5}$/.test(tekst(x.postcode)) ? tekst(x.postcode) : "", adres: tekst(x.adres),
+      lat: lat !== null && lon !== null ? lat : null, lon: lat !== null && lon !== null ? lon : null, beschrijving: tekst(x.beschrijving), prijs: tekst(x.prijs).slice(0, 60),
+      website: httpsUrl(x.website), telefoon: /^[+0-9 ().\-]{6,25}$/.test(tekst(x.telefoon)) ? tekst(x.telefoon) : "", producent: tekst(x.producent), bijgewerkt: isoOk(tekst(x.bijgewerkt)) ? tekst(x.bijgewerkt) : ""
+    };
+  }
+  function leesAntwoord(j) {
+    if (!j || typeof j !== "object" || !Array.isArray(j.items)) return null;
+    var ids = {};
+    return { bijgewerkt: tekst(j.bijgewerkt), onvolledig: !!j.onvolledig, items: j.items.map(leesItem).filter(function (i) { if (!i || ids[i.id]) return false; ids[i.id] = 1; return true; }) };
+  }
+  function aanvraagUrl(p) {
+    var v = valideer(p); if (!v) return "";
+    return v.modus === "dep" ? PROXY + "?dep=" + encodeURIComponent(v.dep) + "&dagen=" + v.dagen : PROXY + "?lat=" + v.lat + "&lon=" + v.lon + "&r=" + v.r + "&dagen=" + v.dagen;
+  }
+
+  // ---- afstand
+  function afstandKm(a, b, c, d) {
+    if ([a, b, c, d].some(function (x) { return typeof x !== "number" || !isFinite(x); })) return null;
+    var R = 6371, rad = Math.PI / 180, dLat = (c - a) * rad, dLon = (d - b) * rad;
+    var h = Math.sin(dLat / 2) * Math.sin(dLat / 2) + Math.cos(a * rad) * Math.cos(c * rad) * Math.sin(dLon / 2) * Math.sin(dLon / 2);
+    return 2 * R * Math.asin(Math.min(1, Math.sqrt(h)));
+  }
+  function afstandTekst(km) { return km === null || km === undefined ? "" : km < 1 ? "minder dan 1 km" : Math.round(km) + " km"; }
+  function metAfstand(items, o) {
+    return items.map(function (it) {
+      var km = o && typeof o.lat === "number" && it.lat !== null ? afstandKm(o.lat, o.lon, it.lat, it.lon) : null;
+      return Object.assign({}, it, { km: km });
+    });
+  }
+
+  // ---- indeling in dagen en weekend
+  function weekendVan(vandaag) {
+    var wd = weekdag(vandaag), zat = wd <= 5 ? plusDagen(vandaag, 5 - wd) : plusDagen(vandaag, -1), zon = plusDagen(zat, 1);
+    return { van: wd === 6 ? vandaag : zat, tot: zon, vrijdag: wd <= 4 ? plusDagen(vandaag, 4 - wd) : "", maandagDaarna: plusDagen(zon, 1) };
+  }
+  // Een item wordt een regel per dag: korte voorkomens elke dag, een periode van 5 tot 14 dagen op de eerste dag en op elke zaterdag en zondag.
+  function dagRegels(it, ven) {
+    var uit = [], gezien = {};
+    function zet(iso, v) {
+      if (iso < ven.van || iso > ven.tot) return;
+      var k = iso + "|" + v.tijd; if (gezien[k]) return; gezien[k] = 1;
+      uit.push({ iso: iso, tijd: v.tijd, tot: v.tot > v.van && verschil(v.van, v.tot) > 0 ? v.tot : "", item: it });
+    }
+    it.voorkomens.forEach(function (v) {
+      var span = verschil(v.van, v.tot);
+      if (span <= MAX_SPAN_DAG) { for (var d = v.van; d <= v.tot; d = plusDagen(d, 1)) zet(d, v); return; }
+      zet(v.van > ven.van ? v.van : ven.van, v);
+      for (var e = v.van; e <= v.tot; e = plusDagen(e, 1)) if (weekdag(e) >= 5) zet(e, v);
+    });
+    return uit;
+  }
+  function sorteerRegels(r) {
+    r.sort(function (a, b) {
+      if (a.iso !== b.iso) return a.iso < b.iso ? -1 : 1;
+      var ka = a.item.km, kb = b.item.km;
+      if (ka !== null && kb !== null && ka !== undefined && kb !== undefined && Math.abs(ka - kb) > 0.05) return ka - kb;
+      return a.tijd < b.tijd ? -1 : a.tijd > b.tijd ? 1 : a.item.titel < b.item.titel ? -1 : 1;
+    });
+    return r;
+  }
+  function dagGroepen(regels) {
+    var uit = [], huidig = null;
+    regels.forEach(function (r) {
+      if (!huidig || huidig.iso !== r.iso) { huidig = { iso: r.iso, kop: hoofdletter(dagNaam(r.iso)), rijen: [] }; uit.push(huidig); }
+      huidig.rijen.push(r);
+    });
+    return uit;
+  }
+  function filterGroep(items, groep) { return !groep || groep === "alles" ? items : items.filter(function (i) { return groepVan(i.soort) === groep; }); }
+  // Indeling van het volledige scherm. items = al met afstand en op groep gefilterd.
+  function indeling(items, vandaag, dagen) {
+    var ven = venster(vandaag, dagen || 30), w = weekendVan(vandaag), regels = [];
+    items.forEach(function (it) { regels = regels.concat(dagRegels(it, ven)); });
+    sorteerRegels(regels);
+    var voor = [], weekend = [], volgende = [], later = [];
+    regels.forEach(function (r) {
+      if (w.vrijdag && r.iso <= w.vrijdag) voor.push(r);
+      else if (r.iso <= w.tot) weekend.push(r);
+      else if (r.iso < plusDagen(w.maandagDaarna, 7)) volgende.push(r);
+      else later.push(r);
+    });
+    return { voor: dagGroepen(voor), voorAantal: new Set(voor.map(function (r) { return r.item.id; })).size, voorKop: w.vrijdag === vandaag ? T.voorVandaag : T.voorWeekend, weekend: dagGroepen(weekend), volgende: dagGroepen(volgende), later: dagGroepen(later),
+      weekendAantal: new Set(weekend.map(function (r) { return r.item.id; })).size, totaal: regels.length };
+  }
+  // De kaart in Chez moi: hooguit n evenementen van dit weekend, dichtstbij eerst; leeg: de eerstvolgende na het weekend.
+  function weekendKaart(items, vandaag, n) {
+    var w = weekendVan(vandaag), ven = { van: w.van, tot: w.tot }, perItem = {};
+    items.forEach(function (it) {
+      var r = sorteerRegels(dagRegels(it, ven)); if (!r.length) return;
+      perItem[it.id] = { item: it, dagen: r.map(function (x) { return x.iso; }), tijd: r[0].tijd };
+    });
+    var lijstje = Object.keys(perItem).map(function (k) { return perItem[k]; });
+    lijstje.sort(function (a, b) {
+      var ka = a.item.km, kb = b.item.km;
+      if (ka !== null && ka !== undefined && kb !== null && kb !== undefined && ka !== kb) return ka - kb;
+      return a.item.titel < b.item.titel ? -1 : 1;
+    });
+    function dagTekst(dagen) {
+      var z = dagen.some(function (d) { return weekdag(d) === 5; }), s = dagen.some(function (d) { return weekdag(d) === 6; });
+      return z && s ? "zaterdag en zondag" : z ? "zaterdag" : "zondag";
+    }
+    var rijen = lijstje.slice(0, n || 3).map(function (x) { return { item: x.item, dag: dagTekst(x.dagen) }; });
+    var volgende = null;
+    if (!rijen.length) {
+      var ven2 = { van: plusDagen(w.tot, 1), tot: plusDagen(vandaag, 60) }, alle = [];
+      items.forEach(function (it) { alle = alle.concat(dagRegels(it, ven2)); });
+      sorteerRegels(alle);
+      if (alle.length) volgende = { item: alle[0].item, dag: dagNaam(alle[0].iso) };
+    }
+    return { rijen: rijen, aantal: lijstje.length, volgende: volgende };
+  }
+
+  // ---- teksten voor het evenement
+  function wanneerTekst(it) {
+    var v = it.voorkomens[0];
+    var dag = v.tot > v.van ? "Van " + dagNaam(v.van) + " tot en met " + dagNaam(v.tot) : hoofdletter(dagNaam(v.van));
+    return dag + (v.tijd ? ", " + v.tijd : "");
+  }
+  function latereTekst(it) {
+    var m = it.voorkomens.slice(1, 6).map(function (v) { return dagNaam(v.van) + (v.tot > v.van ? " tot en met " + dagNaam(v.tot) : ""); });
+    return m.length ? "Daarna ook op " + m.join(", ") + (it.voorkomens.length > 6 ? " en nog meer data" : "") + "." : "";
+  }
+  function bronTekst(it) {
+    var wie = it.producent || "een office de tourisme";
+    return "Bron: " + wie + " via DATAtourisme" + (it.bijgewerkt ? ", bijgewerkt " + datumKort(it.bijgewerkt) : "") + ". " + T.controle;
+  }
+  function kaartUrl(it) {
+    if (it.lat !== null && it.lon !== null) return "https://www.google.com/maps/search/?api=1&query=" + it.lat + "," + it.lon;
+    var q = [it.adres, it.gemeente].filter(Boolean).join(" ");
+    return q ? "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(q) : "";
+  }
+
+  // ---- departementen (data staat in modules.json: departementen en streek.buren)
+  function norm(s) { s = String(s || "").toLowerCase(); try { s = s.normalize("NFD").replace(/[̀-ͯ]/g, ""); } catch (e) {} return s.replace(/[^a-z0-9]+/g, " ").trim(); }
+  function depNaam(deps, nr) { return deps && deps[nr] ? deps[nr] : ""; }
+  function depLabel(deps, nr) { var n = depNaam(deps, nr); return n ? n + " (" + nr + ")" : nr ? "Departement " + nr : ""; }
+  function depVoorPostcode(pc) {
+    pc = tekst(pc); if (!/^\d{5}$/.test(pc)) return "";
+    if (/^9[78]\d/.test(pc)) return pc.slice(0, 3);
+    if (pc.slice(0, 2) === "20") return +pc < 20200 ? "2A" : "2B";
+    return pc.slice(0, 2);
+  }
+  function zoekDeps(deps, q) {
+    var n = norm(q); if (!n) return [];
+    return Object.keys(deps || {}).filter(function (k) { return norm(deps[k]).indexOf(n) >= 0 || k.toLowerCase().indexOf(n) === 0; })
+      .sort(function (a, b) { return a < b ? -1 : 1; });
+  }
+  function alleDeps(deps) { return Object.keys(deps || {}).filter(function (k) { return k !== "20"; }).sort(function (a, b) { return a < b ? -1 : a > b ? 1 : 0; }); }
+  function buurDeps(buren, eigen) { return (buren && buren[eigen] || []).slice(); }
+  // Het departement bij een gevonden plaats: geo.api.gouv.fr geeft codeDepartement. Een ongeldig nummer geeft "".
+  function depOk(nr) { nr = String(nr || "").toUpperCase(); return DEP.test(nr) ? nr : ""; }
+
+  var api = {
+    PROXY: PROXY, T: T, CHIPS: CHIPS, KLEUR: KLEUR, GROEPNAAM: GROEPNAAM, TYPEN: TYPEN, TOEGESTAAN: TOEGESTAAN, BEELD: BEELD, VELDEN: VELDEN,
+    soortVan: soortVan, groepVan: groepVan, beeldUrl: beeldUrl, valideer: valideer, upstreamUrls: upstreamUrls, maakItem: maakItem, maakItems: maakItems, voorkomensVan: voorkomensVan,
+    prijsVan: prijsVan, tx: tx, leesItem: leesItem, leesAntwoord: leesAntwoord, aanvraagUrl: aanvraagUrl, afstandKm: afstandKm, afstandTekst: afstandTekst, metAfstand: metAfstand,
+    weekendVan: weekendVan, dagRegels: dagRegels, indeling: indeling, filterGroep: filterGroep, weekendKaart: weekendKaart, wanneerTekst: wanneerTekst, latereTekst: latereTekst, bronTekst: bronTekst,
+    kaartUrl: kaartUrl, dagGroepen: dagGroepen, rond2: rond2, vandaagParijs: vandaagParijs, venster: venster, plusDagen: plusDagen, weekdag: weekdag, dagNaam: dagNaam, datumKort: datumKort, isoOk: isoOk, uur: uur,
+    depNaam: depNaam, depLabel: depLabel, depVoorPostcode: depVoorPostcode, zoekDeps: zoekDeps, alleDeps: alleDeps, buurDeps: buurDeps, depOk: depOk, httpsUrl: httpsUrl
+  };
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
+  root.IfStreek = api;
+})(typeof window !== "undefined" ? window : globalThis);

@@ -35,6 +35,7 @@ window.addEventListener("appinstalled",function(){window.__ifmInstallEv=null;win
 <script src="./klusarchief-lib.js"></script>
 <script src="./brief-lib.js"></script>
 <script src="./kalender-lib.js"></script>
+<script src="./streek-lib.js"></script>
 <script src="./infofr-lib.js"></script>
 <script src="./sterrenkaart-lib.js"></script>
 <script src="./planeet-lib.js"></script>
@@ -3655,6 +3656,174 @@ input::placeholder{color:#8D9396;font-weight:500;letter-spacing:0;opacity:1}
 </div>
 </sc-if>
 
+<!-- ============ IN JE STREEK (streek-lib.js; evenementen van DATAtourisme via de tussenlaag /api/streek, anoniem, alleen in het geheugen) ============ -->
+<sc-if value="{{ isStreek }}" hint-placeholder-val="{{ false }}">
+<div data-streek="1">
+  <sc-if value="{{ stLijstScherm }}" hint-placeholder-val="{{ true }}">
+  <div data-st-lijst="1">
+    <h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">In je streek</h1>
+    <button data-st-plaats="1" onClick="{{ stWijzig }}" style="display:flex;align-items:center;gap:10px;width:calc(100% - 32px);margin:12px 16px 0;min-height:52px;padding:6px 8px 6px 12px;box-sizing:border-box;background:#fff;border:1px solid rgba(21,24,26,.10);border-radius:16px;text-align:left;cursor:pointer;font-family:inherit">
+      <span style="flex:none;width:34px;height:34px;border-radius:50%;background:rgba(128,0,0,.08);display:grid;place-items:center"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#800000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.5-5.5-6.5-11a6.5 6.5 0 0 1 13 0c0 5.5-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg></span>
+      <span style="flex:1;min-width:0"><b style="display:block;font:600 15px/1.25 Poppins,system-ui,sans-serif;color:#15181A;overflow-wrap:anywhere">{{ stPlaatsTitel }}</b><span style="display:block;font:500 12.5px/1.3 Mulish;color:#5F6669;overflow-wrap:anywhere">{{ stPlaatsSub }}</span></span>
+      <span style="flex:none;min-height:44px;display:flex;align-items:center;padding:0 10px;font:700 14px Mulish;color:#800000">Wijzig</span>
+    </button>
+    <sc-if value="{{ stGeenDep }}" hint-placeholder-val="{{ false }}">
+    <div role="status" style="margin:16px 16px 0;padding:16px;border-radius:16px;background:#fff;border:1px solid rgba(21,24,26,.10)">
+      <p style="margin:0;font:700 15px/1.6 Mulish;color:#15181A">Kies eerst waar je wilt kijken.</p>
+    </div>
+    </sc-if>
+    <sc-if value="{{ stLaadt }}" hint-placeholder-val="{{ false }}">
+    <div role="status" style="padding:18px 16px 0;font:600 14px/1.6 Mulish;color:#3D4346">De agenda wordt opgehaald...</div>
+    </sc-if>
+    <sc-if value="{{ stFout }}" hint-placeholder-val="{{ false }}">
+    <div role="alert" data-st-fout="1" style="margin:16px 16px 0;padding:16px;border-radius:16px;background:#fff;border:1px solid rgba(21,24,26,.10)">
+      <p style="margin:0;font:700 15px/1.6 Mulish;color:#15181A">De agenda van de offices de tourisme is nu niet bereikbaar.</p>
+      <p style="margin:4px 0 0;font:500 14px/1.6 Mulish;color:#3D4346">De rest van InfoPoche werkt gewoon. Probeer het straks nog eens, of kijk op de site van de streek zelf.</p>
+      <div style="display:flex;flex-direction:column;gap:10px;margin-top:12px">
+        <button onClick="{{ stOpnieuw }}" style="min-height:48px;padding:0 20px;border:0;border-radius:13px;background:#800000;color:#fff;font:700 14px Mulish;cursor:pointer">Opnieuw proberen</button>
+        <a href="{{ stSiteUrl }}" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:center;min-height:48px;padding:6px 16px;box-sizing:border-box;border-radius:13px;border:1.5px solid rgba(128,0,0,.35);color:#800000;font:700 14px/1.35 Mulish;text-align:center;text-decoration:none">Agenda op de toeristensite van de streek &#8599;</a>
+      </div>
+    </div>
+    </sc-if>
+    <sc-if value="{{ stKlaar }}" hint-placeholder-val="{{ true }}">
+    <div role="group" aria-label="Soort" data-st-chips="1" style="display:flex;flex-wrap:wrap;gap:6px;padding:10px 16px 0">
+      <sc-for list="{{ stChips }}" as="c" hint-placeholder-count="5">
+      <button data-st-chip="1" onClick="{{ c.klik }}" aria-pressed="{{ c.actief }}" style="{{ c.stijl }}"><sc-if value="{{ c.dot }}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="{{ c.dotStijl }}"></span></sc-if>{{ c.label }}</button>
+      </sc-for>
+    </div>
+    <sc-if value="{{ stHeeftVoor }}" hint-placeholder-val="{{ false }}">
+    <button data-st-voor="1" onClick="{{ stVoorToggle }}" aria-expanded="{{ stVoorOpen }}" style="display:flex;align-items:center;justify-content:space-between;width:calc(100% - 32px);margin:12px 16px 0;min-height:44px;padding:0 14px;box-sizing:border-box;background:#fff;border:1px solid rgba(21,24,26,.10);border-radius:12px;font:700 14px Mulish;color:#15181A;cursor:pointer;text-align:left"><span>{{ stVoorLabel }}</span><span aria-hidden="true" style="color:#800000">{{ stVoorPijl }}</span></button>
+    <sc-if value="{{ stVoorOpen }}" hint-placeholder-val="{{ false }}">
+    <div>
+      <sc-for list="{{ stVoorDagen }}" as="d" hint-placeholder-count="1">
+      <div>
+        <h3 style="margin:10px 18px 6px;font:700 12.5px Mulish;letter-spacing:.08em;text-transform:uppercase;color:#5F6669">{{ d.kop }}</h3>
+        <sc-for list="{{ d.rijen }}" as="r" hint-placeholder-count="2">
+        <button data-st-rij="1" onClick="{{ r.open }}" aria-label="{{ r.label }}" style="display:flex;align-items:center;gap:12px;width:calc(100% - 32px);margin:0 16px 8px;min-height:64px;padding:10px 6px 10px 14px;box-sizing:border-box;background:#fff;border:1px solid rgba(21,24,26,.10);border-radius:16px;text-align:left;cursor:pointer;font-family:inherit">
+          <img src="{{ r.beeld }}" alt="" loading="lazy" width="44" height="44" decoding="async" style="flex:none;display:block;width:44px;height:44px;border-radius:10px;object-fit:cover;background:#faf7f4">
+          <span style="flex:1;min-width:0"><span style="{{ r.soortStijl }}">{{ r.soort }}</span><span style="display:block;margin-top:2px;font:600 15px/1.28 Poppins,system-ui,sans-serif;color:#15181A;overflow-wrap:anywhere">{{ r.titel }}</span><span style="display:block;margin-top:3px;font:500 13px/1.35 Mulish;color:#3D4346;overflow-wrap:anywhere">{{ r.meta }}</span></span>
+          <span style="flex:none;display:flex;flex-direction:column;align-items:flex-end;justify-content:center;gap:4px;padding:0 8px 0 2px"><sc-if value="{{ r.heeftKm }}" hint-placeholder-val="{{ true }}"><span style="font:800 14px Mulish;color:#15181A;white-space:nowrap">{{ r.km }}</span></sc-if><span aria-hidden="true" style="font:700 20px Mulish;color:#800000;line-height:1">&#8250;</span></span>
+        </button>
+        </sc-for>
+      </div>
+      </sc-for>
+    </div>
+    </sc-if>
+    </sc-if>
+    <h2 style="margin:16px 18px 0;font:500 21px/1.2 'Source Serif 4',Georgia,serif;color:#15181A">Dit weekend</h2>
+    <sc-for list="{{ stWeekendDagen }}" as="d" hint-placeholder-count="2">
+    <div>
+      <h3 style="margin:10px 18px 6px;font:700 12.5px Mulish;letter-spacing:.08em;text-transform:uppercase;color:#5F6669">{{ d.kop }}</h3>
+      <sc-for list="{{ d.rijen }}" as="r" hint-placeholder-count="3">
+      <button data-st-rij="1" onClick="{{ r.open }}" aria-label="{{ r.label }}" style="display:flex;align-items:center;gap:12px;width:calc(100% - 32px);margin:0 16px 8px;min-height:64px;padding:10px 6px 10px 14px;box-sizing:border-box;background:#fff;border:1px solid rgba(21,24,26,.10);border-radius:16px;text-align:left;cursor:pointer;font-family:inherit">
+        <img src="{{ r.beeld }}" alt="" loading="lazy" width="44" height="44" decoding="async" style="flex:none;display:block;width:44px;height:44px;border-radius:10px;object-fit:cover;background:#faf7f4">
+        <span style="flex:1;min-width:0"><span style="{{ r.soortStijl }}">{{ r.soort }}</span><span style="display:block;margin-top:2px;font:600 15px/1.28 Poppins,system-ui,sans-serif;color:#15181A;overflow-wrap:anywhere">{{ r.titel }}</span><span style="display:block;margin-top:3px;font:500 13px/1.35 Mulish;color:#3D4346;overflow-wrap:anywhere">{{ r.meta }}</span></span>
+        <span style="flex:none;display:flex;flex-direction:column;align-items:flex-end;justify-content:center;gap:4px;padding:0 8px 0 2px"><sc-if value="{{ r.heeftKm }}" hint-placeholder-val="{{ true }}"><span style="font:800 14px Mulish;color:#15181A;white-space:nowrap">{{ r.km }}</span></sc-if><span aria-hidden="true" style="font:700 20px Mulish;color:#800000;line-height:1">&#8250;</span></span>
+      </button>
+      </sc-for>
+    </div>
+    </sc-for>
+    <sc-if value="{{ stWeekendLeeg }}" hint-placeholder-val="{{ false }}">
+    <div data-st-leeg="1" style="margin:10px 16px 0;padding:14px 16px 16px;background:#fff;border:1px solid rgba(21,24,26,.10);border-radius:16px">
+      <p style="margin:0;font:700 15.5px/1.5 Mulish;color:#15181A">{{ stLeegKop }}</p>
+      <p style="margin:6px 0 0;font:500 14px/1.6 Mulish;color:#3D4346">Niet alle organisatoren melden hun evenement bij het office de tourisme. Kijk ook op de site van je mairie of in de lokale krant.</p>
+      <sc-for list="{{ stUitwegen }}" as="u" hint-placeholder-count="2">
+      <button data-st-uitweg="1" onClick="{{ u.klik }}" style="display:flex;align-items:center;gap:10px;width:100%;min-height:56px;padding:8px 14px;box-sizing:border-box;background:#fff;border:1px solid rgba(21,24,26,.10);border-radius:14px;text-align:left;margin-top:8px;cursor:pointer;font-family:inherit"><span style="flex:1;min-width:0"><b style="display:block;font:700 14.5px/1.3 Mulish;color:#800000">{{ u.titel }}</b><span style="display:block;font:500 12.5px/1.35 Mulish;color:#5F6669;overflow-wrap:anywhere">{{ u.sub }}</span></span><span aria-hidden="true" style="flex:none;font:700 20px Mulish;color:#800000">&#8250;</span></button>
+      </sc-for>
+    </div>
+    </sc-if>
+    <sc-if value="{{ stHeeftVolgende }}" hint-placeholder-val="{{ false }}">
+    <h2 id="st-volgende" style="margin:20px 18px 0;font:500 21px/1.2 'Source Serif 4',Georgia,serif;color:#15181A">Volgende week</h2>
+    <sc-for list="{{ stVolgendeDagen }}" as="d" hint-placeholder-count="1">
+    <div>
+      <h3 style="margin:10px 18px 6px;font:700 12.5px Mulish;letter-spacing:.08em;text-transform:uppercase;color:#5F6669">{{ d.kop }}</h3>
+      <sc-for list="{{ d.rijen }}" as="r" hint-placeholder-count="2">
+      <button data-st-rij="1" onClick="{{ r.open }}" aria-label="{{ r.label }}" style="display:flex;align-items:center;gap:12px;width:calc(100% - 32px);margin:0 16px 8px;min-height:64px;padding:10px 6px 10px 14px;box-sizing:border-box;background:#fff;border:1px solid rgba(21,24,26,.10);border-radius:16px;text-align:left;cursor:pointer;font-family:inherit">
+        <img src="{{ r.beeld }}" alt="" loading="lazy" width="44" height="44" decoding="async" style="flex:none;display:block;width:44px;height:44px;border-radius:10px;object-fit:cover;background:#faf7f4">
+        <span style="flex:1;min-width:0"><span style="{{ r.soortStijl }}">{{ r.soort }}</span><span style="display:block;margin-top:2px;font:600 15px/1.28 Poppins,system-ui,sans-serif;color:#15181A;overflow-wrap:anywhere">{{ r.titel }}</span><span style="display:block;margin-top:3px;font:500 13px/1.35 Mulish;color:#3D4346;overflow-wrap:anywhere">{{ r.meta }}</span></span>
+        <span style="flex:none;display:flex;flex-direction:column;align-items:flex-end;justify-content:center;gap:4px;padding:0 8px 0 2px"><sc-if value="{{ r.heeftKm }}" hint-placeholder-val="{{ true }}"><span style="font:800 14px Mulish;color:#15181A;white-space:nowrap">{{ r.km }}</span></sc-if><span aria-hidden="true" style="font:700 20px Mulish;color:#800000;line-height:1">&#8250;</span></span>
+      </button>
+      </sc-for>
+    </div>
+    </sc-for>
+    </sc-if>
+    <sc-if value="{{ stHeeftLater }}" hint-placeholder-val="{{ false }}">
+    <h2 id="st-later" style="margin:20px 18px 0;font:500 21px/1.2 'Source Serif 4',Georgia,serif;color:#15181A">Daarna</h2>
+    <sc-for list="{{ stLaterDagen }}" as="d" hint-placeholder-count="1">
+    <div>
+      <h3 style="margin:10px 18px 6px;font:700 12.5px Mulish;letter-spacing:.08em;text-transform:uppercase;color:#5F6669">{{ d.kop }}</h3>
+      <sc-for list="{{ d.rijen }}" as="r" hint-placeholder-count="2">
+      <button data-st-rij="1" onClick="{{ r.open }}" aria-label="{{ r.label }}" style="display:flex;align-items:center;gap:12px;width:calc(100% - 32px);margin:0 16px 8px;min-height:64px;padding:10px 6px 10px 14px;box-sizing:border-box;background:#fff;border:1px solid rgba(21,24,26,.10);border-radius:16px;text-align:left;cursor:pointer;font-family:inherit">
+        <img src="{{ r.beeld }}" alt="" loading="lazy" width="44" height="44" decoding="async" style="flex:none;display:block;width:44px;height:44px;border-radius:10px;object-fit:cover;background:#faf7f4">
+        <span style="flex:1;min-width:0"><span style="{{ r.soortStijl }}">{{ r.soort }}</span><span style="display:block;margin-top:2px;font:600 15px/1.28 Poppins,system-ui,sans-serif;color:#15181A;overflow-wrap:anywhere">{{ r.titel }}</span><span style="display:block;margin-top:3px;font:500 13px/1.35 Mulish;color:#3D4346;overflow-wrap:anywhere">{{ r.meta }}</span></span>
+        <span style="flex:none;display:flex;flex-direction:column;align-items:flex-end;justify-content:center;gap:4px;padding:0 8px 0 2px"><sc-if value="{{ r.heeftKm }}" hint-placeholder-val="{{ true }}"><span style="font:800 14px Mulish;color:#15181A;white-space:nowrap">{{ r.km }}</span></sc-if><span aria-hidden="true" style="font:700 20px Mulish;color:#800000;line-height:1">&#8250;</span></span>
+      </button>
+      </sc-for>
+    </div>
+    </sc-for>
+    </sc-if>
+    <p data-st-bron="1" style="margin:18px 18px 0;font:500 12px/1.5 Mulish;color:#5F6669">{{ stBronVoet }}</p>
+    </sc-if>
+    <div style="height:30px"></div>
+  </div>
+  </sc-if>
+
+  <sc-if value="{{ stItemScherm }}" hint-placeholder-val="{{ false }}">
+  <div data-st-item="1">
+    <sc-if value="{{ siWeg }}" hint-placeholder-val="{{ false }}">
+    <div role="status" style="margin:18px 16px 0;padding:16px;border-radius:16px;background:#fff;border:1px solid rgba(21,24,26,.10)">
+      <p style="margin:0;font:600 14.5px/1.6 Mulish;color:#15181A">Dit evenement staat niet meer in de agenda.</p>
+      <button onClick="{{ siTerug }}" style="margin-top:12px;min-height:48px;padding:0 20px;border:0;border-radius:13px;background:#800000;color:#fff;font:700 14px Mulish;cursor:pointer">Terug naar de lijst</button>
+    </div>
+    </sc-if>
+    <sc-if value="{{ siKlaar }}" hint-placeholder-val="{{ false }}">
+    <article style="padding:16px 16px 0">
+      <figure style="margin:0 0 14px">
+        <img src="{{ siBeeld }}" alt="" loading="lazy" width="358" height="201" decoding="async" style="display:block;width:100%;aspect-ratio:16/9;object-fit:contain;border-radius:16px;background:#faf7f4;border:1px solid rgba(21,24,26,.08)">
+        <figcaption style="margin-top:6px;font:500 12px/1.4 Mulish;color:#5F6669">illustratie Communities Abroad</figcaption>
+      </figure>
+      <span data-st-chip-soort="1" style="{{ siChipStijl }}"><span aria-hidden="true" style="{{ siDotStijl }}"></span>{{ siChipTekst }}</span>
+      <h1 data-st-titel="1" lang="fr" style="margin:10px 0 0;font:500 27px/1.2 'Source Serif 4',Georgia,serif;color:#15181A;overflow-wrap:anywhere;text-wrap:balance">{{ siTitel }}</h1>
+      <div style="margin-top:14px;background:#fff;border:1px solid rgba(21,24,26,.10);border-radius:16px;overflow:hidden">
+        <div style="display:flex;gap:12px;padding:12px 14px"><span style="flex:none;margin-top:2px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#800000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></span><div style="flex:1;min-width:0"><div style="font:600 12.5px Poppins,system-ui,sans-serif;color:#5F6669">Wanneer</div><div data-st-wanneer="1" style="font:700 15px/1.4 Mulish;overflow-wrap:anywhere">{{ siWanneer }}</div>
+          <sc-if value="{{ siLater }}" hint-placeholder-val="{{ false }}"><div style="margin-top:3px;font:500 14px/1.4 Mulish;color:#3D4346">{{ siLaterTekst }}</div></sc-if></div></div>
+        <sc-if value="{{ siHeeftWaar }}" hint-placeholder-val="{{ false }}">
+        <div style="display:flex;gap:12px;padding:12px 14px;border-top:1px solid rgba(21,24,26,.08)"><span style="flex:none;margin-top:2px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#800000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.5-5.5-6.5-11a6.5 6.5 0 0 1 13 0c0 5.5-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg></span><div style="flex:1;min-width:0"><div style="font:600 12.5px Poppins,system-ui,sans-serif;color:#5F6669">Waar</div><div style="font:700 15px/1.4 Mulish;overflow-wrap:anywhere">{{ siAdres }}</div>
+          <sc-if value="{{ siHeeftAfstand }}" hint-placeholder-val="{{ false }}"><div style="font:500 14px/1.4 Mulish;color:#3D4346">{{ siAfstand }}</div></sc-if>
+          <sc-if value="{{ siHeeftKaart }}" hint-placeholder-val="{{ false }}"><a data-st-kaart="1" href="{{ siKaartUrl }}" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;min-height:44px;font:700 14px Mulish;color:#800000;text-decoration:underline;text-underline-offset:3px">Toon op de kaart &#8599;</a></sc-if></div></div>
+        </sc-if>
+        <sc-if value="{{ siHeeftPrijs }}" hint-placeholder-val="{{ false }}">
+        <div style="display:flex;gap:12px;padding:12px 14px;border-top:1px solid rgba(21,24,26,.08)"><span style="flex:none;margin-top:2px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#800000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 6.5A6.5 6.5 0 1 0 17 17.5"/><path d="M4.5 10.5h9M4.5 13.5h9"/></svg></span><div style="flex:1;min-width:0"><div style="font:600 12.5px Poppins,system-ui,sans-serif;color:#5F6669">Toegang</div><div style="font:700 15px/1.4 Mulish">{{ siPrijs }}</div></div></div>
+        </sc-if>
+      </div>
+      <sc-if value="{{ siHeeftBeschrijving }}" hint-placeholder-val="{{ false }}">
+      <div style="margin:16px 2px 0;font:600 12.5px Poppins,system-ui,sans-serif;color:#5F6669">Beschrijving van de organisator, in het Frans</div>
+      <sc-for list="{{ siAlineas }}" as="a" hint-placeholder-count="1">
+      <p lang="fr" style="margin:4px 2px 0;font:400 15px Mulish;line-height:1.8em;color:#15181A;overflow-wrap:anywhere">{{ a.t }}</p>
+      </sc-for>
+      </sc-if>
+      <sc-if value="{{ siHeeftOrg }}" hint-placeholder-val="{{ false }}">
+      <div style="margin-top:12px;background:#fff;border:1px solid rgba(21,24,26,.10);border-radius:16px;padding:4px 14px 6px">
+        <div style="display:flex;align-items:center;gap:12px;min-height:48px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#800000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><circle cx="12" cy="8.5" r="4"/><path d="M4.5 20.5c1-4 4-6 7.5-6s6.5 2 7.5 6"/></svg><div style="flex:1;min-width:0"><div style="font:600 12.5px Poppins,system-ui,sans-serif;color:#5F6669">Organisator</div><div style="font:700 15px Mulish;overflow-wrap:anywhere">{{ siOrg }}</div></div></div>
+        <sc-if value="{{ siHeeftSite }}" hint-placeholder-val="{{ false }}"><a data-st-site="1" href="{{ siSite }}" target="_blank" rel="noopener" style="display:flex;align-items:center;min-height:44px;padding-left:32px;font:700 14px Mulish;color:#800000;text-decoration:underline;text-underline-offset:3px">Site van de organisator &#8599;</a></sc-if>
+        <sc-if value="{{ siHeeftTel }}" hint-placeholder-val="{{ false }}"><a data-st-tel="1" href="{{ siTelHref }}" style="display:flex;align-items:center;min-height:44px;padding-left:32px;font:700 14px Mulish;color:#800000;text-decoration:underline;text-underline-offset:3px">{{ siTel }}</a></sc-if>
+      </div>
+      </sc-if>
+      <div data-st-bronregel="1" style="margin-top:12px;padding:12px 14px;border-radius:16px;background:rgba(128,0,0,.04);border:1px solid rgba(128,0,0,.12)">
+        <p style="margin:0;font:500 13px/1.5 Mulish;color:#3D4346;overflow-wrap:anywhere">{{ siBron }}</p>
+      </div>
+      <button data-st-forum="1" onClick="{{ siForum }}" style="width:100%;margin-top:14px;min-height:48px;border:0;border-radius:13px;background:#800000;color:#fff;font:700 15px Mulish;cursor:pointer">Bespreek op het forum</button>
+      <button data-st-deel="1" onClick="{{ siDeel }}" style="width:100%;margin-top:8px;min-height:48px;border-radius:13px;border:1.5px solid rgba(128,0,0,.35);background:#fff;color:#800000;font:700 15px Mulish;cursor:pointer">Delen</button>
+      <sc-if value="{{ siDeelMld }}" hint-placeholder-val="{{ false }}"><div role="status" style="margin-top:8px;font:600 13px/1.6 Mulish;color:#3D4346;overflow-wrap:anywhere">{{ siDeelMld }}</div></sc-if>
+      <button onClick="{{ siTerug }}" style="width:100%;margin-top:8px;min-height:48px;border-radius:13px;border:1.5px solid rgba(128,0,0,.35);background:#fff;color:#800000;font:700 15px Mulish;cursor:pointer">Terug naar de lijst</button>
+    </article>
+    </sc-if>
+    <div style="height:30px"></div>
+  </div>
+  </sc-if>
+</div>
+</sc-if>
+
 <!-- ============ INFOFRANKRIJK (dossiers en gidsen, artikelen in de app) ============ -->
 <sc-if value="{{ isInfofr }}" hint-placeholder-val="{{ false }}">
 <div data-infofr="1">
@@ -3997,6 +4166,27 @@ input::placeholder{color:#8D9396;font-weight:500;letter-spacing:0;opacity:1}
   <div style="padding:14px 16px 0">
     <a data-gm-ng="1" href="{{ gmNgUrl }}" target="_blank" rel="noopener" style="text-decoration:none;display:block;box-sizing:border-box;min-height:64px;padding:14px 16px;background:rgba(128,0,0,.06);border:1px solid rgba(128,0,0,.22);border-radius:16px;color:#15181A"><span style="display:block;font:600 16px/1.3 Poppins,system-ui,sans-serif;color:#800000;overflow-wrap:anywhere">{{ gmNgTitel }}</span><span style="display:block;margin-top:4px;font:400 14px/1.5 Mulish;color:#3D4346;text-wrap:pretty;overflow-wrap:anywhere">Dienstverleners, overheden en Nederlanders bij jou in de buurt</span></a>
   </div>
+  <sc-if value="{{ stKaartToon }}" hint-placeholder-val="{{ false }}">
+  <div style="padding:12px 16px 0">
+    <section data-buurt-kaart="1" aria-label="Te doen in de buurt" style="padding:15px 15px 12px;background:#fff;border:1px solid rgba(21,24,26,.10);border-radius:16px">
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px">
+        <div style="min-width:0;padding-top:1px"><h3 style="margin:0;font:600 16px/1.3 Poppins,system-ui,sans-serif;color:#15181A">Te doen in de buurt</h3><sc-if value="{{ stKaartHeeftSub }}" hint-placeholder-val="{{ true }}"><div style="margin-top:2px;font:500 13px/1.4 Mulish;color:#5F6669">Dit weekend, dichtstbij eerst</div></sc-if></div>
+        <button data-buurt-alles="1" onClick="{{ stKaartAlles }}" style="flex:none;margin:-10px -6px 0 0;min-height:44px;padding:0 6px;border:0;background:none;color:#800000;font:700 14px Mulish;white-space:nowrap;cursor:pointer">Bekijk alles &#8250;</button>
+      </div>
+      <sc-if value="{{ stKaartLeeg }}" hint-placeholder-val="{{ false }}"><div style="margin-top:2px;font:600 14px/1.5 Mulish;color:#3D4346">{{ stKaartLeegTekst }}</div></sc-if>
+      <div style="margin-top:4px">
+        <sc-for list="{{ stKaartRijen }}" as="r" hint-placeholder-count="3">
+        <button data-buurt-rij="1" onClick="{{ r.open }}" aria-label="{{ r.label }}" style="{{ r.stijl }}">
+          <img src="{{ r.beeld }}" alt="" loading="lazy" width="44" height="44" decoding="async" style="flex:none;display:block;width:44px;height:44px;border-radius:10px;object-fit:cover;background:#faf7f4">
+          <span style="flex:1;min-width:0"><span style="display:block;font:600 14.5px/1.3 Poppins,system-ui,sans-serif;color:#15181A;overflow-wrap:anywhere">{{ r.titel }}</span><span style="display:block;margin-top:3px;font:500 12.5px/1.4 Mulish;color:#4F575B;overflow-wrap:anywhere">{{ r.meta }}</span></span>
+          <sc-if value="{{ r.heeftKm }}" hint-placeholder-val="{{ true }}"><span style="flex:none;font:800 13.5px Mulish;color:#15181A;white-space:nowrap">{{ r.km }}</span></sc-if>
+        </button>
+        </sc-for>
+      </div>
+      <div style="margin-top:6px;font:400 12px/1.5 Mulish;color:#5F6669">Bron: offices de tourisme via DATAtourisme</div>
+    </section>
+  </div>
+  </sc-if>
   <sc-if value="{{ gmHeeftAnder }}" hint-placeholder-val="{{ false }}">
   <div style="padding:6px 16px 0"><button data-gm-ander="1" onClick="{{ gmAnder }}" style="min-height:44px;padding:0 16px;border:1px solid rgba(128,0,0,.25);border-radius:22px;background:#fff;color:#800000;font:700 14px Mulish;cursor:pointer">Ander dorp met deze postcode</button></div>
   </sc-if>
@@ -4178,6 +4368,45 @@ input::placeholder{color:#8D9396;font-weight:500;letter-spacing:0;opacity:1}
 </div>
 </sc-if>
 
+<sc-if value="{{ stBladOpen }}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;inset:0;z-index:55" data-st-blad-wrap="1">
+  <div onClick="{{ stBladSluit }}" style="position:absolute;inset:0;background:rgba(21,24,26,.42)"></div>
+  <section role="dialog" aria-modal="true" aria-label="Waar wil je kijken?" data-st-blad="1" style="{{ zoomCss }}position:absolute;left:0;right:0;bottom:0;max-height:92%;overflow-y:auto;background:#fff;border-radius:22px 22px 0 0;padding:14px 20px max(18px,env(safe-area-inset-bottom));box-shadow:0 -10px 40px rgba(21,24,26,.22);box-sizing:border-box">
+    <div style="width:38px;height:4px;border-radius:2px;background:rgba(21,24,26,.14);margin:0 auto 12px"></div>
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
+      <h2 style="margin:0;font:500 22px/1.2 'Source Serif 4',Georgia,serif">Waar wil je kijken?</h2>
+      <button onClick="{{ stBladSluit }}" aria-label="Sluiten" style="flex:none;width:44px;height:44px;border:0;background:none;font:600 26px Mulish;color:#3D4346;cursor:pointer">&#215;</button>
+    </div>
+    <div style="margin-top:10px;display:flex;align-items:center;min-height:50px;border:1.5px solid rgba(128,0,0,.22);border-radius:14px;padding:0 12px;gap:10px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#800000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.8-4.8"/></svg><input id="st-zoek" data-st-zoek="1" value="{{ stBladQ }}" onInput="{{ stBladOnQ }}" placeholder="Departement, nummer of plaats" aria-label="Departement, nummer of plaats" autocomplete="off" style="flex:1;min-width:0;border:0;outline:none;background:transparent;font:600 15px Mulish;color:#15181A;min-height:48px"></div>
+    <p style="margin:8px 2px 0;font:500 13px/1.45 Mulish;color:#3D4346">Typ je een plaats, dan zie je het departement van die plaats en de afstand vanaf daar.</p>
+    <sc-if value="{{ stBladHeeftQ }}" hint-placeholder-val="{{ false }}">
+    <div role="status" style="margin:8px 2px 0;font:600 13px/1.5 Mulish;color:#5F6669">{{ stBladStatus }}</div>
+    <div style="margin-top:8px;border:1px solid rgba(21,24,26,.10);border-radius:16px;overflow:hidden">
+      <sc-for list="{{ stZoekRijen }}" as="r" hint-placeholder-count="3">
+      <button data-st-dep="1" onClick="{{ r.klik }}" style="display:flex;align-items:center;gap:10px;width:100%;min-height:56px;padding:8px 14px;box-sizing:border-box;border:0;border-top:1px solid rgba(21,24,26,.08);background:#fff;text-align:left;cursor:pointer;font-family:inherit"><span style="flex:1;min-width:0"><b style="display:block;font:600 15px/1.3 Mulish;color:#15181A;overflow-wrap:anywhere">{{ r.titel }}</b><span style="display:block;font:500 12.5px/1.35 Mulish;color:#5F6669;overflow-wrap:anywhere">{{ r.sub }}</span></span></button>
+      </sc-for>
+    </div>
+    </sc-if>
+    <sc-if value="{{ stBladGeenQ }}" hint-placeholder-val="{{ true }}">
+    <sc-if value="{{ stHeeftBuren }}" hint-placeholder-val="{{ false }}">
+    <div style="margin:14px 2px 6px;font:700 12.5px Mulish;letter-spacing:.08em;color:#5F6669">DICHTBIJ</div>
+    <div style="border:1px solid rgba(21,24,26,.10);border-radius:16px;overflow:hidden">
+      <sc-for list="{{ stBuren }}" as="r" hint-placeholder-count="3">
+      <button data-st-dep="1" onClick="{{ r.klik }}" aria-pressed="{{ r.actief }}" style="{{ r.stijl }}"><span style="flex:1;min-width:0"><b style="display:block;font:600 15px/1.3 Mulish;color:#15181A">{{ r.titel }}</b><span style="display:block;font:500 12.5px/1.35 Mulish;color:#5F6669;overflow-wrap:anywhere">{{ r.sub }}</span></span></button>
+      </sc-for>
+    </div>
+    </sc-if>
+    <div style="margin:16px 2px 6px;font:700 12.5px Mulish;letter-spacing:.08em;color:#5F6669">{{ stAlleKop }}</div>
+    <div style="border:1px solid rgba(21,24,26,.10);border-radius:16px;overflow:hidden">
+      <sc-for list="{{ stAlle }}" as="r" hint-placeholder-count="5">
+      <button data-st-dep="1" onClick="{{ r.klik }}" aria-pressed="{{ r.actief }}" style="{{ r.stijl }}"><span style="flex:1;min-width:0;font:600 15px Mulish;color:#15181A">{{ r.titel }}</span></button>
+      </sc-for>
+    </div>
+    </sc-if>
+  </section>
+</div>
+</sc-if>
+
 <sc-if value="{{ kalAboBlad }}" hint-placeholder-val="{{ false }}">
 <div style="position:absolute;inset:0;z-index:55">
   <div onClick="{{ kalAboSluit }}" style="position:absolute;inset:0;background:rgba(21,24,26,.45)"></div>
@@ -4289,7 +4518,7 @@ const SCHERM_ART = "artikel";
 // Rechten die een module in `rechten` (modules.json) mag vragen voor haar iframe. Een nieuw recht (bijvoorbeeld camera) is een bewuste regel hier,
 // nooit een vrije tekst uit de JSON.
 const IFRAME_RECHTEN = ["geolocation"];
-const SHOWBACK = /^(tool|over|keuze|nedergids|vastgoed|zorg|ruyter|energie|piramide|draad|thema|nieuws|gezondheid|lamaison|ondernemen|aitools|artikel|sponsors|werkwijze|meldingen|tekoop|klusarchief|kalender|infofr|hygiene|gemeente|linklijst|brief|categorieen)$/;
+const SHOWBACK = /^(tool|over|keuze|nedergids|vastgoed|zorg|ruyter|energie|piramide|draad|thema|nieuws|gezondheid|lamaison|ondernemen|aitools|artikel|sponsors|werkwijze|meldingen|tekoop|klusarchief|kalender|infofr|hygiene|gemeente|linklijst|brief|categorieen|streek)$/;
 // Adres van de app zelf, voor deelbare artikellinks (#/artikel/<slug>).
 const APP_URL = "https://infopoche.fr";
 // Schermen zonder eigen h1 in de inhoud: de schermtitel in de kopbalk is daar de h1 (elk scherm heeft er precies één).
@@ -4687,7 +4916,7 @@ function peilVoetTekst() {
 class Component extends DCLogic {
   state = { screen:"hub",
     menu:false, q:"", copied:null,
-    spStatus:"", spLijst:[], spT0:0, spNu:0, spFout:0, tkStatus:"", tkItems:[], tkToon:20, tkFout:0, kaQ:"", kaBron:"alles", kaZocht:"", kaStatus:"", kaSoort:"", kaItems:[], kaTotaal:0, kaPagina:0, kaMeerStatus:"", kaKort:false, kaDraad:null, kaMeld:"", kaGemeld:false, kaChatAan:false, kaChatV:"", kaChatVraag:"", kaChatStatus:"", kaChatSoort:"", kaChatData:null, kaChatPrev:null, kaChatN:0, kaChatKort:false, brStatus:"", brSoort:"", brData:null, vdRegels:[], vdNaamdag:"", vdMaan:null, kalStatus:"", kalItems:[], kalRubr:[], kalVandaag:"", kalAuto:"", kalRubriek:"alles", kalWeergave:"maand", kalGekozen:"", kalVensters:[], kalNav:"", mdKeuze:null, mdRStatus:"", mdMelding:"", mdBezig:false, mdPerm:"", kalAbo:false, kalLooptOpen:false, kalItem:null, kalIdStatus:"", kalWil:null, geoStatus:"", geoWaar:"", toolQuery:"", toolStart:null, gm:{pc:"", status:"", communes:[], adressen:[], gemeente:null, kaarten:{}, zocht:"", vlc:""}, hyPc:"", hyStatus:"", hyItems:[], hyTotaal:0, hyOffset:0, hyRuw:0, hyZocht:"",
+    spStatus:"", spLijst:[], spT0:0, spNu:0, spFout:0, tkStatus:"", tkItems:[], tkToon:20, tkFout:0, kaQ:"", kaBron:"alles", kaZocht:"", kaStatus:"", kaSoort:"", kaItems:[], kaTotaal:0, kaPagina:0, kaMeerStatus:"", kaKort:false, kaDraad:null, kaMeld:"", kaGemeld:false, kaChatAan:false, kaChatV:"", kaChatVraag:"", kaChatStatus:"", kaChatSoort:"", kaChatData:null, kaChatPrev:null, kaChatN:0, kaChatKort:false, brStatus:"", brSoort:"", brData:null, vdRegels:[], vdNaamdag:"", vdMaan:null, kalStatus:"", kalItems:[], kalRubr:[], kalVandaag:"", kalAuto:"", kalRubriek:"alles", kalWeergave:"maand", kalGekozen:"", kalVensters:[], kalNav:"", mdKeuze:null, mdRStatus:"", mdMelding:"", mdBezig:false, mdPerm:"", kalAbo:false, kalLooptOpen:false, kalItem:null, kalIdStatus:"", kalWil:null, geoStatus:"", geoWaar:"", stBuurt:{sleutel:"", status:"", items:[]}, stOrigin:null, stDep:"", stStatus:"", stItems:[], stOnv:false, stGroep:"alles", stItem:null, stExtra:[], stBlad:false, stBladQ:"", stBladPl:[], stBladStatus:"", stVoorOpen:false, toolQuery:"", toolStart:null, gm:{pc:"", status:"", communes:[], adressen:[], gemeente:null, kaarten:{}, zocht:"", vlc:""}, hyPc:"", hyStatus:"", hyItems:[], hyTotaal:0, hyOffset:0, hyRuw:0, hyZocht:"",
     lopNieuws:[], ifTotaal:null, gemTab:"ber", gemFilter:"alles", openPost:null, posts:[], live:false, laden:true, fout:false, tool:null, lastVisit:null,
     antwoorden:{}, muur:false, favs:[], from:"hub", nieuws:[], nieuwsStatus:"leeg",
     teksten:null, tekstStatus:"", groteTekst:false, nwTegel:null, nwFilter:"alles", nv:{alles:{s:"leeg", items:[]}, overheid:{s:"leeg", items:[]}}, nvTekst:{}, nwKlaar:{}, nwNu:0, nwTerug:null, nwVanStrook:false,
@@ -6115,6 +6344,8 @@ class Component extends DCLogic {
     if (st.vraagPostcode) { this.setState({vraagPostcode:false, pcInfo:false, pcNaarGemeente:false}); return true; }
     if (st.screen === "klusarchief" && st.kaMeld) { if (st.kaMeld !== "bezig") this.setState({kaMeld:""}); return true; }
     if (st.screen === "klusarchief" && st.kaDraad) { this.kaDraadSluit(); return true; }
+    if (st.screen === "streek" && st.stBlad && st.stDep) { this.setState({stBlad:false}); return true; }
+    if (st.screen === "streek" && st.stItem) { this.stItemSluit(); return true; }
     if (st.screen === "kalender" && st.kalItem) { this.kalItemSluit(); return true; }
     if (st.screen === "infofr" && st.ifOnd) { this.setState({ifOnd:null, ifChip:""}); return true; }
     if (st.screen === "zoek" && st.skVraag) { this.setState({skVraag:""}); this.skBoven(); return true; }
@@ -6156,8 +6387,8 @@ class Component extends DCLogic {
   }
   histToestand(){
     const st = this.state;
-    const blad = st.menu ? "menu" : st.installBlad ? "install" : st.forumBlad ? "forum" : st.kalAbo ? "kalabo" : st.oproep ? "oproep" : st.fbOpen ? "feedback" : st.vraagPostcode ? "pc" : (st.screen === "klusarchief" && st.kaMeld) ? "melden" : "";
-    return {screen:st.screen, kalItem: st.screen === "kalender" && st.kalItem ? st.kalItem : "", kaDraad: st.screen === "klusarchief" && st.kaDraad ? String(st.kaDraad.id) : "", ifOnd: st.screen === "infofr" && st.ifOnd ? String(st.ifOnd) : "", skOnd: st.screen === "zoek" && st.skOnd ? String(st.skOnd) : "", skVraag: st.screen === "zoek" && st.skOnd && st.skVraag ? String(st.skVraag) : "", artSlug: st.screen === "artikel" && st.art ? st.art.slug : "", gzHfd:st.gzHfd, gzOnd:st.gzOnd, gzLijst:st.gzLijst, onStap:st.onStap,
+    const blad = st.menu ? "menu" : st.installBlad ? "install" : st.forumBlad ? "forum" : st.kalAbo ? "kalabo" : (st.screen === "streek" && st.stBlad && st.stDep) ? "stblad" : st.oproep ? "oproep" : st.fbOpen ? "feedback" : st.vraagPostcode ? "pc" : (st.screen === "klusarchief" && st.kaMeld) ? "melden" : "";
+    return {screen:st.screen, stItem: st.screen === "streek" && st.stItem ? String(st.stItem) : "", kalItem: st.screen === "kalender" && st.kalItem ? st.kalItem : "", kaDraad: st.screen === "klusarchief" && st.kaDraad ? String(st.kaDraad.id) : "", ifOnd: st.screen === "infofr" && st.ifOnd ? String(st.ifOnd) : "", skOnd: st.screen === "zoek" && st.skOnd ? String(st.skOnd) : "", skVraag: st.screen === "zoek" && st.skOnd && st.skVraag ? String(st.skVraag) : "", artSlug: st.screen === "artikel" && st.art ? st.art.slug : "", gzHfd:st.gzHfd, gzOnd:st.gzOnd, gzLijst:st.gzLijst, onStap:st.onStap,
       nwTegel:st.nwTegel, nwTerug:st.nwTerug, blad,
       themaId: st.screen === "thema" ? st.themaId : "", toolId: st.tool && st.tool.id ? st.tool.id : ""};
   }
@@ -6666,6 +6897,7 @@ class Component extends DCLogic {
     this._gmTeller = this._gmTeller || Nv.maakTeller();
     const tok = this._gmTeller.volgende();
     this.gmSet({gemeente:c, status:"klaar", communes:[], adressen:[], zocht: pc || this.state.gm.zocht, kaarten:{risico:{s:"laden"}, belasting:{s:"laden"}, mairie:{s:"laden"}, dech:{s:"laden"}, eau:{s:"laden"}, dae:{s:"laden"}, carb:{s:"laden"}, agr:{s:"laden"}, dvf:{s:"laden"}}});
+    this.stBuurtLaad(c);
     const zet = (sleutel, d) => { if (this._gmTeller.actueel(tok)) this.setState(prev => ({gm: Object.assign({}, prev.gm, {kaarten: Object.assign({}, prev.gm.kaarten, {[sleutel]: d})})})); };
     const u = G.risicoUrls(c.code), au = c.adres ? G.adresRisicoUrls(c.lat, c.lon) : null;
     const urls = [u.risques, G.proxyUrl("catnat", {code:c.code}), G.proxyUrl("radon", {code:c.code}), u.sismique].concat(au ? [au.rga, au.azi, au.tri, au.mvt, au.cavites, au.sismique] : []);
@@ -6878,6 +7110,211 @@ class Component extends DCLogic {
         links:[link(G.arcepUrl(c.lat, c.lon), "Glasvezel en internet, officiële kaart (ARCEP) ↗"), link(L.arcepMobiel, "Mobiel bereik, officiële kaart (ARCEP) ↗")], bron:"Bron: ARCEP"})
     ];
   }
+  // ---- Te doen in de buurt (kaart in Chez moi) en In je streek (scherm). Pure logica: streek-lib.js; bron: tussenlaag api/streek.js (DATAtourisme).
+  // Alles anoniem en alleen in het geheugen. Valt de bron uit of ontbreekt de sleutel (503), dan verdwijnt de kaart stil en toont het scherm
+  // een eerlijke melding; de rest van Chez moi werkt gewoon.
+  stFetch(url){
+    return new Promise(klaar => {
+      let ctl = null, t = null;
+      try { ctl = new AbortController(); t = setTimeout(() => ctl.abort(), 10000); } catch(e){ ctl = null; }
+      fetch(url, ctl ? {credentials:"omit", signal: ctl.signal} : {credentials:"omit"})
+        .then(r => r.json().then(d => ({status:r.status, data:d})).catch(() => ({status:r.status, data:null})))
+        .catch(() => null).then(x => { if (t) clearTimeout(t); klaar(x); });
+    });
+  }
+  stLees(x){ const S = window.IfStreek; return S && x && x.status === 200 ? S.leesAntwoord(x.data) : null; }
+  stBuurtLaad(c){
+    const S = window.IfStreek, Nv = window.IfNav;
+    const ok = !!S && !!Nv && !!c && typeof c.lat === "number" && typeof c.lon === "number" && isFinite(c.lat) && isFinite(c.lon);
+    const url = ok ? S.aanvraagUrl({lat:String(S.rond2(c.lat)), lon:String(S.rond2(c.lon)), r:"20", dagen:"30"}) : "";
+    if (!url) { this.setState({stBuurt:{sleutel:"", status:"", items:[]}}); return; }
+    this._stBC = this._stBC || {};
+    const hit = this._stBC[url], basis = {sleutel:url, lat:c.lat, lon:c.lon, dep:S.depOk(c.dep)};
+    if (hit && Date.now() - hit.t < 30 * 60 * 1000) { this.setState({stBuurt:Object.assign({}, basis, {status:"klaar", items:hit.items})}); return; }
+    const tok = (this._stBT = this._stBT || Nv.maakTeller()).volgende();
+    this.setState({stBuurt:Object.assign({}, basis, {status:"laden", items:[]})});
+    this.stFetch(url).then(x => {
+      if (!this._stBT.actueel(tok)) return;
+      const l = this.stLees(x);
+      if (l) this._stBC[url] = {t:Date.now(), items:l.items};
+      this.setState({stBuurt:Object.assign({}, basis, {status: l ? "klaar" : "fout", items: l ? l.items : []})});
+    });
+  }
+  // Scherm openen. Het departement is dat van de gekozen gemeente in Chez moi, anders dat van de opgeslagen postcode; zonder beide opent het blad.
+  stOpen(van, opt){
+    const S = window.IfStreek, G = window.IfGem;
+    if (!S) return;
+    opt = opt || {};
+    const st = this.state, gm = st.gm || {}, c = gm.gemeente;
+    let origin = st.stOrigin;
+    if (c && typeof c.lat === "number" && typeof c.lon === "number") {
+      const pc = G && G.postcodeOk(gm.zocht) ? gm.zocht : (G && G.postcodeOk(gm.pc) ? gm.pc : "");
+      origin = {lat:c.lat, lon:c.lon, pc, plaats:c.nom, dep:S.depOk(c.dep)};
+    }
+    const dep = (origin && origin.dep) || S.depVoorPostcode(st.postcode) || st.stDep || "";
+    this.setState({screen:"streek", menu:false, q:"", copied:null, tool:null, from:van || "hub", stOrigin:origin || null, stDep:dep, stGroep:"alles", stItem:opt.item ? opt.item.id : null,
+      stExtra:opt.item ? [opt.item] : [], stBlad:!dep, stBladQ:"", stBladPl:[], stBladStatus:"", stVoorOpen:false, stDeelMld:null});
+    if (!origin) this.stOriginLaad();
+    if (dep) this.stLaad(false, dep);
+  }
+  // Geen gekozen gemeente maar wel een postcode: middelpunt en departement via dezelfde bron als Chez moi.
+  stOriginLaad(){
+    const G = window.IfGem, pc = this.state.postcode;
+    if (!G || !G.postcodeOk(pc)) return;
+    this.gmHaal(G.communesUrl(pc), {herhaal:false}).then(d => {
+      const l = d ? G.leesCommunes(d) : [];
+      if (!l.length || this.state.screen !== "streek" || this.state.stOrigin) return;
+      const c = l[0], S = window.IfStreek;
+      this.setState({stOrigin:{lat:c.lat, lon:c.lon, pc, plaats:c.nom, dep:S.depOk(c.dep)}, ...(this.state.stDep ? {} : {stDep:S.depOk(c.dep), stBlad:false})}, () => { if (!this.state.stItems.length && this.state.stDep && this.state.stStatus !== "laden") this.stLaad(false); });
+    });
+  }
+  stLaad(forceer, depNu){
+    const S = window.IfStreek, Nv = window.IfNav, dep = depNu || this.state.stDep;
+    const url = S && dep ? S.aanvraagUrl({dep, dagen:"30"}) : "";
+    if (!url || !Nv) { if (S && dep) this.setState({stStatus:"fout"}); return; }
+    this._stC = this._stC || {};
+    const hit = this._stC[url];
+    if (!forceer && hit && Date.now() - hit.t < 30 * 60 * 1000) { this.setState({stStatus:"klaar", stItems:hit.items, stOnv:hit.onv}); return; }
+    const tok = (this._stT = this._stT || Nv.maakTeller()).volgende();
+    this.setState({stStatus:"laden", stItems:[], stOnv:false});
+    this.stFetch(url).then(x => {
+      if (!this._stT.actueel(tok)) return;
+      const l = this.stLees(x);
+      if (!l) return this.setState({stStatus:"fout"});
+      this._stC[url] = {t:Date.now(), items:l.items, onv:l.onvolledig};
+      this.setState({stStatus:"klaar", stItems:l.items, stOnv:l.onvolledig});
+    });
+  }
+  stKiesDep(nr){
+    this.setState({stDep:nr, stBlad:false, stBladQ:"", stBladPl:[], stGroep:"alles", stItem:null, stVoorOpen:false}, () => this.stLaad(false));
+  }
+  stKiesPlaats(p){
+    const S = window.IfStreek, dep = S.depOk(p.dep);
+    this.setState({stOrigin:{lat:p.lat, lon:p.lon, pc:p.pc, plaats:p.nom, dep}, stDep:dep || this.state.stDep, stBlad:false, stBladQ:"", stBladPl:[], stGroep:"alles", stItem:null, stVoorOpen:false}, () => this.stLaad(false));
+  }
+  stBladZoek(v){
+    this.setState({stBladQ:v, stBladStatus:""});
+    clearTimeout(this._stBZ);
+    const t = String(v || "").trim();
+    if (t.length < 3 || /^\d+$/.test(t)) { this.setState({stBladPl:[]}); return; }
+    const tok = (this._stBZT = this._stBZT || window.IfNav.maakTeller()).volgende();
+    this._stBZ = setTimeout(() => {
+      this.setState({stBladStatus:"Plaatsen zoeken..."});
+      this.gmHaal("https://geo.api.gouv.fr/communes?nom=" + encodeURIComponent(t) + "&fields=nom,code,codeDepartement,centre,codesPostaux&boost=population&limit=5", {herhaal:false}).then(d => {
+        if (!this._stBZT.actueel(tok)) return;
+        const S = window.IfStreek;
+        const l = (Array.isArray(d) ? d : []).map(c => {
+          const co = c && c.centre && Array.isArray(c.centre.coordinates) ? c.centre.coordinates : [];
+          const dep = S.depOk(c && c.codeDepartement);
+          return c && typeof c.nom === "string" && dep && typeof co[1] === "number" && typeof co[0] === "number"
+            ? {nom:c.nom, dep, lat:co[1], lon:co[0], pc:(Array.isArray(c.codesPostaux) && /^\d{5}$/.test(c.codesPostaux[0]) ? c.codesPostaux[0] : "")} : null;
+        }).filter(Boolean);
+        this.setState({stBladPl:l, stBladStatus: d === null ? "Plaatsen zoeken lukt nu niet. Je kunt wel een departement kiezen." : ""});
+      });
+    }, 350);
+  }
+  stItemOpen(id){ this._stY = this._scrNow || 0; this.setState({stItem:id, stDeelMld:null}); }
+  stItemSluit(){ this.setState({stItem:null}); this.histScroll && this._stY && setTimeout(() => this.histScroll(0, false), 0); const y = this._stY || 0; setTimeout(() => { const e = document.getElementById("ifm-scroll"); if (e) e.scrollTop = y; }, 30); }
+  stVals(){
+    const st = this.state, S = window.IfStreek, is = st.screen === "streek" && !!S;
+    const cat = st.cat || {}, deps = cat.departementen || {}, buren = (cat.streek || {}).buren || {};
+    const vandaag = S ? S.vandaagParijs(new Date()) : "";
+    const origin = st.stOrigin, dep = st.stDep || "";
+    const depTxt = S ? S.depLabel(deps, dep) : "";
+    const leeg = {};
+    // ---- kaart in Chez moi
+    const bu = st.stBuurt || {}, gm = st.gm || {};
+    let kaart = null;
+    if (S && st.screen === "gemeente" && gm.gemeente && bu.status === "klaar" && bu.items && bu.items.length) kaart = S.weekendKaart(S.metAfstand(bu.items, {lat:bu.lat, lon:bu.lon}), vandaag, 3);
+    const kaartRij = (it, dag) => ({
+      titel:it.titel, meta:[it.kort, dag, it.gemeente].filter(Boolean).join(" · "), heeftKm:it.km !== null && it.km !== undefined, km:S.afstandTekst(it.km), beeld:S.beeldUrl(it.soort),
+      label:it.titel + ", " + it.kort + ", " + dag + (it.gemeente ? ", " + it.gemeente : "") + (it.km !== null && it.km !== undefined ? ", " + S.afstandTekst(it.km) : ""),
+      stijl:"display:flex;align-items:center;gap:12px;width:100%;min-height:62px;padding:9px 0;box-sizing:border-box;border:0;border-top:1px solid rgba(21,24,26,.08);background:none;text-align:left;cursor:pointer;font-family:inherit",
+      open: () => this.stOpen("gemeente", {item:it})
+    });
+    const kaartRijen = kaart ? (kaart.rijen.length ? kaart.rijen.map(r => kaartRij(r.item, r.dag)) : (kaart.volgende ? [kaartRij(kaart.volgende.item, kaart.volgende.dag)] : [])) : [];
+    if (kaartRijen.length) kaartRijen[0].stijl = kaartRijen[0].stijl.replace("border-top:1px solid rgba(21,24,26,.08);", "");
+    const kaartVals = {
+      stKaartToon: !!kaart && kaartRijen.length > 0, stKaartLeeg: !!kaart && kaart.rijen.length === 0, stKaartHeeftSub: !!kaart && kaart.rijen.length > 0,
+      stKaartLeegTekst: S ? S.T.kaartLeeg(gm.gemeente ? gm.gemeente.nom : "") : "", stKaartRijen: kaartRijen, stKaartAlles: () => this.stOpen("gemeente")
+    };
+    if (!S) return Object.assign({isStreek:false, stLijstScherm:false, stItemScherm:false, stBladOpen:false}, kaartVals);
+    // ---- lijst
+    const klaar = st.stStatus === "klaar";
+    const alle = S.metAfstand(st.stItems || [], origin);
+    const gef = S.filterGroep(alle, st.stGroep);
+    const ind = klaar ? S.indeling(gef, vandaag, 30) : null;
+    const indAlle = klaar && st.stGroep !== "alles" ? S.indeling(alle, vandaag, 30) : ind;
+    const rij = r => {
+      const it = r.item, k = S.KLEUR[S.groepVan(it.soort)] || S.KLEUR.feest;
+      const tijd = [r.tijd, r.tot ? "tot en met " + S.dagNaam(r.tot, false) : ""].filter(Boolean).join(", ");
+      const meta = [it.gemeente, tijd, it.prijs].filter(Boolean).join(" · ");
+      return {titel:it.titel, soort:it.kort, soortStijl:"display:block;font:700 12px Mulish;letter-spacing:.02em;color:" + k.kleur, meta, heeftKm:it.km !== null && it.km !== undefined, km:S.afstandTekst(it.km),
+        beeld:S.beeldUrl(it.soort), label:it.titel + ", " + it.kort + (meta ? ", " + meta : ""), open: () => this.stItemOpen(it.id)};
+    };
+    const dagen = g => (g || []).map(d => ({kop:d.kop, rijen:d.rijen.map(rij)}));
+    const chipStijl = on => "display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 14px;box-sizing:border-box;border-radius:22px;border:1px solid " + (on ? "rgba(128,0,0,.35)" : "rgba(21,24,26,.14)") + ";background:" + (on ? "rgba(128,0,0,.08)" : "#fff") + ";color:" + (on ? "#800000" : "#15181A") + ";font:600 14px Mulish;white-space:nowrap;cursor:pointer;font-family:inherit";
+    const chips = S.CHIPS.map(([id, naam]) => ({label:naam, actief:st.stGroep === id, stijl:chipStijl(st.stGroep === id), dot:id !== "alles",
+      dotStijl:"width:9px;height:9px;border-radius:50%;flex:none;background:" + (S.KLEUR[id] ? S.KLEUR[id].kleur : "#800000"), klik: () => this.setState({stGroep:id, stVoorOpen:false})}));
+    const weekendLeeg = klaar && ind.weekend.length === 0;
+    const welVerder = klaar && (ind.volgende.length > 0 || ind.later.length > 0);
+    const buurNamen = S.buurDeps(buren, dep).map(n => S.depNaam(deps, n)).filter(Boolean);
+    const groepNaam = st.stGroep !== "alles" ? S.GROEPNAAM[st.stGroep] : "";
+    const uitwegen = [];
+    if (weekendLeeg) {
+      if (st.stGroep !== "alles" && indAlle && indAlle.weekend.length) uitwegen.push({titel:"Toon alle soorten dit weekend", sub:(indAlle.weekendAantal === 1 ? "1 evenement" : indAlle.weekendAantal + " evenementen") + " in " + depTxt, klik: () => this.setState({stGroep:"alles"})});
+      if (welVerder) uitwegen.push({titel:"Kijk verder vooruit", sub:(groepNaam || "Evenementen") + " in de komende vier weken", klik: () => { const e = document.getElementById("st-volgende") || document.getElementById("st-later"); if (e) e.scrollIntoView({block:"start", behavior:"smooth"}); }});
+      if (buurNamen.length) uitwegen.push({titel:"Kijk ook in de buurdepartementen", sub:buurNamen.join(", "), klik: () => this.setState({stBlad:true})});
+    }
+    const stGeenDep = is && !dep;
+    // ---- evenement
+    const it = is && st.stItem ? (alle.find(i => i.id === st.stItem) || S.metAfstand(st.stExtra || [], origin).find(i => i.id === st.stItem) || null) : null;
+    const g = it ? S.groepVan(it.soort) : "feest", kl = S.KLEUR[g] || S.KLEUR.feest;
+    const afst = it && it.km !== null && it.km !== undefined && origin ? S.afstandTekst(it.km) + " van " + [origin.pc, origin.plaats].filter(Boolean).join(" ") + ", hemelsbreed" : "";
+    const bevat = it ? (it.adres || it.gemeente) : "";
+    const alineas = it && it.beschrijving ? it.beschrijving.split(/\n+/).filter(Boolean).map(t => ({t})) : [];
+    // ---- blad: departement kiezen
+    const q = String(st.stBladQ || "").trim();
+    const depRij = (nr, sub) => ({titel:S.depLabel(deps, nr), sub:sub || "", actief:nr === dep, klik: () => this.stKiesDep(nr),
+      stijl:"display:flex;align-items:center;gap:10px;width:100%;min-height:56px;padding:8px 14px;box-sizing:border-box;border:0;border-top:1px solid rgba(21,24,26,.08);background:" + (nr === dep ? "rgba(128,0,0,.06)" : "#fff") + ";text-align:left;cursor:pointer;font-family:inherit"});
+    const eigen = origin && origin.dep ? origin.dep : "";
+    const eigenNaam = S.depNaam(deps, eigen);
+    const burenLijst = []; if (eigen && eigenNaam) burenLijst.push(depRij(eigen, "je eigen departement" + (origin.pc ? ", " + origin.pc + " " + (origin.plaats || "") : "")));
+    S.buurDeps(buren, eigen || dep).forEach(n => { if (S.depNaam(deps, n) && n !== eigen) burenLijst.push(depRij(n, "grenst aan " + (S.depNaam(deps, eigen || dep) || "je departement"))); });
+    const alleLijst = S.alleDeps(deps).map(n => { const r = depRij(n, ""); return {titel:S.depLabel(deps, n), actief:r.actief, klik:r.klik, stijl:r.stijl.replace("min-height:56px", "min-height:48px")}; });
+    const zoekRijen = q ? S.zoekDeps(deps, q).slice(0, 8).map(n => depRij(n, "")).concat((st.stBladPl || []).map(p => ({titel:p.nom + " (" + p.dep + ")", sub:"afstanden vanaf " + (p.pc ? p.pc + " " : "") + p.nom, klik: () => this.stKiesPlaats(p)}))) : [];
+    return Object.assign({
+      isStreek:true, stLijstScherm:!st.stItem, stItemScherm:!!st.stItem,
+      stPlaatsTitel: depTxt || "Kies een departement", stPlaatsSub: origin && (origin.pc || origin.plaats) ? "afstand vanaf " + [origin.pc, origin.plaats].filter(Boolean).join(" ") : (depTxt ? "afstanden verschijnen als je je postcode instelt" : ""),
+      stWijzig: () => this.setState({stBlad:true}), stGeenDep,
+      stLaadt: is && !stGeenDep && st.stStatus === "laden", stFout: is && !stGeenDep && st.stStatus === "fout", stKlaar: is && !stGeenDep && klaar,
+      stOpnieuw: () => this.stLaad(true), stSiteUrl: "https://www.france.fr/nl/", 
+      stChips: chips,
+      stHeeftVoor: !!ind && ind.voor.length > 0, stVoorOpen: !!st.stVoorOpen, stVoorLabel: ind ? ind.voorKop + " · " + ind.voorAantal : "", stVoorPijl: st.stVoorOpen ? "▴" : "▾",
+      stVoorToggle: () => this.setState({stVoorOpen:!this.state.stVoorOpen}), stVoorDagen: ind ? dagen(ind.voor) : [],
+      stWeekendDagen: ind ? dagen(ind.weekend) : [], stWeekendLeeg: weekendLeeg,
+      stLeegKop: weekendLeeg ? "In " + depTxt + " staat dit weekend niets" + (groepNaam ? " bij " + groepNaam : "") + "." : "", stUitwegen: uitwegen,
+      stHeeftVolgende: !!ind && ind.volgende.length > 0, stVolgendeDagen: ind ? dagen(ind.volgende) : [], stHeeftLater: !!ind && ind.later.length > 0, stLaterDagen: ind ? dagen(ind.later) : [],
+      stBronVoet: "Gegevens van de offices de tourisme via DATAtourisme. Bij elk evenement staan het office en de datum van bijwerking." + (st.stOnv ? " Bij een grote agenda is niet alles opgehaald." : ""),
+      siWeg: !!st.stItem && !it && (klaar || st.stStatus === "fout"), siKlaar: !!it, siTerug: () => this.stItemSluit(),
+      siBeeld: it ? S.beeldUrl(it.soort) : "", siChipTekst: it ? S.GROEPNAAM[g] + " · " + it.typeLabel : "", siDotStijl: "width:8px;height:8px;border-radius:50%;background:" + kl.kleur,
+      siChipStijl: "display:inline-flex;align-items:center;gap:7px;padding:4px 10px;border-radius:999px;font:700 12.5px Mulish;background:" + kl.tint + ";color:" + kl.kleur,
+      siTitel: it ? it.titel : "", siWanneer: it ? S.wanneerTekst(it) : "", siLater: !!it && S.latereTekst(it) !== "", siLaterTekst: it ? S.latereTekst(it) : "",
+      siHeeftWaar: !!bevat, siAdres: it ? [it.adres || it.gemeente].filter(Boolean).join("") : "", siHeeftAfstand: !!afst, siAfstand: afst,
+      siHeeftKaart: !!it && S.kaartUrl(it) !== "", siKaartUrl: it ? S.kaartUrl(it) : "", siHeeftPrijs: !!it && !!it.prijs, siPrijs: it ? it.prijs : "",
+      siHeeftBeschrijving: alineas.length > 0, siAlineas: alineas, siHeeftOrg: !!it && (!!it.producent || !!it.website || !!it.telefoon), siOrg: it ? (it.producent || "Organisator") : "",
+      siHeeftSite: !!it && !!it.website, siSite: it ? it.website : "", siHeeftTel: !!it && !!it.telefoon, siTel: it ? it.telefoon : "", siTelHref: it && it.telefoon ? "tel:" + it.telefoon.replace(/[^+0-9]/g, "") : "",
+      siBron: it ? S.bronTekst(it) : "",
+      siForum: () => { const L = window.IfArtikel; if (it && L) this.forumStart(L.forumTekst(it.titel, S.wanneerTekst(it) + (it.gemeente ? ", " + it.gemeente : ""), APP_URL + "/#/streek")); },
+      siDeel: () => { if (it) this.deelStuk("st:" + it.id, it.titel + ", " + S.wanneerTekst(it), APP_URL + "/#/streek"); },
+      siDeelMld: it && st.deelMld && st.deelMld.k === "st:" + it.id ? st.deelMld.t : "",
+      stBladOpen: is && !!st.stBlad, stBladSluit: () => { if (this.state.stDep) this.setState({stBlad:false}); else this.terugKnop(); },
+      stBladQ: st.stBladQ || "", stBladOnQ: e => this.stBladZoek(e && e.target ? e.target.value : ""), stBladHeeftQ: q.length > 0, stBladGeenQ: q.length === 0,
+      stBladStatus: st.stBladStatus || (q.length > 0 && zoekRijen.length === 0 ? "Niets gevonden. Probeer een departement, een nummer of een plaats." : ""),
+      stZoekRijen: zoekRijen, stHeeftBuren: burenLijst.length > 0, stBuren: burenLijst, stAlle: alleLijst, stAlleKop: "ALLE " + alleLijst.length + " DEPARTEMENTEN"
+    }, kaartVals, leeg);
+  }
+
   gmVals(){
     const st = this.state, G = window.IfGem, gm = st.gm, c = gm.gemeente, zoekOk = String(gm.pc || "").trim().length >= 4;
     const gmNgPc = G && G.postcodeOk(gm.pc) ? gm.pc : (G && G.postcodeOk(gm.zocht) ? gm.zocht : "");
@@ -8051,6 +8488,7 @@ class Component extends DCLogic {
     if (doel.soort === "thema") { const t = this.themaList().find(x => x.id === doel.waarde); if (t) { this.openThema(t); this.setState({from:"zoek"}); } return; }
     switch (doel.waarde) {
       case "gemeente": this.gmOpen("zoek"); break;
+      case "streek": this.stOpen("zoek"); break;
       case "hygiene": this.hyOpen(); this.setState({from:"zoek"}); break;
       case "meldingen": this.mdOpen("zoek"); break;
       case "infofr": this.ifOpen(); this.setState({from:"zoek"}); break;
@@ -8229,6 +8667,7 @@ class Component extends DCLogic {
     if (s === "kalender") return this.kalOpen(this.vindModule("kalender"), "hub");
     if (s === "infofr") return this.ifOpen();
     if (s === "gemeente") return this.gmOpen("hub");
+    if (s === "streek") return this.stOpen("hub");
     if (s === "brief") return this.brOpen(this.vindModule("briefuitleg"), "hub");
     if (s === "tekoop") { this.setState({screen:"tekoop", menu:false, q:"", copied:null, tool:this.vindModule("tekoop"), from:"hub", tkToon:(window.IfAdv ? window.IfAdv.STAP : 20)}); return this.tkLaad(); }
     this.setState({screen:s, menu:false, q:qStart || "", copied:null, tool:null, muur:false, pcGewist:null, plVan:false, ...(s === "zoek" ? {skOnd:"", skVraag:""} : {}), ...(s === "mod" || s === "categorieen" ? {from:"hub"} : {}), ...(s === "nieuws" ? {nwTegel:null, nwTerug:null} : {})});
@@ -8915,7 +9354,7 @@ class Component extends DCLogic {
     (((this.state.cat || {}).gemeenteZoek || {}).onderwerpen || []).forEach(o => {
       if (woorden.every(w => norm(o.woorden + " " + o.titel).includes(w)))
         out.push({kind:"GEMEENTE", fr:o.titel, nl:o.regel || "", where:"Chez moi · op basis van je postcode",
-          open:() => { this.setState({q:""}); this.gmOpen("zoek"); }});
+          open:() => { this.setState({q:""}); if (o.scherm === "streek") this.stOpen("zoek"); else this.gmOpen("zoek"); }});
     });
     // Nedergids: eigen vindpagina's (registers, adressenboek, websites overheden) staan niet in een module.
     (((this.state.cat || {}).nedergidsLinks) || []).forEach(l => {
@@ -9167,9 +9606,9 @@ class Component extends DCLogic {
     const hubSub = HubLib.postcodeOk(pc) ? "Departement " + depCode + (st.plaats ? ", " + st.plaats : "") : "Kennis en ervaring dans la poche";
     const nieuwe = st.posts.filter(p => st.lastVisit && (p.laatsteReactie || p.datum) > st.lastVisit).length;
 
-    const titles = {categorieen:"De kern", gemeente:"Chez moi", hygiene:"Hygiënecontroles", artikel:"Artikel", hub:"InfoPoche", aitools:"AI-tools", mod:"Alle modules", over:"Over ons", keuze:"Mijn modules", nedergids:"Nedergids", vastgoed:"Een huis kopen", zorg:"Ouder worden & zorg", gezondheid:"Gezondheid", ruyter:"De Ruyter", zoek:"Zoeken", gem:"Forum", nieuws:"Nieuws", lamaison:"La Maison", ondernemen:"Ondernemen", energie:"Energie & verwarming", piramide:"Kennispiramide", draad:"Discussie", sponsors:"Onze sponsors", werkwijze:"Zo werken wij", meldingen:"Meldingen", tekoop:"Te koop in Frankrijk", klusarchief:"Klusarchief", kalender:"Kalender Frankrijk", brief:"Brief uitleggen", infofr:"Infofrankrijk", linklijst: st.tool ? st.tool.naam : "Lijst",
+    const titles = {categorieen:"De kern", gemeente:"Chez moi", hygiene:"Hygiënecontroles", artikel:"Artikel", hub:"InfoPoche", aitools:"AI-tools", mod:"Alle modules", over:"Over ons", keuze:"Mijn modules", nedergids:"Nedergids", vastgoed:"Een huis kopen", zorg:"Ouder worden & zorg", gezondheid:"Gezondheid", ruyter:"De Ruyter", zoek:"Zoeken", gem:"Forum", nieuws:"Nieuws", lamaison:"La Maison", ondernemen:"Ondernemen", energie:"Energie & verwarming", piramide:"Kennispiramide", draad:"Discussie", sponsors:"Onze sponsors", werkwijze:"Zo werken wij", meldingen:"Meldingen", tekoop:"Te koop in Frankrijk", klusarchief:"Klusarchief", kalender:"Kalender Frankrijk", streek:"In je streek", brief:"Brief uitleggen", infofr:"Infofrankrijk", linklijst: st.tool ? st.tool.naam : "Lijst",
       tool: st.tool ? st.tool.naam : "Module", acc:"Profiel"};
-    const subs = {categorieen:"Onderwerpen en tools", artikel:"Van Infofrankrijk", regio:HubLib.regioLabel(pc, st.plaats), aitools:"wat echt AI gebruikt", lamaison:"Wonen", ondernemen:"Een route in vier stappen", hub:hubSub, werkwijze:"Hoe wij cijfers controleren", sponsors:"Communities Abroad", meldingen:"Herinneringen uit Kalender Frankrijk", tekoop:"Wonen", klusarchief:"Wonen", kalender:"", brief:"AI-tools", linklijst: st.tool ? this.themaVan(st.tool) : "",
+    const subs = {categorieen:"Onderwerpen en tools", artikel:"Van Infofrankrijk", regio:HubLib.regioLabel(pc, st.plaats), aitools:"wat echt AI gebruikt", lamaison:"Wonen", ondernemen:"Een route in vier stappen", hub:hubSub, werkwijze:"Hoe wij cijfers controleren", sponsors:"Communities Abroad", meldingen:"Herinneringen uit Kalender Frankrijk", tekoop:"Wonen", klusarchief:"Wonen", kalender:"", streek: st.stItem ? "" : "Brocantes, markten en feesten", brief:"AI-tools", linklijst: st.tool ? this.themaVan(st.tool) : "",
       mod:this.mods().length + " modules",
       over:"Profiel",
       vastgoed:"Wonen · termijnen nagelezen op Légifrance",
@@ -9229,6 +9668,7 @@ class Component extends DCLogic {
       ...this.tkVals(),
       ...this.hyVals(),
       ...this.gmVals(),
+      ...this.stVals(),
       ...this.fbVals(),
       ...this.llVals(),
       ...this.kaVals(),

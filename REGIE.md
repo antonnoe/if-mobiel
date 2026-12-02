@@ -287,3 +287,4 @@ Besluiten van Anton uit de opdracht (niet van afwijken):
 7. Feedbackformulier: optioneel e-mailveld, nooit verplicht.
 
 Stand per punt: alle zeven klaar en live gecontroleerd, inclusief punt 7 (de Supabase-kolom `email` en de Edge Function infopoche-feedback, die aanvankelijk niet bereikbaar was en later in dezelfde sessie alsnog is uitgevoerd en getest). Techniek: zie CLAUDE.md, de secties van 13-11-2026. Tests: `tests/stand.test.mjs`, `tests/zoeken-laag1.test.mjs`, `tests/zoeken-laag2.test.mjs`, `tests/delen.test.mjs`, `tests/installatie.test.mjs`, `tests/feedback-email.test.mjs`, en de déchèteries-tests in `tests/gemeente.test.mjs`.
+- 02-12-2026: Te doen in de buurt (kaart in Chez moi) en In je streek (scherm streek) uit DATAtourisme via api/streek.js; sleutel alleen in Vercel-env DATATOURISME_API_KEY; fixture nagemaakt, nog niet met echte data getest. Zie CLAUDE.md.
