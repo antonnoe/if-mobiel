@@ -49,7 +49,7 @@
     terug: "Terug naar de lijst",
     forum: "Bespreek op het forum",
     verBronVoet: " Evenementen van Nederlandse verenigingen komen uit de verenigingenkalender van Nederlanders.fr.",
-    verPlaatsOnbekend: "Plaats niet vermeld",
+    verPlaatsOnbekend: "Vraag de precieze plek na bij de vereniging",
     verBron: function (naam) { return "Bron: agenda van " + naam + ", via de verenigingenkalender van Nederlanders.fr. Ga je erheen, kijk dan vlak ervoor nog even bij de vereniging."; },
     verRegio: function (afk) { return "in de regio van " + afk; },
     verAgenda: function (afk) { return "Naar de agenda van " + afk + " \u2197"; },
