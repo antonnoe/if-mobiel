@@ -108,7 +108,7 @@
   var CULTUUR_UIT_UITSLUIT = ["exposition", "expo", "vernissage", "spectacle", "theatre", "cinema", "cine", "projection", "conference", "lecture", "conte", "dedicace"];
   var FEEST_SOMS = ["TraditionalCelebration", "LocalAnimation"];
   var FEEST_SOMS_LABELS = ["Traditioneel feest", "Dorpsfeest of animatie"];
-  function normTitel(s) { s = String(s || "").toLowerCase(); try { s = s.normalize("NFD").replace(/[\u0300-\u036f]/g, ""); } catch (e) {} return " " + s.replace(/[^a-z0-9]+/g, " ").trim(); }
+  function normTitel(s) { s = String(s || "").toLowerCase().replace(/\u0153/g, "oe").replace(/\u00e6/g, "ae"); try { s = s.normalize("NFD").replace(/[\u0300-\u036f]/g, ""); } catch (e) {} return " " + s.replace(/[^a-z0-9]+/g, " ").trim(); }
   // Woord in een genormaliseerde titel: op woordbegin; een trefwoord dat op $ eindigt moet een heel woord zijn (bal$ matcht niet balade of ballet).
   function woordMatch(n, kw) {
     var heel = kw.charAt(kw.length - 1) === "$", w = heel ? kw.slice(0, -1) : kw, i = n.indexOf(" " + w);
@@ -254,6 +254,8 @@
   function hash(s) { var h = 2166136261; s = String(s); for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return h >>> 0; }
   function beeldPad(id) { return "icons/streek/" + id + ".svg"; }
   function beeldTerugval(soort) { return { id: BEELD[soort] || BEELD.feest, naam: "", url: beeldUrl(soort), trefwoord: false }; }
+  var STRAAT = /^\s*(?:\d+\s*(?:bis|ter)?\s+)?(?:rue|avenue|av\.?|boulevard|bd|place|passage|quai|impasse|square|cour|all[ée]e|chemin|route|villa|cit[ée]|port|pont|esplanade|parvis|voie|sentier|straat|laan|weg|plein)\b/i;
+  function plaatsDelen(it) { return tekst(it.adres).split(",").filter(function (d) { return !STRAAT.test(d); }).join(" "); }
   function beeldKies(it, beelden, vorige) {
     if (!it || !Array.isArray(beelden) || !beelden.length) return beeldTerugval(it && it.soort);
     var n = normTitel(it.titel), beste = 0, kand = [], i, j;
@@ -265,6 +267,19 @@
         if (!woordMatch(n, kw)) continue;
         var sc = kw.length; if (sc > beste) { beste = sc; kand = [b]; } else if (sc === beste && kand.indexOf(b) < 0) kand.push(b);
       }
+    }
+    // Plaats (zwakste treffer, alleen als de titel niets raakt): veld `plaats` met woorden, met dezelfde soort-prefix; straatnamen (rue du Temple) tellen niet mee.
+    if (!kand.length) {
+      var pn = normTitel(plaatsDelen(it)), pb = null;
+      for (i = 0; i < beelden.length && !pb; i++) {
+        var pw = Array.isArray(beelden[i].plaats) ? beelden[i].plaats : [];
+        for (j = 0; j < pw.length; j++) {
+          var pk = String(pw[j]), pp = pk.indexOf(":");
+          if (pp > 0) { if (pk.slice(0, pp) !== it.soort) continue; pk = pk.slice(pp + 1); }
+          if (woordMatch(pn, pk)) { pb = beelden[i]; break; }
+        }
+      }
+      if (pb) kand = [pb];
     }
     var gekozen = null, tw = false, h = hash(it.id);
     if (kand.length) { kand.sort(function (a, c) { return a.id < c.id ? -1 : 1; }); gekozen = kand[h % kand.length]; tw = true; }
