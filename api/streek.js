@@ -10,7 +10,9 @@ const UA = "Infopoche/1.0 (+https://infopoche.fr)";
 const BUDGET = 8500;     // totale tijd per aanvraag, ruim binnen de 10 seconden van Vercel
 const POGING = 4000;     // maximale tijd per poging
 const POGINGEN = 3;      // per pagina en variant, bij een tijdelijke fout (netwerk, 5xx, 429)
-const MAX_PAGINA = 10;   // plafond: 1000 evenementen per aanvraag (met Cultuur had dep 24 acht pagina's; bij meer dan het plafond is onvolledig waar)
+const MAX_PAGINA = 5;    // plafond: 500 evenementen per aanvraag, verdeeld over twee vensters (zie haalAlles)
+const NABIJ_DAGEN = 14;  // het nabije venster: vandaag tot en met vandaag + 14 dagen, krijgt eerst en voor het grootste deel van het paginabudget
+const NABIJ_PAGINA = 4;  // hooguit zoveel van de MAX_PAGINA pagina's voor het nabije venster; er blijft minstens een over voor het verdere venster
 const CACHE = "public, max-age=1800, s-maxage=21600, stale-while-revalidate=604800";
 const GEEN_CACHE = "no-store";
 
@@ -39,26 +41,48 @@ function maak(haal, omgeving) {
     return { fout: laatste ? String(laatste.message || laatste) : "tijd op" };
   }
 
+  // Twee vensters: eerst het nabije (vandaag tot en met +14 dagen) met eigen paginabudget, daarna de rest van de periode met wat er over is. De bron
+  // geeft bij een grote agenda niet alles in het plafond; zo ontbreekt dan nooit iets van de komende dagen. Eén lijst (dubbelen vallen weg in maakItems).
+  // onvolledig = het nabije venster kwam niet volledig binnen; verderOnvolledig = alleen het verdere venster niet.
   async function haalAlles(v, ven, deadline) {
+    const grens = S.plusDagen(ven.van, NABIJ_DAGEN);
+    const nabij = { van: ven.van, tot: ven.tot < grens ? ven.tot : grens };
+    const verder = ven.tot > grens ? { van: S.plusDagen(grens, 1), tot: ven.tot } : null;
     const varianten = 3;
     let eerste = null, gekozen = -1;
     for (let k = 0; k < varianten; k++) {
-      const r = await pagina(S.upstreamUrls(v, ven, 1)[k], deadline);
+      const r = await pagina(S.upstreamUrls(v, nabij, 1)[k], deadline);
       if (r.ok) { eerste = r.json; gekozen = k; break; }
       if (r.variant) continue; // het formaat van de aanvraag werd geweigerd: een eenvoudiger variant
       throw new Error(r.fatal ? "sleutel " + r.status : r.fout || "bron");
     }
     if (!eerste) throw new Error("geen variant");
+    const totN = Math.max(1, parseInt((eerste.meta || {}).total_pages, 10) || 1);
+    const tN = Math.min(totN, NABIJ_PAGINA);
     let objecten = eerste.objects.slice();
-    const meta = eerste.meta || {};
-    const totaal = Math.max(1, parseInt(meta.total_pages, 10) || 1);
-    const tot = Math.min(totaal, MAX_PAGINA);
-    let onvolledig = totaal > MAX_PAGINA;
-    if (tot > 1) {
-      const rest = await Promise.all(Array.from({ length: tot - 1 }, (_, i) => pagina(S.upstreamUrls(v, ven, i + 2)[gekozen], deadline)));
-      rest.forEach(r => { if (r.ok) objecten = objecten.concat(r.json.objects); else onvolledig = true; });
+    let onvolledig = totN > tN, verderOnvolledig = false, paginas = tN, totaalPaginas = totN;
+    // rest van het nabije venster en de eerste pagina van het verdere venster tegelijk
+    const taken = [];
+    for (let i = 2; i <= tN; i++) taken.push(pagina(S.upstreamUrls(v, nabij, i)[gekozen], deadline).then(r => ({ r, nabij: true })));
+    if (verder) taken.push(pagina(S.upstreamUrls(v, verder, 1)[gekozen], deadline).then(r => ({ r, eerste: true })));
+    const uitk = await Promise.all(taken);
+    let verderEerste = null;
+    uitk.forEach(u => {
+      if (u.nabij) { if (u.r.ok) objecten = objecten.concat(u.r.json.objects); else onvolledig = true; }
+      else if (u.r.ok) verderEerste = u.r.json; else verderOnvolledig = true;
+    });
+    if (verder && verderEerste) {
+      objecten = objecten.concat(verderEerste.objects);
+      const totV = Math.max(1, parseInt((verderEerste.meta || {}).total_pages, 10) || 1);
+      const tV = Math.min(totV, Math.max(1, MAX_PAGINA - tN));
+      totaalPaginas += totV; paginas += tV;
+      if (totV > tV) verderOnvolledig = true;
+      if (tV > 1) {
+        const rest = await Promise.all(Array.from({ length: tV - 1 }, (_, i) => pagina(S.upstreamUrls(v, verder, i + 2)[gekozen], deadline)));
+        rest.forEach(r => { if (r.ok) objecten = objecten.concat(r.json.objects); else verderOnvolledig = true; });
+      }
     }
-    return { objecten, onvolledig, paginas: tot, totaalPaginas: totaal };
+    return { objecten, onvolledig, verderOnvolledig, paginas, totaalPaginas };
   }
 
   return async function handler(req, res) {
@@ -79,7 +103,7 @@ function maak(haal, omgeving) {
     try {
       const uit = await haalAlles(v, ven, Date.now() + BUDGET);
       const items = S.maakItems(uit.objecten, ven, v.modus);
-      return stuur(200, { bijgewerkt: nu.toISOString(), onvolledig: uit.onvolledig, paginas: uit.paginas, totaalPaginas: uit.totaalPaginas, aantalBron: uit.objecten.length, items }, CACHE);
+      return stuur(200, { bijgewerkt: nu.toISOString(), onvolledig: uit.onvolledig, verderOnvolledig: uit.verderOnvolledig, paginas: uit.paginas, totaalPaginas: uit.totaalPaginas, aantalBron: uit.objecten.length, items }, CACHE);
     } catch (e) {
       // Alleen de soort fout in het logboek (nooit een sleutel of een URL): handig als de sleutel verloopt of het formaat verandert.
       try { console.error("streek: bron niet beschikbaar", String(e && e.message || e).replace(/[^\w :.-]/g, "").slice(0, 80)); } catch (x) {}

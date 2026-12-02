@@ -325,3 +325,42 @@ test("index.html: onError en onderschrift met naam", () => {
   assert.ok(/<img src="\{\{ r\.beeld \}\}" onError="\{\{ r\.beeldFout \}\}"/.test(html));
   assert.ok(html.includes(" · illustratie Communities Abroad"));
 });
+
+// ---- Twee vensters (02-12-2026): het nabije venster eerst, met eigen paginabudget
+test("tussenlaag: nabij venster (14 dagen) krijgt eerst en het meeste paginabudget, verder venster krijgt de rest, plafond 5 blijft", async () => {
+  const maak = (totNabij, totVerder) => {
+    const gezien = [];
+    const haal = async (url) => {
+      const q = new URL(url).searchParams, nabij = (Date.parse(q.get("end")) - Date.parse(q.get("start"))) / 86400000 <= 14;
+      gezien.push({ nabij, pagina: +q.get("page"), start: q.get("start"), end: q.get("end") });
+      return { status: 200, ok: true, json: async () => ({ objects: [{ uuid: "x" }], meta: { total_pages: nabij ? totNabij : totVerder } }) };
+    };
+    return { gezien, h: maakProxy(haal, { DATATOURISME_API_KEY: "nep" }) };
+  };
+  // nabij 8 pagina's: alleen 4 opgehaald, nabij onvolledig, plafond 5 in totaal
+  let m = maak(8, 6), res = nepRes();
+  await m.h({ method: "GET", url: "/api/streek?dep=24&dagen=30" }, res);
+  let j = JSON.parse(res.body);
+  assert.equal(j.onvolledig, true); assert.equal(j.verderOnvolledig, true);
+  assert.equal(m.gezien.length, 5);
+  assert.deepEqual(m.gezien.filter(g => g.nabij).map(g => g.pagina).sort(), [1, 2, 3, 4]);
+  assert.deepEqual(m.gezien.filter(g => !g.nabij).map(g => g.pagina), [1]);
+  assert.equal(m.gezien.find(g => !g.nabij).start > m.gezien.find(g => g.nabij).end, true, "vensters sluiten aan zonder overlap");
+  // nabij past (3 pagina's): onvolledig onwaar, verder krijgt de rest (2 pagina's)
+  m = maak(3, 6); res = nepRes();
+  await m.h({ method: "GET", url: "/api/streek?dep=24&dagen=30" }, res);
+  j = JSON.parse(res.body);
+  assert.equal(j.onvolledig, false); assert.equal(j.verderOnvolledig, true);
+  assert.equal(m.gezien.length, 5);
+  assert.deepEqual(m.gezien.filter(g => !g.nabij).map(g => g.pagina).sort(), [1, 2]);
+  // alles klein: één pagina per venster, niets onvolledig
+  m = maak(1, 1); res = nepRes();
+  await m.h({ method: "GET", url: "/api/streek?dep=24&dagen=30" }, res);
+  j = JSON.parse(res.body);
+  assert.equal(j.onvolledig, false); assert.equal(j.verderOnvolledig, false); assert.equal(m.gezien.length, 2);
+  assert.equal(res.headers["Cache-Control"].includes("s-maxage=21600"), true);
+  // dagen=10: één venster
+  m = maak(1, 1); res = nepRes();
+  await m.h({ method: "GET", url: "/api/streek?dep=24&dagen=10" }, res);
+  assert.equal(m.gezien.length, 1);
+});
