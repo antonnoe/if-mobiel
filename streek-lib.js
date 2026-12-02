@@ -56,10 +56,10 @@
     verOrg: function (naam) { return "Georganiseerd door " + naam; }
   };
   var VER = { bron: "https://antonnoe.github.io/verenigingen-kalender/data/verenigingen.json", loc: "https://antonnoe.github.io/verenigingen-kalender/data/locaties.json" };
-  var CHIPS = [["alles", "Alles"], ["brocante", "Brocante"], ["markt", "Markt"], ["muziek", "Muziek"], ["feest", "Feest"], ["vereniging", "Verenigingen"]];
+  var CHIPS = [["alles", "Alles"], ["brocante", "Brocante"], ["markt", "Markt"], ["muziek", "Muziek"], ["cultuur", "Cultuur"], ["feest", "Feest"], ["vereniging", "Verenigingen"]];
   // Kleur per groep: uit de themakleuren van modules.json (geen nieuwe kleuren)
-  var KLEUR = { brocante: { kleur: "#775800", tint: "#F6EBC2" }, markt: { kleur: "#1B6B3A", tint: "#DDEFE3" }, muziek: { kleur: "#1D4F9E", tint: "#DCE6F7" }, feest: { kleur: "#6B3FA0", tint: "#E9E0F5" }, vereniging: { kleur: "#0E5B66", tint: "#D7EDF0" } };
-  var GROEPNAAM = { brocante: "Brocantes", markt: "Markten", muziek: "Concerten & festivals", feest: "Feesten", vereniging: "Nederlandse verenigingen" };
+  var KLEUR = { brocante: { kleur: "#775800", tint: "#F6EBC2" }, markt: { kleur: "#1B6B3A", tint: "#DDEFE3" }, muziek: { kleur: "#1D4F9E", tint: "#DCE6F7" }, cultuur: { kleur: "#9E4505", tint: "#FBE5D3" }, feest: { kleur: "#6B3FA0", tint: "#E9E0F5" }, vereniging: { kleur: "#0E5B66", tint: "#D7EDF0" } };
+  var GROEPNAAM = { brocante: "Brocantes", markt: "Markten", muziek: "Concerten & festivals", cultuur: "Cultuur", feest: "Feesten", vereniging: "Nederlandse verenigingen" };
 
   // ---- soorten en typen van de ontologie (dt:)
   // Volgorde = voorrang als een POI meer typen heeft. [type, soort, label (Nederlands), kort label voor de kaart in Chez moi]
@@ -75,10 +75,20 @@
     ["TraditionalCelebration", "feest", "Traditioneel feest", "Feest"],
     ["LocalAnimation", "feest", "Dorpsfeest of animatie", "Dorpsfeest"],
     ["EphemeralGuinguette", "feest", "Tijdelijke guinguette", "Guinguette"],
+    // Cultuur (02-12-2026): klassenamen uit de DATAtourisme-ontologie (https://www.datatourisme.fr/ontology/core/doc/index-fr.html, subklassen van
+    // CulturalEvent): ShowEvent (Spectacle), TheaterEvent (Pièce de théâtre), Opera (Opéra), Exhibition (Exposition), ScreeningEvent (Projection, cinéma).
+    // Dans, ballet en DanceEvent bestaan in de ontologie niet; dans komt binnen als ShowEvent en krijgt het label Dans via de titel (zie soortVan).
+    // Bewust niet opgenomen: Conference, Reading en Dédicace (geen uitgaan). Concert en Festival blijven muziek.
+    ["ShowEvent", "cultuur", "Voorstelling", "Voorstelling"],
+    ["TheaterEvent", "cultuur", "Theater", "Theater"],
+    ["Opera", "cultuur", "Opera", "Opera"],
+    ["Exhibition", "cultuur", "Tentoonstelling", "Expo"],
+    ["ScreeningEvent", "cultuur", "Film", "Film"],
+    // VisualArtsEvent is "Son et lumière, feu d'artifice" in de ontologie: met vuurwerk of lichtshow in de titel feest, anders een tentoonstelling (cultuur).
     ["VisualArtsEvent", "feest", "Vuurwerk", "Vuurwerk"]
   ];
   var TOEGESTAAN = TYPEN.map(function (t) { return t[0]; });
-  var BEELD = { brocante: "toerisme-brocante-fr", markt: "toerisme-kledingmarkt-fr", kerstmarkt: "toerisme-kerstmarkt-fr", concert: "toerisme-festivalpodium-fr", feest: "toerisme-dorpsfeest-fr", vereniging: "toerisme-koffieochtend-nl" };
+  var BEELD = { brocante: "toerisme-brocante-fr", markt: "toerisme-kledingmarkt-fr", kerstmarkt: "toerisme-kerstmarkt-fr", concert: "toerisme-festivalpodium-fr", cultuur: "toerisme-theatergordijn-fr", feest: "toerisme-dorpsfeest-fr", vereniging: "toerisme-koffieochtend-nl" };
   var VUURWERK = /feu d.?artifice|pyrotechn|illuminations?|son et lumi/i;
   var KERST = /no[eë]l|christmas/i;
   var VIDE = /vide[- ]?(grenier|maison|dressing|jardin)|d[eé]ballage/i;
@@ -90,6 +100,10 @@
     "exposition", "expo", "vernissage", "stage", "initiation", "cours", "permanence", "don du sang", "loto", "belote", "concours", "dictee", "projection",
     "cinema", "cine", "spectacle", "theatre", "reunion", "assemblee", "formation", "sensibilisation", "bebe", "yoga", "gym", "club", "jeux", "jeu", "cafe", "apero livre",
     "rencontre", "lancement", "livre", "centre culturel", "decoration", "mediatheque", "dedicace", "parenthese", "odyssee"];
+  // Cultuurwoorden uit de uitsluitlijst: een verzamelbak-item (TraditionalCelebration, LocalAnimation) met zo'n woord valt niet weg maar wordt cultuur,
+  // tenzij de titel ook een ander uitsluitwoord (atelier, loto, yoga, ...) bevat. $ = heel woord.
+  var CULTUUR_WOORDEN = ["exposition", "expo$", "expos$", "vernissage", "spectacle", "theatre", "cinema", "cine$", "projection", "conference", "lecture", "conte$", "contes$", "dedicace"];
+  var CULTUUR_UIT_UITSLUIT = ["exposition", "expo", "vernissage", "spectacle", "theatre", "cinema", "cine", "projection", "conference", "lecture", "conte", "dedicace"];
   var FEEST_SOMS = ["TraditionalCelebration", "LocalAnimation"];
   var FEEST_SOMS_LABELS = ["Traditioneel feest", "Dorpsfeest of animatie"];
   function normTitel(s) { s = String(s || "").toLowerCase(); try { s = s.normalize("NFD").replace(/[\u0300-\u036f]/g, ""); } catch (e) {} return " " + s.replace(/[^a-z0-9]+/g, " ").trim(); }
@@ -120,6 +134,28 @@
     var n = normTitel(titel);
     for (var i = 0; i < FEEST_TOEGESTAAN.length; i++) if (woordMatch(n, FEEST_TOEGESTAAN[i])) return true;
     return false;
+  }
+  function cultuurWoord(titel) {
+    var n = normTitel(titel);
+    for (var i = 0; i < CULTUUR_WOORDEN.length; i++) if (woordMatch(n, CULTUUR_WOORDEN[i])) return CULTUUR_WOORDEN[i];
+    return "";
+  }
+  function andereUitsluiting(titel) {
+    var n = normTitel(titel);
+    for (var i = 0; i < FEEST_UITSLUITEN.length; i++) if (CULTUUR_UIT_UITSLUIT.indexOf(FEEST_UITSLUITEN[i]) < 0 && n.indexOf(" " + FEEST_UITSLUITEN[i]) >= 0) return true;
+    return false;
+  }
+  // Verzamelbak-item dat niet als feest telt maar wel cultuur is.
+  function cultuurUitBak(titel) { return !!cultuurWoord(titel) && !andereUitsluiting(titel); }
+  // Nederlands label voor een cultuuritem uit de titel (ShowEvent kan dans, circus, film, toneel of een tentoonstelling zijn).
+  function cultuurLabel(titel, standaard) {
+    var n = normTitel(titel);
+    if (woordMatch(n, "danse") || woordMatch(n, "ballet") || woordMatch(n, "flamenco")) return ["Dans", "Dans"];
+    if (woordMatch(n, "cinema") || woordMatch(n, "cine$") || woordMatch(n, "projection") || woordMatch(n, "film") || woordMatch(n, "films")) return ["Film", "Film"];
+    if (woordMatch(n, "exposition") || woordMatch(n, "expo$") || woordMatch(n, "expos$") || woordMatch(n, "vernissage") || woordMatch(n, "galerie")) return ["Tentoonstelling", "Expo"];
+    if (woordMatch(n, "theatre") || woordMatch(n, "comedie") || woordMatch(n, "piece")) return ["Theater", "Theater"];
+    if (woordMatch(n, "conte$") || woordMatch(n, "contes$")) return ["Verhalen vertellen", "Verhalen"];
+    return standaard;
   }
   function feestAfgewezen(titel) { return feestUitgesloten(titel) || !feestToegestaan(titel); }
 
@@ -191,9 +227,14 @@
     for (var i = 0; i < TYPEN.length; i++) {
       if (namen.indexOf(TYPEN[i][0]) < 0) continue;
       var typ = TYPEN[i][0], soort = TYPEN[i][1], label = TYPEN[i][2], kort = TYPEN[i][3];
-      if (typ === "VisualArtsEvent" && !VUURWERK.test(t)) continue; // alleen vuurwerk en lichtshows, geen kunsttentoonstelling
-      if (FEEST_SOMS.indexOf(typ) >= 0 && !VUURWERK.test(t) && feestAfgewezen(t)) continue; // verzamelbak: geen feest
-      if (FEEST_SOMS.indexOf(typ) >= 0 && /march[eé]s? de no[eë]l|village de no[eë]l|christmas fa(?:ir|yre)/i.test(t)) { soort = "kerstmarkt"; label = "Kerstmarkt"; kort = "Kerstmarkt"; }
+      if (typ === "VisualArtsEvent" && !VUURWERK.test(t)) { soort = "cultuur"; label = "Tentoonstelling"; kort = "Expo"; } // alleen vuurwerk en lichtshows blijven feest
+      if (FEEST_SOMS.indexOf(typ) >= 0 && !VUURWERK.test(t) && feestAfgewezen(t)) {
+        // verzamelbak: geen feest; met een cultuurwoord (expositie, voorstelling, film, ...) wel cultuur, anders weg
+        if (!cultuurUitBak(t)) continue;
+        soort = "cultuur"; label = "Voorstelling"; kort = "Voorstelling";
+      }
+      if (soort === "cultuur") { var cl = cultuurLabel(t, [label, kort]); label = cl[0]; kort = cl[1]; }
+      if (soort === "feest" && FEEST_SOMS.indexOf(typ) >= 0 && /march[eé]s? de no[eë]l|village de no[eë]l|christmas fa(?:ir|yre)/i.test(t)) { soort = "kerstmarkt"; label = "Kerstmarkt"; kort = "Kerstmarkt"; }
       if ((typ === "Market" || typ === "FairOrShow") && KERST.test(t)) { soort = "kerstmarkt"; label = "Kerstmarkt"; kort = "Kerstmarkt"; }
       if (typ === "BricABrac" && VIDE.test(t)) { label = "Rommelmarkt (vide-grenier)"; kort = "Vide-grenier"; }
       if (typ === "TraditionalCelebration" && VUURWERK.test(t)) { label = "Vuurwerk"; kort = "Vuurwerk"; }
@@ -702,7 +743,7 @@
     prijsVan: prijsVan, tx: tx, leesItem: leesItem, leesAntwoord: leesAntwoord, aanvraagUrl: aanvraagUrl, afstandKm: afstandKm, afstandTekst: afstandTekst, metAfstand: metAfstand,
     weekendVan: weekendVan, dagRegels: dagRegels, looptAl: looptAl, indeling: indeling, filterGroep: filterGroep, weekendKaart: weekendKaart, wanneerTekst: wanneerTekst, latereTekst: latereTekst, bronTekst: bronTekst,
     kaartUrl: kaartUrl, dagGroepen: dagGroepen, rond2: rond2, vandaagParijs: vandaagParijs, venster: venster, plusDagen: plusDagen, weekdag: weekdag, dagNaam: dagNaam, datumKort: datumKort, isoOk: isoOk, uur: uur,
-    knipBeschrijving: knipBeschrijving, feestUitgesloten: feestUitgesloten, FEEST_UITSLUITEN: FEEST_UITSLUITEN, depNaam: depNaam, depLabel: depLabel, depVoorPostcode: depVoorPostcode, zoekDeps: zoekDeps, alleDeps: alleDeps, buurDeps: buurDeps, depOk: depOk, httpsUrl: httpsUrl
+    knipBeschrijving: knipBeschrijving, feestUitgesloten: feestUitgesloten, cultuurUitBak: cultuurUitBak, cultuurLabel: cultuurLabel, FEEST_UITSLUITEN: FEEST_UITSLUITEN, depNaam: depNaam, depLabel: depLabel, depVoorPostcode: depVoorPostcode, zoekDeps: zoekDeps, alleDeps: alleDeps, buurDeps: buurDeps, depOk: depOk, httpsUrl: httpsUrl
   };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   root.IfStreek = api;

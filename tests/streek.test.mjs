@@ -228,10 +228,10 @@ const fx24 = JSON.parse(fs.readFileSync(new URL("./fixture-streek-24.json", impo
 const beelden = cat.streek.beelden;
 const mk = (titel, soort, id) => ({ id: id || "00000000-0000-4000-8000-000000000001", titel, soort, voorkomens: [{ van: "2026-12-05", tot: "2026-12-05", tijd: "" }] });
 
-test("beelden: 76 in de catalogus (66 DATAtourisme, 10 verenigingen), elk bestand bestaat, vijf terugvallers in SCHIL", () => {
-  assert.equal(beelden.length, 76);
+test("beelden: 80 in de catalogus (66 DATAtourisme, 4 cultuur, 10 verenigingen), elk bestand bestaat, zes terugvallers in SCHIL", () => {
+  assert.equal(beelden.length, 80);
   beelden.forEach(b => { assert.ok(fs.existsSync(new URL("../icons/streek/" + b.id + ".svg", import.meta.url)), b.id); assert.ok(b.naam); assert.ok(S.beeldTerugval(b.soort).id); });
-  assert.equal(beelden.filter(b => b.terugval).length, 5);
+  assert.equal(beelden.filter(b => b.terugval).length, 6);
 });
 
 test("beeldkeuze op trefwoord in de titel (12 gevallen)", () => {

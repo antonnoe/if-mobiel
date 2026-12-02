@@ -58,7 +58,7 @@ function maak(haal, omgeving) {
       const rest = await Promise.all(Array.from({ length: tot - 1 }, (_, i) => pagina(S.upstreamUrls(v, ven, i + 2)[gekozen], deadline)));
       rest.forEach(r => { if (r.ok) objecten = objecten.concat(r.json.objects); else onvolledig = true; });
     }
-    return { objecten, onvolledig };
+    return { objecten, onvolledig, paginas: tot, totaalPaginas: totaal };
   }
 
   return async function handler(req, res) {
@@ -79,7 +79,7 @@ function maak(haal, omgeving) {
     try {
       const uit = await haalAlles(v, ven, Date.now() + BUDGET);
       const items = S.maakItems(uit.objecten, ven, v.modus);
-      return stuur(200, { bijgewerkt: nu.toISOString(), onvolledig: uit.onvolledig, items }, CACHE);
+      return stuur(200, { bijgewerkt: nu.toISOString(), onvolledig: uit.onvolledig, paginas: uit.paginas, totaalPaginas: uit.totaalPaginas, aantalBron: uit.objecten.length, items }, CACHE);
     } catch (e) {
       // Alleen de soort fout in het logboek (nooit een sleutel of een URL): handig als de sleutel verloopt of het formaat verandert.
       try { console.error("streek: bron niet beschikbaar", String(e && e.message || e).replace(/[^\w :.-]/g, "").slice(0, 80)); } catch (x) {}
