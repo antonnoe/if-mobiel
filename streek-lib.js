@@ -107,7 +107,8 @@
   var FEEST_TOEGESTAAN = ["fete", "fetes", "feste", "telethon", "reveillon", "saint sylvestre", "nouvel an", "bal$", "bals$", "guinguette", "carnaval", "defile",
     "corso", "parade", "feu d artifice", "feux", "illumination", "lumieres", "marche de noel", "village de noel", "noel des enfants", "arbre de noel", "festival",
     "kermesse", "foire", "frairie", "ferrade", "vendanges", "transhumance", "repas dansant", "the dansant", "banquet", "mechoui", "sardinade", "soiree dansante",
-    "cavalcade", "saint jean", "sainte barbe", "saint vincent", "14 juillet"];
+    "cavalcade", "saint jean", "sainte barbe", "saint vincent", "14 juillet",
+    "creche", "creches", "pere noel", "patinoire", "mapping", "soiree de noel"];
   function feestToegestaan(titel) {
     var n = normTitel(titel);
     for (var i = 0; i < FEEST_TOEGESTAAN.length; i++) if (woordMatch(n, FEEST_TOEGESTAAN[i])) return true;
