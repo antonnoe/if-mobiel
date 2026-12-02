@@ -816,7 +816,8 @@
     if (/march[eé]s?[^.]{0,40}no[eë]l|no[eë]l[^.]{0,20}march[eé]s?|village de no[eë]l/i.test(t) && !has("Littérature") && !has("Conférence")) return { soort: "kerstmarkt", label: "Kerstmarkt", kort: "Kerstmarkt" };
     if (/vide[- ]?(grenier|maison|dressing|jardin)/i.test(t)) return { soort: "brocante", label: "Rommelmarkt (vide-grenier)", kort: "Vide-grenier" };
     if (/brocante|\bpuces\b|braderie|bourse aux|troc\b/i.test(t) && !QFP_GEEN.test(t)) return { soort: "brocante", label: "Brocante", kort: "Brocante" };
-    if ((woordMatch(n, "marche") || woordMatch(n, "marches")) && !QFP_GEEN.test(t) && !has("Concert")) return { soort: "markt", label: "Markt", kort: "Markt" };
+    // alleen met accent: "marche" zonder accent is wandelen (Marche sportive)
+    if (/\bmarch[é]s?(?![a-zà-ÿ])/i.test(t) && !QFP_GEEN.test(t) && !has("Concert")) return { soort: "markt", label: "Markt", kort: "Markt" };
     if (has("Salon") && /salon|foire|bourse|march[eé]/i.test(t) && !QFP_GEEN.test(t)) return { soort: "markt", label: "Salon of beurs", kort: "Salon" };
     if (QFP_GEEN.test(t) && !has("Concert")) return null; // workshops, cursussen, lezingen en rondleidingen zijn geen uitgaan
     if (has("Concert") || has("Festival")) return has("Festival") ? { soort: "concert", label: "Festival", kort: "Festival" } : { soort: "concert", label: "Concert", kort: "Concert" };

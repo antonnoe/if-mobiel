@@ -59,6 +59,7 @@ test("soorten: markt, kerstmarkt, brocante, feest, muziek en cultuur komen uit t
   assert.equal(S.qfpSoort([], "Marché de Noël de Saint-Germain").soort, "kerstmarkt");
   assert.equal(S.qfpSoort([], "Marché nocturne de Noël").soort, "kerstmarkt");
   assert.equal(S.qfpSoort([], "Marché aux fleurs").soort, "markt");
+  assert.equal(S.qfpSoort([], "Marche sportive avec l’association"), null);
   assert.equal(S.qfpSoort(["Théâtre"], "Le Misanthrope").label, "Theater");
   assert.equal(S.qfpSoort(["Danse"], "Gala de danse").label, "Dans");
   assert.equal(S.qfpSoort(["Expo", "Photo"], "Paris la nuit").label, "Tentoonstelling");
