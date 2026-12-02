@@ -10,7 +10,7 @@ const UA = "Infopoche/1.0 (+https://infopoche.fr)";
 const BUDGET = 8500;     // totale tijd per aanvraag, ruim binnen de 10 seconden van Vercel
 const POGING = 4000;     // maximale tijd per poging
 const POGINGEN = 3;      // per pagina en variant, bij een tijdelijke fout (netwerk, 5xx, 429)
-const MAX_PAGINA = 5;    // plafond: 500 evenementen per aanvraag
+const MAX_PAGINA = 10;   // plafond: 1000 evenementen per aanvraag (met Cultuur had dep 24 acht pagina's; bij meer dan het plafond is onvolledig waar)
 const CACHE = "public, max-age=1800, s-maxage=21600, stale-while-revalidate=604800";
 const GEEN_CACHE = "no-store";
 
