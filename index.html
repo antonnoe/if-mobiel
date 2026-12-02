@@ -223,7 +223,7 @@ input::placeholder{color:#8D9396;font-weight:500;letter-spacing:0;opacity:1}
   <a href="{{ toolUrl }}" target="_blank" rel="noopener" style="flex:none;display:flex;align-items:center;min-height:44px;padding:0 12px;border:1px solid rgba(255,255,255,.45);border-radius:11px;background:rgba(255,255,255,.12);color:#fff;font:700 12px Mulish;text-decoration:none;white-space:nowrap">In browser ↗</a>
   </sc-if>
   <sc-if value="{{ kopDeel }}" hint-placeholder-val="{{ false }}">
-  <button onClick="{{ artDelen }}" aria-label="Delen" style="flex:none;width:46px;height:46px;border:0;border-radius:12px;background:none;display:grid;place-items:center;color:#fff;cursor:pointer"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg></button>
+  <button onClick="{{ kopDeelKlik }}" aria-label="Delen" style="flex:none;width:46px;height:46px;border:0;border-radius:12px;background:none;display:grid;place-items:center;color:#fff;cursor:pointer"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg></button>
   </sc-if>
   <sc-if value="{{ kopBadge }}" hint-placeholder-val="{{ false }}">
   <div style="font:800 11.5px Mulish;letter-spacing:.06em;padding:5px 8px;border-radius:999px;flex:none;white-space:nowrap;background:{{ badgeBg }};color:{{ badgeFg }}">{{ badge }}</div>
@@ -3710,6 +3710,20 @@ input::placeholder{color:#8D9396;font-weight:500;letter-spacing:0;opacity:1}
     </div>
     </sc-if>
     </sc-if>
+    <sc-if value="{{ stHeeftLoopt }}" hint-placeholder-val="{{ false }}">
+    <button data-st-loopt="1" onClick="{{ stLooptToggle }}" aria-expanded="{{ stLooptOpen }}" style="display:flex;align-items:center;justify-content:space-between;width:calc(100% - 32px);margin:12px 16px 0;min-height:44px;padding:0 14px;box-sizing:border-box;background:#fff;border:1px solid rgba(21,24,26,.10);border-radius:12px;font:700 14px Mulish;color:#15181A;cursor:pointer;text-align:left"><span>{{ stLooptLabel }}</span><span aria-hidden="true" style="color:#800000">{{ stLooptPijl }}</span></button>
+    <sc-if value="{{ stLooptOpen }}" hint-placeholder-val="{{ false }}">
+    <div style="padding-top:10px">
+      <sc-for list="{{ stLooptRijen }}" as="r" hint-placeholder-count="2">
+      <button data-st-rij="1" onClick="{{ r.open }}" aria-label="{{ r.label }}" style="display:flex;align-items:center;gap:12px;width:calc(100% - 32px);margin:0 16px 8px;min-height:64px;padding:10px 6px 10px 14px;box-sizing:border-box;background:#fff;border:1px solid rgba(21,24,26,.10);border-radius:16px;text-align:left;cursor:pointer;font-family:inherit">
+        <img src="{{ r.beeld }}" alt="" loading="lazy" width="44" height="44" decoding="async" style="flex:none;display:block;width:44px;height:44px;border-radius:10px;object-fit:cover;background:#faf7f4">
+        <span style="flex:1;min-width:0"><span style="{{ r.soortStijl }}">{{ r.soort }}</span><span style="display:block;margin-top:2px;font:600 15px/1.28 Poppins,system-ui,sans-serif;color:#15181A;overflow-wrap:anywhere">{{ r.titel }}</span><span style="display:block;margin-top:3px;font:500 13px/1.35 Mulish;color:#3D4346;overflow-wrap:anywhere">{{ r.meta }}</span></span>
+        <span style="flex:none;display:flex;flex-direction:column;align-items:flex-end;justify-content:center;gap:4px;padding:0 8px 0 2px"><sc-if value="{{ r.heeftKm }}" hint-placeholder-val="{{ true }}"><span style="font:800 14px Mulish;color:#15181A;white-space:nowrap">{{ r.km }}</span></sc-if><span aria-hidden="true" style="font:700 20px Mulish;color:#800000;line-height:1">&#8250;</span></span>
+      </button>
+      </sc-for>
+    </div>
+    </sc-if>
+    </sc-if>
     <h2 style="margin:16px 18px 0;font:500 21px/1.2 'Source Serif 4',Georgia,serif;color:#15181A">Dit weekend</h2>
     <sc-for list="{{ stWeekendDagen }}" as="d" hint-placeholder-count="2">
     <div>
@@ -3813,7 +3827,6 @@ input::placeholder{color:#8D9396;font-weight:500;letter-spacing:0;opacity:1}
         <p style="margin:0;font:500 13px/1.5 Mulish;color:#3D4346;overflow-wrap:anywhere">{{ siBron }}</p>
       </div>
       <button data-st-forum="1" onClick="{{ siForum }}" style="width:100%;margin-top:14px;min-height:48px;border:0;border-radius:13px;background:#800000;color:#fff;font:700 15px Mulish;cursor:pointer">Bespreek op het forum</button>
-      <button data-st-deel="1" onClick="{{ siDeel }}" style="width:100%;margin-top:8px;min-height:48px;border-radius:13px;border:1.5px solid rgba(128,0,0,.35);background:#fff;color:#800000;font:700 15px Mulish;cursor:pointer">Delen</button>
       <sc-if value="{{ siDeelMld }}" hint-placeholder-val="{{ false }}"><div role="status" style="margin-top:8px;font:600 13px/1.6 Mulish;color:#3D4346;overflow-wrap:anywhere">{{ siDeelMld }}</div></sc-if>
       <button onClick="{{ siTerug }}" style="width:100%;margin-top:8px;min-height:48px;border-radius:13px;border:1.5px solid rgba(128,0,0,.35);background:#fff;color:#800000;font:700 15px Mulish;cursor:pointer">Terug naar de lijst</button>
     </article>
@@ -4392,14 +4405,14 @@ input::placeholder{color:#8D9396;font-weight:500;letter-spacing:0;opacity:1}
     <div style="margin:14px 2px 6px;font:700 12.5px Mulish;letter-spacing:.08em;color:#5F6669">DICHTBIJ</div>
     <div style="border:1px solid rgba(21,24,26,.10);border-radius:16px;overflow:hidden">
       <sc-for list="{{ stBuren }}" as="r" hint-placeholder-count="3">
-      <button data-st-dep="1" onClick="{{ r.klik }}" aria-pressed="{{ r.actief }}" style="{{ r.stijl }}"><span style="flex:1;min-width:0"><b style="display:block;font:600 15px/1.3 Mulish;color:#15181A">{{ r.titel }}</b><span style="display:block;font:500 12.5px/1.35 Mulish;color:#5F6669;overflow-wrap:anywhere">{{ r.sub }}</span></span></button>
+      <button data-st-dep="1" onClick="{{ r.klik }}" aria-pressed="{{ r.actief }}" style="{{ r.stijl }}"><span style="flex:1;min-width:0"><b style="{{ r.titelStijl }}">{{ r.titel }}</b><span style="display:block;font:500 12.5px/1.35 Mulish;color:#5F6669;overflow-wrap:anywhere">{{ r.sub }}</span></span><sc-if value="{{ r.actief }}" hint-placeholder-val="{{ false }}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#800000" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></sc-if></button>
       </sc-for>
     </div>
     </sc-if>
     <div style="margin:16px 2px 6px;font:700 12.5px Mulish;letter-spacing:.08em;color:#5F6669">{{ stAlleKop }}</div>
     <div style="border:1px solid rgba(21,24,26,.10);border-radius:16px;overflow:hidden">
       <sc-for list="{{ stAlle }}" as="r" hint-placeholder-count="5">
-      <button data-st-dep="1" onClick="{{ r.klik }}" aria-pressed="{{ r.actief }}" style="{{ r.stijl }}"><span style="flex:1;min-width:0;font:600 15px Mulish;color:#15181A">{{ r.titel }}</span></button>
+      <button data-st-dep="1" onClick="{{ r.klik }}" aria-pressed="{{ r.actief }}" style="{{ r.stijl }}"><span style="{{ r.titelStijl }}">{{ r.titel }}</span><sc-if value="{{ r.actief }}" hint-placeholder-val="{{ false }}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#800000" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></sc-if></button>
       </sc-for>
     </div>
     </sc-if>
@@ -6388,7 +6401,7 @@ class Component extends DCLogic {
   histToestand(){
     const st = this.state;
     const blad = st.menu ? "menu" : st.installBlad ? "install" : st.forumBlad ? "forum" : st.kalAbo ? "kalabo" : (st.screen === "streek" && st.stBlad && st.stDep) ? "stblad" : st.oproep ? "oproep" : st.fbOpen ? "feedback" : st.vraagPostcode ? "pc" : (st.screen === "klusarchief" && st.kaMeld) ? "melden" : "";
-    return {screen:st.screen, stItem: st.screen === "streek" && st.stItem ? String(st.stItem) : "", kalItem: st.screen === "kalender" && st.kalItem ? st.kalItem : "", kaDraad: st.screen === "klusarchief" && st.kaDraad ? String(st.kaDraad.id) : "", ifOnd: st.screen === "infofr" && st.ifOnd ? String(st.ifOnd) : "", skOnd: st.screen === "zoek" && st.skOnd ? String(st.skOnd) : "", skVraag: st.screen === "zoek" && st.skOnd && st.skVraag ? String(st.skVraag) : "", artSlug: st.screen === "artikel" && st.art ? st.art.slug : "", gzHfd:st.gzHfd, gzOnd:st.gzOnd, gzLijst:st.gzLijst, onStap:st.onStap,
+    return {screen:st.screen, stItem: st.screen === "streek" && st.stItem ? String(st.stItem) : "", stDep: st.screen === "streek" && st.stItem ? String(st.stDep || "") : "", kalItem: st.screen === "kalender" && st.kalItem ? st.kalItem : "", kaDraad: st.screen === "klusarchief" && st.kaDraad ? String(st.kaDraad.id) : "", ifOnd: st.screen === "infofr" && st.ifOnd ? String(st.ifOnd) : "", skOnd: st.screen === "zoek" && st.skOnd ? String(st.skOnd) : "", skVraag: st.screen === "zoek" && st.skOnd && st.skVraag ? String(st.skVraag) : "", artSlug: st.screen === "artikel" && st.art ? st.art.slug : "", gzHfd:st.gzHfd, gzOnd:st.gzOnd, gzLijst:st.gzLijst, onStap:st.onStap,
       nwTegel:st.nwTegel, nwTerug:st.nwTerug, blad,
       themaId: st.screen === "thema" ? st.themaId : "", toolId: st.tool && st.tool.id ? st.tool.id : ""};
   }
@@ -6451,6 +6464,7 @@ class Component extends DCLogic {
     if (r.soort === "scherm") { this.go(r.scherm); return; }
     if (r.soort === "klusdraad") { this.kaOpenId(r.id); return; }
     if (r.soort === "kalitem") { this.kalOpenId(r.id); return; }
+    if (r.soort === "streekitem") { this.stOpenId(r.id, r.dep); return; }
     if (r.soort === "gemeentepc") { this.gmOpen("hub"); this.gmZoek(r.pc); return; }
     this.stopPiramide();
     this.setState({screen:"hub", menu:false, q:"", copied:null, tool:null, art:null, artStack:[], forumBlad:null, kalAbo:false, oproep:false, vraagPostcode:false, fbOpen:false,
@@ -7158,15 +7172,42 @@ class Component extends DCLogic {
     if (dep) this.stLaad(false, dep);
   }
   // Geen gekozen gemeente maar wel een postcode: middelpunt en departement via dezelfde bron als Chez moi.
-  stOriginLaad(){
-    const G = window.IfGem, pc = this.state.postcode;
+  // Zelfde route als Chez moi: geo.api.gouv.fr, met de Géoplateforme als terugval (gemmentenBij). pcKeuze = een postcode die de lezer in het blad intikte
+  // (die vervangt het middelpunt); zonder keuze telt de opgeslagen postcode en laat een al bekend middelpunt staan.
+  stOriginLaad(pcKeuze){
+    const G = window.IfGem, pc = pcKeuze || this.state.postcode;
     if (!G || !G.postcodeOk(pc)) return;
-    this.gmHaal(G.communesUrl(pc), {herhaal:false}).then(d => {
+    this.gemeentenBij(pc).then(d => {
       const l = d ? G.leesCommunes(d) : [];
-      if (!l.length || this.state.screen !== "streek" || this.state.stOrigin) return;
+      if (!l.length || this.state.screen !== "streek" || (this.state.stOrigin && !pcKeuze) || (pcKeuze && this._stPcKeuze !== pcKeuze)) return;
       const c = l[0], S = window.IfStreek;
       this.setState({stOrigin:{lat:c.lat, lon:c.lon, pc, plaats:c.nom, dep:S.depOk(c.dep)}, ...(this.state.stDep ? {} : {stDep:S.depOk(c.dep), stBlad:false})}, () => { if (!this.state.stItems.length && this.state.stDep && this.state.stStatus !== "laden") this.stLaad(false); });
     });
+  }
+  // Een postcode van vijf cijfers in het blad kiest direct het departement (97x, 2A en 2B als in IfStreek.depVoorPostcode) en haalt het middelpunt erbij.
+  stKiesPostcode(pc){
+    const S = window.IfStreek, dep = S.depVoorPostcode(pc);
+    this._stPcKeuze = pc;
+    this.setState({stDep:dep, stOrigin:null, stBlad:false, stBladQ:"", stBladPl:[], stBladStatus:"", stGroep:"alles", stItem:null, stVoorOpen:false, stLooptOpen:false}, () => this.stLaad(false));
+    this.stOriginLaad(pc);
+  }
+  // Rechtstreeks naar een evenement (hash #/streek/<uuid>?d=<dep>): het departement uit de link, anders dat van de opgeslagen postcode; zonder beide een nette melding.
+  stOpenId(id, depIn){
+    const S = window.IfStreek;
+    if (!S) return;
+    const dep = S.depOk(depIn) || S.depVoorPostcode(this.state.postcode) || "";
+    this.setState({screen:"streek", menu:false, q:"", copied:null, tool:null, from:"hub", stOrigin:null, stDep:dep, stGroep:"alles", stItem:id, stExtra:[], stBlad:false, stBladQ:"", stBladPl:[], stBladStatus:"", stVoorOpen:false, stLooptOpen:false, stDeelMld:null, stItems:[], stStatus:dep ? "laden" : ""});
+    this.stOriginLaad();
+    if (dep) this.stLaad(false, dep);
+  }
+  stHuidigItem(){
+    const st = this.state;
+    return st.stItem ? ((st.stItems || []).concat(st.stExtra || []).find(i => i.id === st.stItem) || null) : null;
+  }
+  stDeelUrl(id){ return APP_URL + "/#/streek/" + id + (this.state.stDep ? "?d=" + this.state.stDep : ""); }
+  stDeel(){
+    const S = window.IfStreek, it = this.stHuidigItem();
+    if (it && S) this.deelStuk("st:" + it.id, it.titel + ", " + S.wanneerTekst(it), this.stDeelUrl(it.id));
   }
   stLaad(forceer, depNu){
     const S = window.IfStreek, Nv = window.IfNav, dep = depNu || this.state.stDep;
@@ -7196,11 +7237,18 @@ class Component extends DCLogic {
     this.setState({stBladQ:v, stBladStatus:""});
     clearTimeout(this._stBZ);
     const t = String(v || "").trim();
+    if (/^\d{5}$/.test(t)) {
+      const S0 = window.IfStreek, d0 = S0.depVoorPostcode(t), deps0 = (this.state.cat || {}).departementen || {};
+      if (d0 && deps0[d0]) this.stKiesPostcode(t); else this.setState({stBladPl:[], stBladStatus:"Deze postcode ken ik niet. Controleer de vijf cijfers."});
+      return;
+    }
     if (t.length < 3 || /^\d+$/.test(t)) { this.setState({stBladPl:[]}); return; }
     const tok = (this._stBZT = this._stBZT || window.IfNav.maakTeller()).volgende();
     this._stBZ = setTimeout(() => {
       this.setState({stBladStatus:"Plaatsen zoeken..."});
-      this.gmHaal("https://geo.api.gouv.fr/communes?nom=" + encodeURIComponent(t) + "&fields=nom,code,codeDepartement,centre,codesPostaux&boost=population&limit=5", {herhaal:false}).then(d => {
+      const H = window.HubLib;
+      this.gmHaal("https://geo.api.gouv.fr/communes?nom=" + encodeURIComponent(t) + "&fields=nom,code,codeDepartement,centre,codesPostaux&boost=population&limit=5", {herhaal:false})
+        .then(d => Array.isArray(d) ? d : this.geoJson(H.plaatsenUrlGeopf(t), 10000).then(j => j ? H.plaatsenUitGeopf(j) : null)).then(d => {
         if (!this._stBZT.actueel(tok)) return;
         const S = window.IfStreek;
         const l = (Array.isArray(d) ? d : []).map(c => {
@@ -7214,7 +7262,7 @@ class Component extends DCLogic {
     }, 350);
   }
   stItemOpen(id){ this._stY = this._scrNow || 0; this.setState({stItem:id, stDeelMld:null}); }
-  stItemSluit(){ this.setState({stItem:null}); this.histScroll && this._stY && setTimeout(() => this.histScroll(0, false), 0); const y = this._stY || 0; setTimeout(() => { const e = document.getElementById("ifm-scroll"); if (e) e.scrollTop = y; }, 30); }
+  stItemSluit(){ this.setState({stItem:null, ...(this.state.stDep ? {} : {stBlad:true})}); this.histScroll && this._stY && setTimeout(() => this.histScroll(0, false), 0); const y = this._stY || 0; setTimeout(() => { const e = document.getElementById("ifm-scroll"); if (e) e.scrollTop = y; }, 30); }
   stVals(){
     const st = this.state, S = window.IfStreek, is = st.screen === "streek" && !!S;
     const cat = st.cat || {}, deps = cat.departementen || {}, buren = (cat.streek || {}).buren || {};
@@ -7238,7 +7286,7 @@ class Component extends DCLogic {
       stKaartToon: !!kaart && kaartRijen.length > 0, stKaartLeeg: !!kaart && kaart.rijen.length === 0, stKaartHeeftSub: !!kaart && kaart.rijen.length > 0,
       stKaartLeegTekst: S ? S.T.kaartLeeg(gm.gemeente ? gm.gemeente.nom : "") : "", stKaartRijen: kaartRijen, stKaartAlles: () => this.stOpen("gemeente")
     };
-    if (!S) return Object.assign({isStreek:false, stLijstScherm:false, stItemScherm:false, stBladOpen:false}, kaartVals);
+    if (!S) return Object.assign({isStreek:false, stLijstScherm:false, stItemScherm:false, stBladOpen:false, stHeeftLoopt:false}, kaartVals);
     // ---- lijst
     const klaar = st.stStatus === "klaar";
     const alle = S.metAfstand(st.stItems || [], origin);
@@ -7276,27 +7324,32 @@ class Component extends DCLogic {
     // ---- blad: departement kiezen
     const q = String(st.stBladQ || "").trim();
     const depRij = (nr, sub) => ({titel:S.depLabel(deps, nr), sub:sub || "", actief:nr === dep, klik: () => this.stKiesDep(nr),
+      titelStijl: nr === dep ? "display:block;flex:1;min-width:0;font:700 15px/1.3 Mulish;color:#800000" : "display:block;flex:1;min-width:0;font:600 15px/1.3 Mulish;color:#15181A",
       stijl:"display:flex;align-items:center;gap:10px;width:100%;min-height:56px;padding:8px 14px;box-sizing:border-box;border:0;border-top:1px solid rgba(21,24,26,.08);background:" + (nr === dep ? "rgba(128,0,0,.06)" : "#fff") + ";text-align:left;cursor:pointer;font-family:inherit"});
     const eigen = origin && origin.dep ? origin.dep : "";
     const eigenNaam = S.depNaam(deps, eigen);
     const burenLijst = []; if (eigen && eigenNaam) burenLijst.push(depRij(eigen, "je eigen departement" + (origin.pc ? ", " + origin.pc + " " + (origin.plaats || "") : "")));
-    S.buurDeps(buren, eigen || dep).forEach(n => { if (S.depNaam(deps, n) && n !== eigen) burenLijst.push(depRij(n, "grenst aan " + (S.depNaam(deps, eigen || dep) || "je departement"))); });
-    const alleLijst = S.alleDeps(deps).map(n => { const r = depRij(n, ""); return {titel:S.depLabel(deps, n), actief:r.actief, klik:r.klik, stijl:r.stijl.replace("min-height:56px", "min-height:48px")}; });
+    const centra = (cat.streek || {}).centra || {}, ref = eigen || dep;
+    const afDep = n => centra[ref] && centra[n] ? S.afstandKm(centra[ref][0], centra[ref][1], centra[n][0], centra[n][1]) : 1e9;
+    S.buurDeps(buren, ref).sort((x, y) => afDep(x) - afDep(y)).forEach(n => { if (S.depNaam(deps, n) && n !== eigen) burenLijst.push(depRij(n, "grenst aan " + (S.depNaam(deps, eigen || dep) || "je departement"))); });
+    const alleLijst = S.alleDeps(deps).map(n => { const r = depRij(n, ""); return {titel:S.depLabel(deps, n), actief:r.actief, klik:r.klik, titelStijl:r.titelStijl, stijl:r.stijl.replace("min-height:56px", "min-height:48px")}; });
     const zoekRijen = q ? S.zoekDeps(deps, q).slice(0, 8).map(n => depRij(n, "")).concat((st.stBladPl || []).map(p => ({titel:p.nom + " (" + p.dep + ")", sub:"afstanden vanaf " + (p.pc ? p.pc + " " : "") + p.nom, klik: () => this.stKiesPlaats(p)}))) : [];
     return Object.assign({
-      isStreek:true, stLijstScherm:!st.stItem, stItemScherm:!!st.stItem,
-      stPlaatsTitel: depTxt || "Kies een departement", stPlaatsSub: origin && (origin.pc || origin.plaats) ? "afstand vanaf " + [origin.pc, origin.plaats].filter(Boolean).join(" ") : (depTxt ? "afstanden verschijnen als je je postcode instelt" : ""),
+      isStreek:is, stLijstScherm:is && !st.stItem, stItemScherm:is && !!st.stItem,
+      stPlaatsTitel: depTxt || "Kies een departement", stPlaatsSub: origin && (origin.pc || origin.plaats) ? "afstand vanaf " + [origin.pc, origin.plaats].filter(Boolean).join(" ") : (depTxt && !(window.IfGem && window.IfGem.postcodeOk(st.postcode)) ? "afstanden verschijnen als je je postcode instelt" : ""),
       stWijzig: () => this.setState({stBlad:true}), stGeenDep,
       stLaadt: is && !stGeenDep && st.stStatus === "laden", stFout: is && !stGeenDep && st.stStatus === "fout", stKlaar: is && !stGeenDep && klaar,
       stOpnieuw: () => this.stLaad(true), stSiteUrl: "https://www.france.fr/nl/", 
       stChips: chips,
-      stHeeftVoor: !!ind && ind.voor.length > 0, stVoorOpen: !!st.stVoorOpen, stVoorLabel: ind ? ind.voorKop + " · " + ind.voorAantal : "", stVoorPijl: st.stVoorOpen ? "▴" : "▾",
+      stHeeftVoor: !!ind && ind.voor.length > 0, stVoorOpen: !!st.stVoorOpen, stVoorLabel: ind ? ind.voorKop + " · " + ind.voorAantal + (ind.voorAantal === 1 ? " evenement" : " evenementen") : "",
+      stHeeftLoopt: !!ind && ind.looptAantal > 0, stLooptOpen: !!st.stLooptOpen, stLooptLabel: ind ? S.T.looptAl + " · " + ind.looptAantal : "", stLooptPijl: st.stLooptOpen ? "▴" : "▾",
+      stLooptToggle: () => this.setState({stLooptOpen:!this.state.stLooptOpen}), stLooptRijen: ind && st.stLooptOpen ? ind.loopt.map(rij) : [], stVoorPijl: st.stVoorOpen ? "▴" : "▾",
       stVoorToggle: () => this.setState({stVoorOpen:!this.state.stVoorOpen}), stVoorDagen: ind ? dagen(ind.voor) : [],
       stWeekendDagen: ind ? dagen(ind.weekend) : [], stWeekendLeeg: weekendLeeg,
       stLeegKop: weekendLeeg ? "In " + depTxt + " staat dit weekend niets" + (groepNaam ? " bij " + groepNaam : "") + "." : "", stUitwegen: uitwegen,
       stHeeftVolgende: !!ind && ind.volgende.length > 0, stVolgendeDagen: ind ? dagen(ind.volgende) : [], stHeeftLater: !!ind && ind.later.length > 0, stLaterDagen: ind ? dagen(ind.later) : [],
       stBronVoet: "Gegevens van de offices de tourisme via DATAtourisme. Bij elk evenement staan het office en de datum van bijwerking." + (st.stOnv ? " Bij een grote agenda is niet alles opgehaald." : ""),
-      siWeg: !!st.stItem && !it && (klaar || st.stStatus === "fout"), siKlaar: !!it, siTerug: () => this.stItemSluit(),
+      siWeg: is && !!st.stItem && !it && (klaar || st.stStatus === "fout" || !dep), siKlaar: !!it, siTerug: () => this.stItemSluit(),
       siBeeld: it ? S.beeldUrl(it.soort) : "", siChipTekst: it ? S.GROEPNAAM[g] + " · " + it.typeLabel : "", siDotStijl: "width:8px;height:8px;border-radius:50%;background:" + kl.kleur,
       siChipStijl: "display:inline-flex;align-items:center;gap:7px;padding:4px 10px;border-radius:999px;font:700 12.5px Mulish;background:" + kl.tint + ";color:" + kl.kleur,
       siTitel: it ? it.titel : "", siWanneer: it ? S.wanneerTekst(it) : "", siLater: !!it && S.latereTekst(it) !== "", siLaterTekst: it ? S.latereTekst(it) : "",
@@ -7305,8 +7358,7 @@ class Component extends DCLogic {
       siHeeftBeschrijving: alineas.length > 0, siAlineas: alineas, siHeeftOrg: !!it && (!!it.producent || !!it.website || !!it.telefoon), siOrg: it ? (it.producent || "Organisator") : "",
       siHeeftSite: !!it && !!it.website, siSite: it ? it.website : "", siHeeftTel: !!it && !!it.telefoon, siTel: it ? it.telefoon : "", siTelHref: it && it.telefoon ? "tel:" + it.telefoon.replace(/[^+0-9]/g, "") : "",
       siBron: it ? S.bronTekst(it) : "",
-      siForum: () => { const L = window.IfArtikel; if (it && L) this.forumStart(L.forumTekst(it.titel, S.wanneerTekst(it) + (it.gemeente ? ", " + it.gemeente : ""), APP_URL + "/#/streek")); },
-      siDeel: () => { if (it) this.deelStuk("st:" + it.id, it.titel + ", " + S.wanneerTekst(it), APP_URL + "/#/streek"); },
+      siForum: () => { const L = window.IfArtikel; if (it && L) this.forumStart(L.forumTekst(it.titel, S.wanneerTekst(it) + (it.gemeente ? ", " + it.gemeente : ""), this.stDeelUrl(it.id))); },
       siDeelMld: it && st.deelMld && st.deelMld.k === "st:" + it.id ? st.deelMld.t : "",
       stBladOpen: is && !!st.stBlad, stBladSluit: () => { if (this.state.stDep) this.setState({stBlad:false}); else this.terugKnop(); },
       stBladQ: st.stBladQ || "", stBladOnQ: e => this.stBladZoek(e && e.target ? e.target.value : ""), stBladHeeftQ: q.length > 0, stBladGeenQ: q.length === 0,
@@ -9999,7 +10051,8 @@ class Component extends DCLogic {
       knipAbo: (((T && T.knip) || {}).abonnee || []).map(t => ({tekst:t})),
       heeftUrl: !!(T && T.kind === "iframe" && T.url),
       isVolledig: !!(T && T.kind === "iframe" && T.url && T.weergave === "volledig"),
-      kopDeel: st.screen === "artikel" && !!st.art && st.art.status === "klaar",
+      kopDeel: (st.screen === "artikel" && !!st.art && st.art.status === "klaar") || (st.screen === "streek" && !!this.stHuidigItem()),
+      kopDeelKlik: () => { if (this.state.screen === "streek") this.stDeel(); else this.artDelen(); },
       kopLink: st.screen === "tool" && !!(T && T.kind === "iframe" && T.url && T.weergave === "volledig"),
       kopBadge: locked && st.screen !== "aitools" && st.screen !== "artikel" && st.screen !== "keuze" && st.screen !== "lamaison" && st.screen !== "ondernemen" && !tv.isThema && !(st.screen === "tool" && T && T.kind === "iframe" && T.url && T.weergave === "volledig"),
       scrollOverflow: (st.menu || (st.screen === "tool" && T && T.kind === "iframe" && T.url && T.weergave === "volledig")) ? "hidden" : "auto",

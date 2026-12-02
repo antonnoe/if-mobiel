@@ -1,11 +1,13 @@
 // Navigatie en laadtokens: pure logica, zonder DOM. Browser: window.IfNav; tests: require.
 // Hash-routes (geen server nodig): #/artikel/<slug> opent een artikel, #/nieuws, #/forum, #/profiel en #/zoek
 // openen een hoofdscherm; #/klusarchief/<cijfers> opent een draad van het Klusarchief; #/kalender en #/kalender/<id> openen Kalender Frankrijk, het laatste met dat item open; #/infofrankrijk opent het scherm Infofrankrijk;
-// #/gemeente/<postcode> (5 cijfers) opent Mijn gemeente en zoekt direct op die postcode, voor delen (13-11-2026). Alles anders (ook een kapotte of onbekende hash) valt terug op de hub.
+// #/streek en #/streek/<uuid>[?d=<dep>] (In je streek, evenement; het departement staat erbij zodat een gedeelde link het item kan ophalen); #/gemeente/<postcode> (5 cijfers) opent Mijn gemeente en zoekt direct op die postcode, voor delen (13-11-2026). Alles anders (ook een kapotte of onbekende hash) valt terug op de hub.
 (function (root) {
   var TOP = { nieuws: "nieuws", forum: "gem", profiel: "acc", zoek: "zoek", modules: "mod", sponsors: "sponsors", "zo-werken-wij": "werkwijze", meldingen: "meldingen", tekoop: "tekoop", klusarchief: "klusarchief", kalender: "kalender", infofrankrijk: "infofr", gemeente: "gemeente", brief: "brief", categorieen: "categorieen", kern: "categorieen", streek: "streek" };
   var NAAR_HASH = { nieuws: "nieuws", gem: "forum", acc: "profiel", zoek: "zoek", mod: "modules", sponsors: "sponsors", werkwijze: "zo-werken-wij", meldingen: "meldingen", tekoop: "tekoop", klusarchief: "klusarchief", kalender: "kalender", infofr: "infofrankrijk", gemeente: "gemeente", brief: "brief", categorieen: "categorieen", streek: "streek" };
   var KALID = /^[A-Za-z0-9][A-Za-z0-9_-]{0,119}$/;  // id van een item van Kalender Frankrijk
+  var UUIDRE = /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/;  // evenement in In je streek (DATAtourisme)
+  var DEPRE = /^(\d{2}|2[AB]|97[1-6])$/;
   var SLUG = /^[a-z0-9%][a-z0-9%_-]*$/;  // % voor procent-gecodeerde WordPress-slugs (%e2%87%84)
 
   // "#/artikel/mijn-slug" -> {soort:"artikel", slug}; "#/nieuws" -> {soort:"scherm", scherm:"nieuws"}; anders {soort:"hub"}.
@@ -20,6 +22,10 @@
     }
     if (delen[0] === "klusarchief" && delen.length === 2) return /^\d{1,12}$/.test(delen[1]) ? { soort: "klusdraad", id: delen[1] } : { soort: "hub" };
     if (delen[0] === "kalender" && delen.length === 2) return KALID.test(delen[1]) ? { soort: "kalitem", id: delen[1] } : { soort: "hub" };
+    if (delen[0] === "streek" && delen.length === 2) {
+      var dm = /[?&]d=([0-9AB]{2,3})(?:&|$)/i.exec(h), dp = dm ? dm[1].toUpperCase() : "";
+      return UUIDRE.test(delen[1]) ? { soort: "streekitem", id: delen[1].toLowerCase(), dep: DEPRE.test(dp) ? dp : "" } : { soort: "hub" };
+    }
     if (delen[0] === "gemeente" && delen.length === 2) return /^\d{5}$/.test(delen[1]) ? { soort: "gemeentepc", pc: delen[1] } : { soort: "hub" };
     if (delen.length === 1 && Object.prototype.hasOwnProperty.call(TOP, delen[0])) return { soort: "scherm", scherm: TOP[delen[0]] };
     return { soort: "hub" };
@@ -30,6 +36,7 @@
     if (t && t.screen === "artikel" && t.artSlug && SLUG.test(t.artSlug)) return "#/artikel/" + t.artSlug;
     if (t && t.screen === "klusarchief" && t.kaDraad && /^\d{1,12}$/.test(String(t.kaDraad))) return "#/klusarchief/" + t.kaDraad;
     if (t && t.screen === "kalender" && t.kalItem && KALID.test(String(t.kalItem))) return "#/kalender/" + t.kalItem;
+    if (t && t.screen === "streek" && t.stItem && UUIDRE.test(String(t.stItem))) return "#/streek/" + String(t.stItem).toLowerCase() + (t.stDep && DEPRE.test(String(t.stDep)) ? "?d=" + t.stDep : "");
     if (t && Object.prototype.hasOwnProperty.call(NAAR_HASH, t.screen)) return "#/" + NAAR_HASH[t.screen];
     return "";
   }

@@ -186,6 +186,25 @@
     });
     return uit;
   }
+  // Plaatsen op naam (In je streek, onderblad Wijzig): zelfde terugval, in de vorm van geo.api.gouv.fr (communes?nom=).
+  function plaatsenUrlGeopf(naam) {
+    var n = typeof naam === "string" ? naam.trim() : "";
+    return n.length >= 2 && n.length <= 80 ? GEOPF + "/search?q=" + encodeURIComponent(n) + "&type=municipality&limit=5" : "";
+  }
+  function plaatsenUitGeopf(json) {
+    var f = json && Array.isArray(json.features) ? json.features : [], uit = [], gezien = {};
+    f.forEach(function (x) {
+      var p = x && x.properties, co = x && x.geometry && Array.isArray(x.geometry.coordinates) ? x.geometry.coordinates : [];
+      if (!p || typeof p.citycode !== "string" || !/^(\d{5}|2[AB]\d{3})$/.test(p.citycode) || arrondissement(p.citycode) || gezien[p.citycode]) return;
+      var nom = typeof p.city === "string" && p.city.trim() ? p.city.trim() : (typeof p.name === "string" ? p.name.trim() : "");
+      var pc = Array.isArray(p.postcode) ? p.postcode[0] : p.postcode;
+      if (!nom || typeof co[0] !== "number" || typeof co[1] !== "number") return;
+      gezien[p.citycode] = true;
+      uit.push({ nom: nom, code: p.citycode, codeDepartement: depUit(p), population: typeof p.population === "number" ? p.population : 0,
+        codesPostaux: postcodeOk(pc) ? [pc] : [], centre: { type: "Point", coordinates: [co[0], co[1]] } });
+    });
+    return uit;
+  }
   function geoUrlGeopf(lat, lon) {
     if (typeof lat !== "number" || typeof lon !== "number" || !isFinite(lat) || !isFinite(lon)) return "";
     return GEOPF + "/reverse?lat=" + encodeURIComponent(lat.toFixed(5)) + "&lon=" + encodeURIComponent(lon.toFixed(5)) + "&limit=1";
@@ -202,7 +221,7 @@
     begroeting: begroeting, begroetingMetPlaats: begroetingMetPlaats, platforms: platforms, nedergidsUrl: nedergidsUrl, aboRegel: aboRegel, THEMA_KLEUREN: THEMA_KLEUREN, themaKleur: themaKleur, luminantie: luminantie,
     contrast: contrast, TABS: TABS, tabVan: tabVan, postcodeOk: postcodeOk, regioLabel: regioLabel,
     departementCode: departementCode, geoUrl: geoUrl, postcodeUitGeo: postcodeUitGeo, plaatsUitApi: plaatsUitApi, plaatsUrl: plaatsUrl, plaatsUitOpslag: plaatsUitOpslag,
-    gemeentenUrlGeopf: gemeentenUrlGeopf, gemeentenUitGeopf: gemeentenUitGeopf, geoUrlGeopf: geoUrlGeopf, geoUitGeopf: geoUitGeopf
+    gemeentenUrlGeopf: gemeentenUrlGeopf, plaatsenUrlGeopf: plaatsenUrlGeopf, plaatsenUitGeopf: plaatsenUitGeopf, gemeentenUitGeopf: gemeentenUitGeopf, geoUrlGeopf: geoUrlGeopf, geoUitGeopf: geoUitGeopf
   };
   root.HubLib = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;

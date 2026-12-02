@@ -11,9 +11,8 @@
   var WEEKDAGEN = ["zondag", "maandag", "dinsdag", "woensdag", "donderdag", "vrijdag", "zaterdag"];
   var MAANDEN = ["januari", "februari", "maart", "april", "mei", "juni", "juli", "augustus", "september", "oktober", "november", "december"];
   var DAGEN_ENG = { monday: 0, tuesday: 1, wednesday: 2, thursday: 3, friday: 4, saturday: 5, sunday: 6, lundi: 0, mardi: 1, mercredi: 2, jeudi: 3, vendredi: 4, samedi: 5, dimanche: 6 };
-  var MAX_SPAN_DAG = 4;     // tot en met 4 dagen: elke dag een eigen regel
   var MAX_SPAN_PERIODE = 35; // 5 tot en met 35 dagen (een kerstmarkt van drie weken): op de eerste dag en op elk weekend; langer: valt weg (een seizoen of tentoonstelling is geen evenement)
-  var MAX_ITEMS_GEO = 150, MAX_ITEMS_DEP = 400, MAX_BESCHRIJVING = 600;
+  var MAX_ITEMS_GEO = 150, MAX_ITEMS_DEP = 400, MAX_BESCHRIJVING = 600, MAX_BRON_BESCHRIJVING = 1500;
 
   // ---- vaste teksten (een plek)
   var T = {
@@ -25,8 +24,9 @@
     schermTitel: "In je streek",
     schermSub: "Brocantes, markten en feesten",
     weekend: "Dit weekend",
-    voorWeekend: "Nog vandaag tot en met vrijdag",
+    voorWeekend: "Van vandaag tot en met vrijdag",
     voorVandaag: "Nog vandaag",
+    looptAl: "Loopt al",
     volgendeWeek: "Volgende week",
     later: "Daarna",
     wijzig: "Wijzig",
@@ -75,6 +75,21 @@
   var VUURWERK = /feu d.?artifice|pyrotechn|illuminations?|son et lumi/i;
   var KERST = /no[eë]l|christmas/i;
   var VIDE = /vide[- ]?(grenier|maison|dressing|jardin)|d[eé]ballage/i;
+
+  // Feesten: TraditionalCelebration en LocalAnimation zijn in de bron een verzamelbak (ateliers, wijnproeverijen, loto's, lezingen). Ze tellen alleen als
+  // feest als de titel geen woord uit deze lijst bevat (accent- en hoofdletterongevoelig, op woordbegin). Carnival, Parade, EphemeralGuinguette en
+  // vuurwerk blijven altijd feest. Wat zo afvalt komt niet in de agenda. Eén plek: pas alleen deze lijst aan.
+  var FEEST_UITSLUITEN = ["atelier", "visite", "degustation", "portes ouvertes", "conference", "lecture", "conte", "randonnee", "balade", "marche nordique",
+    "exposition", "expo", "vernissage", "stage", "initiation", "cours", "permanence", "don du sang", "loto", "belote", "concours", "dictee", "projection",
+    "cinema", "cine", "spectacle", "theatre", "reunion", "assemblee", "formation", "sensibilisation", "bebe", "yoga", "gym", "club", "jeux", "jeu", "cafe", "apero livre"];
+  var FEEST_SOMS = ["TraditionalCelebration", "LocalAnimation"];
+  var FEEST_SOMS_LABELS = ["Traditioneel feest", "Dorpsfeest of animatie"];
+  function normTitel(s) { s = String(s || "").toLowerCase(); try { s = s.normalize("NFD").replace(/[\u0300-\u036f]/g, ""); } catch (e) {} return " " + s.replace(/[^a-z0-9]+/g, " ").trim(); }
+  function feestUitgesloten(titel) {
+    var n = normTitel(titel);
+    for (var i = 0; i < FEEST_UITSLUITEN.length; i++) if (n.indexOf(" " + FEEST_UITSLUITEN[i]) >= 0) return true;
+    return false;
+  }
 
   function tekst(v) { return typeof v === "string" ? v.trim() : ""; }
   function getal(v) { var n = typeof v === "number" ? v : parseFloat(v); return isFinite(n) ? n : null; }
@@ -145,6 +160,7 @@
       if (namen.indexOf(TYPEN[i][0]) < 0) continue;
       var typ = TYPEN[i][0], soort = TYPEN[i][1], label = TYPEN[i][2], kort = TYPEN[i][3];
       if (typ === "VisualArtsEvent" && !VUURWERK.test(t)) continue; // alleen vuurwerk en lichtshows, geen kunsttentoonstelling
+      if (FEEST_SOMS.indexOf(typ) >= 0 && !VUURWERK.test(t) && feestUitgesloten(t)) continue; // verzamelbak: geen feest
       if ((typ === "Market" || typ === "FairOrShow") && KERST.test(t)) { soort = "kerstmarkt"; label = "Kerstmarkt"; kort = "Kerstmarkt"; }
       if (typ === "BricABrac" && VIDE.test(t)) { label = "Rommelmarkt (vide-grenier)"; kort = "Vide-grenier"; }
       if (typ === "TraditionalCelebration" && VUURWERK.test(t)) { label = "Vuurwerk"; kort = "Vuurwerk"; }
@@ -203,11 +219,28 @@
     if (lat === null || lon === null || lat < -90 || lat > 90 || lon < -180 || lon > 180) return { lat: null, lon: null };
     return { lat: Math.round(lat * 10000) / 10000, lon: Math.round(lon * 10000) / 10000 };
   }
+  // Afkappen op een zinseinde, niet midden in een zin. Past de tekst, dan blijft hij heel. Anders: de laatste volledige zin binnen de grens; is de eerste
+  // zin al te lang, dan op een woordgrens met "…". Een oudere, al afgekapte tekst (eindigt op "...") wordt op dezelfde manier teruggebracht.
+  function knipBeschrijving(t, max) {
+    t = String(t || "").trim(); max = max || MAX_BESCHRIJVING;
+    var afgekapt = /(\.\.\.|…)$/.test(t);
+    if (afgekapt) t = t.replace(/(\.\.\.|…)$/, "").trim();
+    if (t.length <= max && !afgekapt) return t;
+    var deel = t.slice(0, max), laatste = -1, re = /[.!?](?=\s|$)/g, m;
+    while ((m = re.exec(deel))) laatste = m.index;
+    if (laatste >= 0 && (t.length > max || afgekapt)) {
+      // bij een tekst die al af was en past: heel laten
+      if (!afgekapt && t.length <= max) return t;
+      return deel.slice(0, laatste + 1);
+    }
+    if (t.length <= max && afgekapt) { return /[.!?]$/.test(t) ? t : t.replace(/[\s,;:]+$/, "") + "…"; }
+    return deel.replace(/\s+\S*$/, "").replace(/[\s,;:]+$/, "") + "…";
+  }
   function beschrijvingVan(poi) {
     var l = lijst(poi.hasDescription);
     for (var k = 0; k < 2; k++) for (var i = 0; i < l.length; i++) {
       var t = schoonTekst(tx(l[i] && l[i][k === 0 ? "description" : "shortDescription"]));
-      if (t) return t.length > MAX_BESCHRIJVING ? t.slice(0, MAX_BESCHRIJVING).replace(/\s+\S*$/, "") + "..." : t;
+      if (t) return knipBeschrijving(t.slice(0, MAX_BRON_BESCHRIJVING), MAX_BESCHRIJVING);
     }
     return "";
   }
@@ -306,6 +339,8 @@
     if (!x || typeof x !== "object" || !UUID.test(tekst(x.id)) || !tekst(x.titel)) return null;
     var soort = tekst(x.soort);
     if (!BEELD[soort]) return null;
+    // Ook een antwoord dat de server (of een oude cache) nog als feest doorgaf, wordt hier tegen de uitsluitlijst gehouden.
+    if (soort === "feest" && FEEST_SOMS_LABELS.indexOf(tekst(x.typeLabel)) >= 0 && feestUitgesloten(x.titel)) return null;
     var voork = (Array.isArray(x.voorkomens) ? x.voorkomens : []).filter(function (v) { return v && isoOk(v.van) && isoOk(v.tot) && v.tot >= v.van; })
       .map(function (v) { return { van: v.van, tot: v.tot, tijd: tekst(v.tijd).slice(0, 40) }; });
     if (!voork.length) return null;
@@ -313,7 +348,7 @@
     return {
       id: tekst(x.id), titel: schoonTekst(x.titel), soort: soort, typeLabel: tekst(x.typeLabel) || "Evenement", kort: tekst(x.kort) || tekst(x.typeLabel) || "Evenement",
       voorkomens: voork, gemeente: tekst(x.gemeente), postcode: /^\d{5}$/.test(tekst(x.postcode)) ? tekst(x.postcode) : "", adres: tekst(x.adres),
-      lat: lat !== null && lon !== null ? lat : null, lon: lat !== null && lon !== null ? lon : null, beschrijving: tekst(x.beschrijving), prijs: tekst(x.prijs).slice(0, 60),
+      lat: lat !== null && lon !== null ? lat : null, lon: lat !== null && lon !== null ? lon : null, beschrijving: knipBeschrijving(tekst(x.beschrijving), MAX_BESCHRIJVING), prijs: tekst(x.prijs).slice(0, 60),
       website: httpsUrl(x.website), telefoon: /^[+0-9 ().\-]{6,25}$/.test(tekst(x.telefoon)) ? tekst(x.telefoon) : "", producent: tekst(x.producent), bijgewerkt: isoOk(tekst(x.bijgewerkt)) ? tekst(x.bijgewerkt) : ""
     };
   }
@@ -347,21 +382,27 @@
     var wd = weekdag(vandaag), zat = wd <= 5 ? plusDagen(vandaag, 5 - wd) : plusDagen(vandaag, -1), zon = plusDagen(zat, 1);
     return { van: wd === 6 ? vandaag : zat, tot: zon, vrijdag: wd <= 4 ? plusDagen(vandaag, 4 - wd) : "", maandagDaarna: plusDagen(zon, 1) };
   }
-  // Een item wordt een regel per dag: korte voorkomens elke dag, een periode van 5 tot 14 dagen op de eerste dag en op elke zaterdag en zondag.
+  // Een voorkomen van één dag is één regel op die dag. Een voorkomen dat langer dan één dag duurt (een winkelactie, een kerstmarkt van drie weken,
+  // een tentoonstelling) staat maar één keer: op zijn eerste dag in het venster, met "tot en met <dag>". Liep het al vóór het venster, dan staat het niet
+  // in de dagen maar onder "Loopt al" (zie looptAl). Zo staat een actie van drie weken niet op elke dag opnieuw.
   function dagRegels(it, ven) {
     var uit = [], gezien = {};
-    function zet(iso, v) {
-      if (iso < ven.van || iso > ven.tot) return;
-      var k = iso + "|" + v.tijd; if (gezien[k]) return; gezien[k] = 1;
-      uit.push({ iso: iso, tijd: v.tijd, tot: v.tot > v.van && verschil(v.van, v.tot) > 0 ? v.tot : "", item: it });
-    }
     it.voorkomens.forEach(function (v) {
-      var span = verschil(v.van, v.tot);
-      if (span <= MAX_SPAN_DAG) { for (var d = v.van; d <= v.tot; d = plusDagen(d, 1)) zet(d, v); return; }
-      zet(v.van > ven.van ? v.van : ven.van, v);
-      for (var e = v.van; e <= v.tot; e = plusDagen(e, 1)) if (weekdag(e) >= 5) zet(e, v);
+      var meer = v.tot > v.van && verschil(v.van, v.tot) >= 1;
+      if (v.tot < ven.van || v.van > ven.tot) return;
+      if (meer && v.van < ven.van) return; // loopt al: niet op een dag
+      var iso = v.van, k = iso + "|" + (meer ? v.tot : v.tijd); if (gezien[k]) return; gezien[k] = 1; // dezelfde periode met andere tijden telt één keer
+      uit.push({ iso: iso, tijd: v.tijd, tot: meer ? v.tot : "", item: it });
     });
     return uit;
+  }
+  // Voorkomens die al liepen vóór het venster begon en er nog in doorlopen (meer dan een dag lang). Eén regel per item, de eerstvolgende einddatum telt.
+  function looptAl(it, ven) {
+    var best = null;
+    it.voorkomens.forEach(function (v) {
+      if (v.tot > v.van && v.van < ven.van && v.tot >= ven.van && (!best || v.tot < best.tot)) best = v;
+    });
+    return best ? { iso: ven.van, tijd: best.tijd, tot: best.tot, item: it } : null;
   }
   function sorteerRegels(r) {
     r.sort(function (a, b) {
@@ -383,8 +424,9 @@
   function filterGroep(items, groep) { return !groep || groep === "alles" ? items : items.filter(function (i) { return groepVan(i.soort) === groep; }); }
   // Indeling van het volledige scherm. items = al met afstand en op groep gefilterd.
   function indeling(items, vandaag, dagen) {
-    var ven = venster(vandaag, dagen || 30), w = weekendVan(vandaag), regels = [];
-    items.forEach(function (it) { regels = regels.concat(dagRegels(it, ven)); });
+    var ven = venster(vandaag, dagen || 30), w = weekendVan(vandaag), regels = [], loopt = [];
+    items.forEach(function (it) { regels = regels.concat(dagRegels(it, ven)); var l = looptAl(it, ven); if (l) loopt.push(l); });
+    loopt.sort(function (a, b) { return a.tot < b.tot ? -1 : a.tot > b.tot ? 1 : a.item.titel < b.item.titel ? -1 : 1; });
     sorteerRegels(regels);
     var voor = [], weekend = [], volgende = [], later = [];
     regels.forEach(function (r) {
@@ -393,7 +435,7 @@
       else if (r.iso < plusDagen(w.maandagDaarna, 7)) volgende.push(r);
       else later.push(r);
     });
-    return { voor: dagGroepen(voor), voorAantal: new Set(voor.map(function (r) { return r.item.id; })).size, voorKop: w.vrijdag === vandaag ? T.voorVandaag : T.voorWeekend, weekend: dagGroepen(weekend), volgende: dagGroepen(volgende), later: dagGroepen(later),
+    return { voor: dagGroepen(voor), loopt: loopt, looptAantal: loopt.length, voorAantal: new Set(voor.map(function (r) { return r.item.id; })).size, voorKop: w.vrijdag === vandaag ? T.voorVandaag : T.voorWeekend, weekend: dagGroepen(weekend), volgende: dagGroepen(volgende), later: dagGroepen(later),
       weekendAantal: new Set(weekend.map(function (r) { return r.item.id; })).size, totaal: regels.length };
   }
   // De kaart in Chez moi: hooguit n evenementen van dit weekend, dichtstbij eerst; leeg: de eerstvolgende na het weekend.
@@ -401,7 +443,8 @@
     var w = weekendVan(vandaag), ven = { van: w.van, tot: w.tot }, perItem = {};
     items.forEach(function (it) {
       var r = sorteerRegels(dagRegels(it, ven)); if (!r.length) return;
-      perItem[it.id] = { item: it, dagen: r.map(function (x) { return x.iso; }), tijd: r[0].tijd };
+      var dg = []; r.forEach(function (x) { for (var d = x.iso, n = 0; d <= (x.tot && x.tot < w.tot ? x.tot : x.tot ? w.tot : x.iso) && n < 3; d = plusDagen(d, 1), n++) dg.push(d); });
+      perItem[it.id] = { item: it, dagen: dg, tijd: r[0].tijd };
     });
     var lijstje = Object.keys(perItem).map(function (k) { return perItem[k]; });
     lijstje.sort(function (a, b) {
@@ -468,9 +511,9 @@
     PROXY: PROXY, T: T, CHIPS: CHIPS, KLEUR: KLEUR, GROEPNAAM: GROEPNAAM, TYPEN: TYPEN, TOEGESTAAN: TOEGESTAAN, BEELD: BEELD, VELDEN: VELDEN,
     soortVan: soortVan, groepVan: groepVan, beeldUrl: beeldUrl, valideer: valideer, upstreamUrls: upstreamUrls, maakItem: maakItem, maakItems: maakItems, voorkomensVan: voorkomensVan,
     prijsVan: prijsVan, tx: tx, leesItem: leesItem, leesAntwoord: leesAntwoord, aanvraagUrl: aanvraagUrl, afstandKm: afstandKm, afstandTekst: afstandTekst, metAfstand: metAfstand,
-    weekendVan: weekendVan, dagRegels: dagRegels, indeling: indeling, filterGroep: filterGroep, weekendKaart: weekendKaart, wanneerTekst: wanneerTekst, latereTekst: latereTekst, bronTekst: bronTekst,
+    weekendVan: weekendVan, dagRegels: dagRegels, looptAl: looptAl, indeling: indeling, filterGroep: filterGroep, weekendKaart: weekendKaart, wanneerTekst: wanneerTekst, latereTekst: latereTekst, bronTekst: bronTekst,
     kaartUrl: kaartUrl, dagGroepen: dagGroepen, rond2: rond2, vandaagParijs: vandaagParijs, venster: venster, plusDagen: plusDagen, weekdag: weekdag, dagNaam: dagNaam, datumKort: datumKort, isoOk: isoOk, uur: uur,
-    depNaam: depNaam, depLabel: depLabel, depVoorPostcode: depVoorPostcode, zoekDeps: zoekDeps, alleDeps: alleDeps, buurDeps: buurDeps, depOk: depOk, httpsUrl: httpsUrl
+    knipBeschrijving: knipBeschrijving, feestUitgesloten: feestUitgesloten, FEEST_UITSLUITEN: FEEST_UITSLUITEN, depNaam: depNaam, depLabel: depLabel, depVoorPostcode: depVoorPostcode, zoekDeps: zoekDeps, alleDeps: alleDeps, buurDeps: buurDeps, depOk: depOk, httpsUrl: httpsUrl
   };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   root.IfStreek = api;
