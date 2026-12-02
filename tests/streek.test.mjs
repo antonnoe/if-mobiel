@@ -219,7 +219,7 @@ test("G: blad (gekozen vet, bordeaux en vink; buren op afstand), beschrijving op
   const l = S.leesAntwoord(echt);
   l.items.forEach(i => assert.ok(!/\.\.\.$/.test(i.beschrijving) && i.beschrijving.length <= 600, i.titel));
   const ind = S.indeling(l.items, "2026-12-02", 30);
-  assert.match(S.T.voorWeekend, /^Van vandaag tot en met vrijdag$/);
+  assert.match(S.T.voorWeekend, /^Tot en met vrijdag$/);
   assert.match(html, /" evenementen"/);
 });
 

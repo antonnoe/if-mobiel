@@ -3686,7 +3686,7 @@ input::placeholder{color:#8D9396;font-weight:500;letter-spacing:0;opacity:1}
     </div>
     </sc-if>
     <sc-if value="{{ stKlaar }}" hint-placeholder-val="{{ true }}">
-    <div role="group" aria-label="Soort" data-st-chips="1" style="display:flex;flex-wrap:wrap;gap:6px;padding:10px 16px 0">
+    <div role="group" aria-label="Soort" data-st-chips="1" style="display:flex;flex-wrap:wrap;column-gap:6px;row-gap:0;padding:5px 16px 0">
       <sc-for list="{{ stChips }}" as="c" hint-placeholder-count="5">
       <button data-st-chip="1" onClick="{{ c.klik }}" aria-pressed="{{ c.actief }}" style="{{ c.stijl }}"><sc-if value="{{ c.dot }}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="{{ c.dotStijl }}"></span></sc-if>{{ c.label }}</button>
       </sc-for>
@@ -7341,9 +7341,9 @@ class Component extends DCLogic {
         beeld:bk(it).url, beeldFout:bFout(it), label:it.titel + ", " + it.kort + (meta ? ", " + meta : ""), open: () => this.stItemOpen(it.id)};
     };
     const dagen = g => (g || []).map(d => ({kop:d.kop, rijen:d.rijen.map(rij)}));
-    const chipStijl = on => "display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 14px;box-sizing:border-box;border-radius:22px;border:1px solid " + (on ? "rgba(128,0,0,.35)" : "rgba(21,24,26,.14)") + ";background:" + (on ? "rgba(128,0,0,.08)" : "#fff") + ";color:" + (on ? "#800000" : "#15181A") + ";font:600 14px Mulish;white-space:nowrap;cursor:pointer;font-family:inherit";
+    const chipStijl = on => "display:inline-flex;align-items:center;gap:6px;min-height:34px;margin:5px 0;padding:0 12px;box-sizing:border-box;border-radius:17px;border:1px solid " + (on ? "rgba(128,0,0,.35)" : "rgba(21,24,26,.14)") + ";background:" + (on ? "rgba(128,0,0,.08)" : "#fff") + ";color:" + (on ? "#800000" : "#15181A") + ";font:600 14px Mulish;white-space:nowrap;cursor:pointer;font-family:inherit";
     const chips = S.CHIPS.filter(([id]) => id !== "vereniging" || verAlle.length > 0 || st.stGroep === "vereniging").map(([id, naam]) => ({label:naam, actief:st.stGroep === id, stijl:chipStijl(st.stGroep === id), dot:id !== "alles",
-      dotStijl:"width:9px;height:9px;border-radius:50%;flex:none;background:" + (S.KLEUR[id] ? S.KLEUR[id].kleur : "#800000"), klik: () => this.setState({stGroep:id, stVoorOpen:false})}));
+      dotStijl:"width:8px;height:8px;border-radius:50%;flex:none;background:" + (S.KLEUR[id] ? S.KLEUR[id].kleur : "#800000"), klik: () => this.setState({stGroep:id, stVoorOpen:false})}));
     const weekendLeeg = klaar && ind.weekend.length === 0;
     const welVerder = klaar && (ind.volgende.length > 0 || ind.later.length > 0);
     const buurNamen = S.buurDeps(buren, dep).map(n => S.depNaam(deps, n)).filter(Boolean);

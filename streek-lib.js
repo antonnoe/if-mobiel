@@ -24,7 +24,7 @@
     schermTitel: "In je streek",
     schermSub: "Brocantes, markten en feesten",
     weekend: "Dit weekend",
-    voorWeekend: "Van vandaag tot en met vrijdag",
+    voorWeekend: "Tot en met vrijdag",
     voorVandaag: "Nog vandaag",
     looptAl: "Loopt al",
     volgendeWeek: "Volgende week",
@@ -56,7 +56,7 @@
     verOrg: function (naam) { return "Georganiseerd door " + naam; }
   };
   var VER = { bron: "https://antonnoe.github.io/verenigingen-kalender/data/verenigingen.json", loc: "https://antonnoe.github.io/verenigingen-kalender/data/locaties.json" };
-  var CHIPS = [["alles", "Alles"], ["brocante", "Brocantes"], ["markt", "Markten"], ["muziek", "Concerten & festivals"], ["feest", "Feesten"], ["vereniging", "Verenigingen"]];
+  var CHIPS = [["alles", "Alles"], ["brocante", "Brocante"], ["markt", "Markt"], ["muziek", "Muziek"], ["feest", "Feest"], ["vereniging", "Verenigingen"]];
   // Kleur per groep: uit de themakleuren van modules.json (geen nieuwe kleuren)
   var KLEUR = { brocante: { kleur: "#775800", tint: "#F6EBC2" }, markt: { kleur: "#1B6B3A", tint: "#DDEFE3" }, muziek: { kleur: "#1D4F9E", tint: "#DCE6F7" }, feest: { kleur: "#6B3FA0", tint: "#E9E0F5" }, vereniging: { kleur: "#0E5B66", tint: "#D7EDF0" } };
   var GROEPNAAM = { brocante: "Brocantes", markt: "Markten", muziek: "Concerten & festivals", feest: "Feesten", vereniging: "Nederlandse verenigingen" };
