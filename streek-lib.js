@@ -186,6 +186,7 @@
       var typ = TYPEN[i][0], soort = TYPEN[i][1], label = TYPEN[i][2], kort = TYPEN[i][3];
       if (typ === "VisualArtsEvent" && !VUURWERK.test(t)) continue; // alleen vuurwerk en lichtshows, geen kunsttentoonstelling
       if (FEEST_SOMS.indexOf(typ) >= 0 && !VUURWERK.test(t) && feestAfgewezen(t)) continue; // verzamelbak: geen feest
+      if (FEEST_SOMS.indexOf(typ) >= 0 && /march[eé]s? de no[eë]l|village de no[eë]l|christmas fa(?:ir|yre)/i.test(t)) { soort = "kerstmarkt"; label = "Kerstmarkt"; kort = "Kerstmarkt"; }
       if ((typ === "Market" || typ === "FairOrShow") && KERST.test(t)) { soort = "kerstmarkt"; label = "Kerstmarkt"; kort = "Kerstmarkt"; }
       if (typ === "BricABrac" && VIDE.test(t)) { label = "Rommelmarkt (vide-grenier)"; kort = "Vide-grenier"; }
       if (typ === "TraditionalCelebration" && VUURWERK.test(t)) { label = "Vuurwerk"; kort = "Vuurwerk"; }
