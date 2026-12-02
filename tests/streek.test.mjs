@@ -181,7 +181,7 @@ test("D: postcode van vijf cijfers kiest direct het departement (97x, 2A, 2B)", 
 
 test("E: afstanden uit de opgeslagen postcode (terugval op de Géoplateforme), tekst alleen zonder postcode", () => {
   assert.match(html, /stOriginLaad\(pcKeuze\)\{[\s\S]{0,200}this\.gemeentenBij\(pc\)/);
-  assert.match(html, /this\.stOriginLaad\(\);\s*\n\s*if \(dep\) this\.stLaad\(false, dep\)/);
+  assert.match(html, /this\.stOriginLaad\(\);\s*\n\s*(this\.verLaad\(\);\s*\n\s*)?if \(dep\) this\.stLaad\(false, dep\)/);
   assert.match(html, /!\(window\.IfGem && window\.IfGem\.postcodeOk\(st\.postcode\)\) \? "afstanden verschijnen als je je postcode instelt"/);
 });
 
@@ -228,8 +228,8 @@ const fx24 = JSON.parse(fs.readFileSync(new URL("./fixture-streek-24.json", impo
 const beelden = cat.streek.beelden;
 const mk = (titel, soort, id) => ({ id: id || "00000000-0000-4000-8000-000000000001", titel, soort, voorkomens: [{ van: "2026-12-05", tot: "2026-12-05", tijd: "" }] });
 
-test("beelden: 66 in de catalogus, elk bestand bestaat, vijf terugvallers in SCHIL", () => {
-  assert.equal(beelden.length, 66);
+test("beelden: 76 in de catalogus (66 DATAtourisme, 10 verenigingen), elk bestand bestaat, vijf terugvallers in SCHIL", () => {
+  assert.equal(beelden.length, 76);
   beelden.forEach(b => { assert.ok(fs.existsSync(new URL("../icons/streek/" + b.id + ".svg", import.meta.url)), b.id); assert.ok(b.naam); assert.ok(S.beeldTerugval(b.soort).id); });
   assert.equal(beelden.filter(b => b.terugval).length, 5);
 });

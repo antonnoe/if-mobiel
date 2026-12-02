@@ -3819,7 +3819,7 @@ input::placeholder{color:#8D9396;font-weight:500;letter-spacing:0;opacity:1}
       <sc-if value="{{ siHeeftOrg }}" hint-placeholder-val="{{ false }}">
       <div style="margin-top:12px;background:#fff;border:1px solid rgba(21,24,26,.10);border-radius:16px;padding:4px 14px 6px">
         <div style="display:flex;align-items:center;gap:12px;min-height:48px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#800000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><circle cx="12" cy="8.5" r="4"/><path d="M4.5 20.5c1-4 4-6 7.5-6s6.5 2 7.5 6"/></svg><div style="flex:1;min-width:0"><div style="font:600 12.5px Poppins,system-ui,sans-serif;color:#5F6669">Organisator</div><div style="font:700 15px Mulish;overflow-wrap:anywhere">{{ siOrg }}</div></div></div>
-        <sc-if value="{{ siHeeftSite }}" hint-placeholder-val="{{ false }}"><a data-st-site="1" href="{{ siSite }}" target="_blank" rel="noopener" style="display:flex;align-items:center;min-height:44px;padding-left:32px;font:700 14px Mulish;color:#800000;text-decoration:underline;text-underline-offset:3px">Site van de organisator &#8599;</a></sc-if>
+        <sc-if value="{{ siHeeftSite }}" hint-placeholder-val="{{ false }}"><a data-st-site="1" href="{{ siSite }}" target="_blank" rel="noopener" style="display:flex;align-items:center;min-height:44px;padding-left:32px;font:700 14px Mulish;color:#800000;text-decoration:underline;text-underline-offset:3px">{{ siSiteTekst }}</a></sc-if>
         <sc-if value="{{ siHeeftTel }}" hint-placeholder-val="{{ false }}"><a data-st-tel="1" href="{{ siTelHref }}" style="display:flex;align-items:center;min-height:44px;padding-left:32px;font:700 14px Mulish;color:#800000;text-decoration:underline;text-underline-offset:3px">{{ siTel }}</a></sc-if>
       </div>
       </sc-if>
@@ -4929,7 +4929,7 @@ function peilVoetTekst() {
 class Component extends DCLogic {
   state = { screen:"hub",
     menu:false, q:"", copied:null,
-    spStatus:"", spLijst:[], spT0:0, spNu:0, spFout:0, tkStatus:"", tkItems:[], tkToon:20, tkFout:0, kaQ:"", kaBron:"alles", kaZocht:"", kaStatus:"", kaSoort:"", kaItems:[], kaTotaal:0, kaPagina:0, kaMeerStatus:"", kaKort:false, kaDraad:null, kaMeld:"", kaGemeld:false, kaChatAan:false, kaChatV:"", kaChatVraag:"", kaChatStatus:"", kaChatSoort:"", kaChatData:null, kaChatPrev:null, kaChatN:0, kaChatKort:false, brStatus:"", brSoort:"", brData:null, vdRegels:[], vdNaamdag:"", vdMaan:null, kalStatus:"", kalItems:[], kalRubr:[], kalVandaag:"", kalAuto:"", kalRubriek:"alles", kalWeergave:"maand", kalGekozen:"", kalVensters:[], kalNav:"", mdKeuze:null, mdRStatus:"", mdMelding:"", mdBezig:false, mdPerm:"", kalAbo:false, kalLooptOpen:false, kalItem:null, kalIdStatus:"", kalWil:null, geoStatus:"", geoWaar:"", stBuurt:{sleutel:"", status:"", items:[]}, stOrigin:null, stDep:"", stStatus:"", stItems:[], stOnv:false, stGroep:"alles", stItem:null, stExtra:[], stBlad:false, stBladQ:"", stBladPl:[], stBladStatus:"", stVoorOpen:false, toolQuery:"", toolStart:null, gm:{pc:"", status:"", communes:[], adressen:[], gemeente:null, kaarten:{}, zocht:"", vlc:""}, hyPc:"", hyStatus:"", hyItems:[], hyTotaal:0, hyOffset:0, hyRuw:0, hyZocht:"",
+    spStatus:"", spLijst:[], spT0:0, spNu:0, spFout:0, tkStatus:"", tkItems:[], tkToon:20, tkFout:0, kaQ:"", kaBron:"alles", kaZocht:"", kaStatus:"", kaSoort:"", kaItems:[], kaTotaal:0, kaPagina:0, kaMeerStatus:"", kaKort:false, kaDraad:null, kaMeld:"", kaGemeld:false, kaChatAan:false, kaChatV:"", kaChatVraag:"", kaChatStatus:"", kaChatSoort:"", kaChatData:null, kaChatPrev:null, kaChatN:0, kaChatKort:false, brStatus:"", brSoort:"", brData:null, vdRegels:[], vdNaamdag:"", vdMaan:null, kalStatus:"", kalItems:[], kalRubr:[], kalVandaag:"", kalAuto:"", kalRubriek:"alles", kalWeergave:"maand", kalGekozen:"", kalVensters:[], kalNav:"", mdKeuze:null, mdRStatus:"", mdMelding:"", mdBezig:false, mdPerm:"", kalAbo:false, kalLooptOpen:false, kalItem:null, kalIdStatus:"", kalWil:null, geoStatus:"", geoWaar:"", stBuurt:{sleutel:"", status:"", items:[]}, stOrigin:null, stDep:"", stStatus:"", stItems:[], verItems:[], verStatus:"", stOnv:false, stGroep:"alles", stItem:null, stExtra:[], stBlad:false, stBladQ:"", stBladPl:[], stBladStatus:"", stVoorOpen:false, toolQuery:"", toolStart:null, gm:{pc:"", status:"", communes:[], adressen:[], gemeente:null, kaarten:{}, zocht:"", vlc:""}, hyPc:"", hyStatus:"", hyItems:[], hyTotaal:0, hyOffset:0, hyRuw:0, hyZocht:"",
     lopNieuws:[], ifTotaal:null, gemTab:"ber", gemFilter:"alles", openPost:null, posts:[], live:false, laden:true, fout:false, tool:null, lastVisit:null,
     antwoorden:{}, muur:false, favs:[], from:"hub", nieuws:[], nieuwsStatus:"leeg",
     teksten:null, tekstStatus:"", groteTekst:false, nwTegel:null, nwFilter:"alles", nv:{alles:{s:"leeg", items:[]}, overheid:{s:"leeg", items:[]}}, nvTekst:{}, nwKlaar:{}, nwNu:0, nwTerug:null, nwVanStrook:false,
@@ -7127,19 +7127,41 @@ class Component extends DCLogic {
   // ---- Te doen in de buurt (kaart in Chez moi) en In je streek (scherm). Pure logica: streek-lib.js; bron: tussenlaag api/streek.js (DATAtourisme).
   // Alles anoniem en alleen in het geheugen. Valt de bron uit of ontbreekt de sleutel (503), dan verdwijnt de kaart stil en toont het scherm
   // een eerlijke melding; de rest van Chez moi werkt gewoon.
-  stFetch(url){
+  stFetch(url, ms){
     return new Promise(klaar => {
       let ctl = null, t = null;
-      try { ctl = new AbortController(); t = setTimeout(() => ctl.abort(), 10000); } catch(e){ ctl = null; }
+      try { ctl = new AbortController(); t = setTimeout(() => ctl.abort(), ms || 10000); } catch(e){ ctl = null; }
       fetch(url, ctl ? {credentials:"omit", signal: ctl.signal} : {credentials:"omit"})
         .then(r => r.json().then(d => ({status:r.status, data:d})).catch(() => ({status:r.status, data:null})))
         .catch(() => null).then(x => { if (t) clearTimeout(t); klaar(x); });
     });
   }
   stLees(x){ const S = window.IfStreek; return S && x && x.status === 200 ? S.leesAntwoord(x.data) : null; }
+  // Evenementen van Nederlandse verenigingen (verenigingenkalender van Nederlanders.fr, alleen gelezen): twee anonieme aanvragen, een keer per sessie
+  // (30 minuten in het geheugen). Een mislukking is stil: de DATAtourisme-lijst werkt gewoon en omgekeerd.
+  verLaad(){
+    const S = window.IfStreek, Nv = window.IfNav;
+    if (!S || !S.VER || !Nv) return;
+    const st = this.state;
+    if (st.verStatus === "laden") return;
+    if (this._verC && Date.now() - this._verC.t < 30 * 60 * 1000) { if (st.verStatus !== "klaar") this.setState({verItems:this._verC.items, verStatus:"klaar"}); return; }
+    if (st.verStatus === "fout" && Date.now() - (this._verT0 || 0) < 60000) return;
+    this._verT0 = Date.now();
+    const tok = (this._verTeller = this._verTeller || Nv.maakTeller()).volgende();
+    this.setState({verStatus:"laden"});
+    Promise.all([this.stFetch(S.VER.bron, 8000), this.stFetch(S.VER.loc, 8000)]).then(([a, b]) => {
+      if (!this._verTeller.actueel(tok)) return;
+      let items = null;
+      try { items = a && a.status === 200 ? S.verLees(a.data, b && b.status === 200 ? b.data : null, S.vandaagParijs(new Date())) : null; } catch (e) { items = null; }
+      if (!items) return this.setState({verStatus:"fout", verItems:[]});
+      this._verC = {t:Date.now(), items};
+      this.setState({verStatus:"klaar", verItems:items});
+    });
+  }
   stBuurtLaad(c){
     const S = window.IfStreek, Nv = window.IfNav;
     const ok = !!S && !!Nv && !!c && typeof c.lat === "number" && typeof c.lon === "number" && isFinite(c.lat) && isFinite(c.lon);
+    if (ok) this.verLaad();
     const url = ok ? S.aanvraagUrl({lat:String(S.rond2(c.lat)), lon:String(S.rond2(c.lon)), r:"20", dagen:"30"}) : "";
     if (!url) { this.setState({stBuurt:{sleutel:"", status:"", items:[]}}); return; }
     this._stBC = this._stBC || {};
@@ -7169,6 +7191,7 @@ class Component extends DCLogic {
     this.setState({screen:"streek", menu:false, q:"", copied:null, tool:null, from:van || "hub", stOrigin:origin || null, stDep:dep, stGroep:"alles", stItem:opt.item ? opt.item.id : null,
       stExtra:opt.item ? [opt.item] : [], stBlad:!dep, stBladQ:"", stBladPl:[], stBladStatus:"", stVoorOpen:false, stDeelMld:null});
     if (!origin) this.stOriginLaad();
+    this.verLaad();
     if (dep) this.stLaad(false, dep);
   }
   // Geen gekozen gemeente maar wel een postcode: middelpunt en departement via dezelfde bron als Chez moi.
@@ -7198,11 +7221,12 @@ class Component extends DCLogic {
     const dep = S.depOk(depIn) || S.depVoorPostcode(this.state.postcode) || "";
     this.setState({screen:"streek", menu:false, q:"", copied:null, tool:null, from:"hub", stOrigin:null, stDep:dep, stGroep:"alles", stItem:id, stExtra:[], stBlad:false, stBladQ:"", stBladPl:[], stBladStatus:"", stVoorOpen:false, stLooptOpen:false, stDeelMld:null, stItems:[], stStatus:dep ? "laden" : ""});
     this.stOriginLaad();
+    this.verLaad();
     if (dep) this.stLaad(false, dep);
   }
   stHuidigItem(){
     const st = this.state;
-    return st.stItem ? ((st.stItems || []).concat(st.stExtra || []).find(i => i.id === st.stItem) || null) : null;
+    return st.stItem ? ((st.stItems || []).concat(st.stExtra || [], st.verItems || []).find(i => i.id === st.stItem) || null) : null;
   }
   stDeelUrl(id){ return APP_URL + "/#/streek/" + id + (this.state.stDep ? "?d=" + this.state.stDep : ""); }
   stDeel(){
@@ -7273,16 +7297,20 @@ class Component extends DCLogic {
     // ---- kaart in Chez moi
     const bu = st.stBuurt || {}, gm = st.gm || {};
     let kaart = null;
-    if (S && st.screen === "gemeente" && gm.gemeente && bu.status === "klaar" && bu.items && bu.items.length) kaart = S.weekendKaart(S.metAfstand(bu.items, {lat:bu.lat, lon:bu.lon}), vandaag, 3);
+    const centra0 = (cat.streek || {}).centra || {};
+    const verKaart = S && bu.dep ? S.verVoorDep(st.verItems, bu.dep, centra0, vandaag) : [];
+    const buItems = (bu.status === "klaar" && bu.items ? bu.items : []).concat(verKaart);
+    if (S && st.screen === "gemeente" && gm.gemeente && (bu.status === "klaar" || bu.status === "fout") && buItems.length) kaart = S.weekendKaart(S.metAfstand(buItems, {lat:bu.lat, lon:bu.lon}), vandaag, 3);
     // Wisselende beelden (modules.json streek.beelden): toewijzing per lijst in vaste volgorde; valt een beeld weg, dan het vaste beeld van de soort.
     const beeldenCat = (cat.streek || {}).beelden || [];
-    const kaartBeelden = S && bu.items ? S.beeldenVoor(S.beeldenVolgorde(bu.items), beeldenCat) : {};
+    const kaartBeelden = S && buItems.length ? S.beeldenVoor(S.beeldenVolgorde(buItems), beeldenCat) : {};
     let lijstBeelden = (this._stBeeldNu = this._stBeeldNu || {});
     const bk = it => (lijstBeelden[it.id] || kaartBeelden[it.id] || S.beeldKies(it, beeldenCat, ""));
     const bFout = it => ev => { try { const e = ev.target, v = S.beeldTerugval(it.soort).url; if (e.getAttribute("src") !== v) e.setAttribute("src", v); else e.style.visibility = "hidden"; } catch (x) {} };
+    const heeftKm = it => !it.ver && it.km !== null && it.km !== undefined; // een vereniging heeft een werkgebied, geen exacte afstand
     const kaartRij = (it, dag) => ({
-      titel:it.titel, meta:[it.kort, dag, it.gemeente].filter(Boolean).join(" · "), heeftKm:it.km !== null && it.km !== undefined, km:S.afstandTekst(it.km), beeld:(kaartBeelden[it.id] || bk(it)).url, beeldFout:bFout(it),
-      label:it.titel + ", " + it.kort + ", " + dag + (it.gemeente ? ", " + it.gemeente : "") + (it.km !== null && it.km !== undefined ? ", " + S.afstandTekst(it.km) : ""),
+      titel:it.titel, meta:[it.kort, dag, it.gemeente, S.verRegioTekst(it)].filter(Boolean).join(" · "), heeftKm:heeftKm(it), km:S.afstandTekst(it.km), beeld:(kaartBeelden[it.id] || bk(it)).url, beeldFout:bFout(it),
+      label:it.titel + ", " + it.kort + ", " + dag + (it.gemeente ? ", " + it.gemeente : "") + (S.verRegioTekst(it) ? ", " + S.verRegioTekst(it) : "") + (heeftKm(it) ? ", " + S.afstandTekst(it.km) : ""),
       stijl:"display:flex;align-items:center;gap:12px;width:100%;min-height:62px;padding:9px 0;box-sizing:border-box;border:0;border-top:1px solid rgba(21,24,26,.08);background:none;text-align:left;cursor:pointer;font-family:inherit",
       open: () => this.stOpen("gemeente", {item:it})
     });
@@ -7294,8 +7322,10 @@ class Component extends DCLogic {
     };
     if (!S) return Object.assign({isStreek:false, stLijstScherm:false, stItemScherm:false, stBladOpen:false, stHeeftLoopt:false}, kaartVals);
     // ---- lijst
-    const klaar = st.stStatus === "klaar";
-    const alle = S.metAfstand(st.stItems || [], origin);
+    const centra1 = (cat.streek || {}).centra || {};
+    const verAlle = S.verVoorDep(st.verItems, dep, centra1, vandaag);
+    const klaar = st.stStatus === "klaar" || (st.stStatus === "fout" && verAlle.length > 0); // DATAtourisme valt weg: de verenigingen blijven staan
+    const alle = S.metAfstand((st.stItems || []).concat(verAlle), origin);
     const gef = S.filterGroep(alle, st.stGroep);
     const ind = klaar ? S.indeling(gef, vandaag, 30) : null;
     const indAlle = klaar && st.stGroep !== "alles" ? S.indeling(alle, vandaag, 30) : ind;
@@ -7306,13 +7336,13 @@ class Component extends DCLogic {
     const rij = r => {
       const it = r.item, k = S.KLEUR[S.groepVan(it.soort)] || S.KLEUR.feest;
       const tijd = [r.tijd, r.tot ? "tot en met " + S.dagNaam(r.tot, false) : ""].filter(Boolean).join(", ");
-      const meta = [it.gemeente, tijd, it.prijs].filter(Boolean).join(" · ");
-      return {titel:it.titel, soort:it.kort, soortStijl:"display:block;font:700 12px Mulish;letter-spacing:.02em;color:" + k.kleur, meta, heeftKm:it.km !== null && it.km !== undefined, km:S.afstandTekst(it.km),
+      const meta = [it.gemeente, tijd, it.prijs, S.verRegioTekst(it)].filter(Boolean).join(" · ");
+      return {titel:it.titel, soort:it.kort, soortStijl:"display:block;font:700 12px Mulish;letter-spacing:.02em;color:" + k.kleur, meta, heeftKm:heeftKm(it), km:S.afstandTekst(it.km),
         beeld:bk(it).url, beeldFout:bFout(it), label:it.titel + ", " + it.kort + (meta ? ", " + meta : ""), open: () => this.stItemOpen(it.id)};
     };
     const dagen = g => (g || []).map(d => ({kop:d.kop, rijen:d.rijen.map(rij)}));
     const chipStijl = on => "display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 14px;box-sizing:border-box;border-radius:22px;border:1px solid " + (on ? "rgba(128,0,0,.35)" : "rgba(21,24,26,.14)") + ";background:" + (on ? "rgba(128,0,0,.08)" : "#fff") + ";color:" + (on ? "#800000" : "#15181A") + ";font:600 14px Mulish;white-space:nowrap;cursor:pointer;font-family:inherit";
-    const chips = S.CHIPS.map(([id, naam]) => ({label:naam, actief:st.stGroep === id, stijl:chipStijl(st.stGroep === id), dot:id !== "alles",
+    const chips = S.CHIPS.filter(([id]) => id !== "vereniging" || verAlle.length > 0 || st.stGroep === "vereniging").map(([id, naam]) => ({label:naam, actief:st.stGroep === id, stijl:chipStijl(st.stGroep === id), dot:id !== "alles",
       dotStijl:"width:9px;height:9px;border-radius:50%;flex:none;background:" + (S.KLEUR[id] ? S.KLEUR[id].kleur : "#800000"), klik: () => this.setState({stGroep:id, stVoorOpen:false})}));
     const weekendLeeg = klaar && ind.weekend.length === 0;
     const welVerder = klaar && (ind.volgende.length > 0 || ind.later.length > 0);
@@ -7326,10 +7356,10 @@ class Component extends DCLogic {
     }
     const stGeenDep = is && !dep;
     // ---- evenement
-    const it = is && st.stItem ? (alle.find(i => i.id === st.stItem) || S.metAfstand(st.stExtra || [], origin).find(i => i.id === st.stItem) || null) : null;
+    const it = is && st.stItem ? (alle.find(i => i.id === st.stItem) || S.metAfstand((st.stExtra || []).concat(st.verItems || []), origin).find(i => i.id === st.stItem) || null) : null;
     const g = it ? S.groepVan(it.soort) : "feest", kl = S.KLEUR[g] || S.KLEUR.feest;
-    const afst = it && it.km !== null && it.km !== undefined && origin ? S.afstandTekst(it.km) + " van " + [origin.pc, origin.plaats].filter(Boolean).join(" ") + ", hemelsbreed" : "";
-    const bevat = it ? (it.adres || it.gemeente) : "";
+    const afst = it && it.ver ? S.verRegioTekst(it) : it && it.km !== null && it.km !== undefined && origin ? S.afstandTekst(it.km) + " van " + [origin.pc, origin.plaats].filter(Boolean).join(" ") + ", hemelsbreed" : "";
+    const bevat = it ? (it.adres || it.gemeente || (it.ver ? S.T.verPlaatsOnbekend : "")) : "";
     const alineas = it && it.beschrijving ? it.beschrijving.split(/\n+/).filter(Boolean).map(t => ({t})) : [];
     // ---- blad: departement kiezen
     const q = String(st.stBladQ || "").trim();
@@ -7358,14 +7388,14 @@ class Component extends DCLogic {
       stWeekendDagen: ind ? dagen(ind.weekend) : [], stWeekendLeeg: weekendLeeg,
       stLeegKop: weekendLeeg ? "In " + depTxt + " staat dit weekend niets" + (groepNaam ? " bij " + groepNaam : "") + "." : "", stUitwegen: uitwegen,
       stHeeftVolgende: !!ind && ind.volgende.length > 0, stVolgendeDagen: ind ? dagen(ind.volgende) : [], stHeeftLater: !!ind && ind.later.length > 0, stLaterDagen: ind ? dagen(ind.later) : [],
-      stBronVoet: "Gegevens van de offices de tourisme via DATAtourisme. Bij elk evenement staan het office en de datum van bijwerking." + (st.stOnv ? " Bij een grote agenda is niet alles opgehaald." : ""),
-      siWeg: is && !!st.stItem && !it && (klaar || st.stStatus === "fout" || !dep), siKlaar: !!it, siTerug: () => this.stItemSluit(),
+      stBronVoet: "Gegevens van de offices de tourisme via DATAtourisme. Bij elk evenement staan het office en de datum van bijwerking." + (st.stOnv ? " Bij een grote agenda is niet alles opgehaald." : "") + (verAlle.length ? S.T.verBronVoet : ""),
+      siWeg: is && !!st.stItem && !it && st.verStatus !== "laden" && (klaar || st.stStatus === "fout" || !dep), siKlaar: !!it, siTerug: () => this.stItemSluit(),
       siBeeld: it ? bk(it).url : "", siBeeldFout: it ? bFout(it) : () => {}, siBeeldOnderschrift: it && bk(it).naam ? bk(it).naam + " · illustratie Communities Abroad" : "illustratie Communities Abroad", siChipTekst: it ? S.GROEPNAAM[g] + " · " + it.typeLabel : "", siDotStijl: "width:8px;height:8px;border-radius:50%;background:" + kl.kleur,
       siChipStijl: "display:inline-flex;align-items:center;gap:7px;padding:4px 10px;border-radius:999px;font:700 12.5px Mulish;background:" + kl.tint + ";color:" + kl.kleur,
       siTitel: it ? it.titel : "", siWanneer: it ? S.wanneerTekst(it) : "", siLater: !!it && S.latereTekst(it) !== "", siLaterTekst: it ? S.latereTekst(it) : "",
-      siHeeftWaar: !!bevat, siAdres: it ? [it.adres || it.gemeente].filter(Boolean).join("") : "", siHeeftAfstand: !!afst, siAfstand: afst,
+      siHeeftWaar: !!bevat, siAdres: it ? [it.adres || it.gemeente || (it.ver ? S.T.verPlaatsOnbekend : "")].filter(Boolean).join("") : "", siHeeftAfstand: !!afst, siAfstand: afst,
       siHeeftKaart: !!it && S.kaartUrl(it) !== "", siKaartUrl: it ? S.kaartUrl(it) : "", siHeeftPrijs: !!it && !!it.prijs, siPrijs: it ? it.prijs : "",
-      siHeeftBeschrijving: alineas.length > 0, siAlineas: alineas, siHeeftOrg: !!it && (!!it.producent || !!it.website || !!it.telefoon), siOrg: it ? (it.producent || "Organisator") : "",
+      siHeeftBeschrijving: alineas.length > 0, siAlineas: alineas, siHeeftOrg: !!it && (!!it.producent || !!it.website || !!it.telefoon), siOrg: it ? (it.ver ? S.T.verOrg(it.ver.naam) : it.producent || "Organisator") : "", siSiteTekst: it && it.ver ? S.T.verAgenda(it.ver.afk) : "Site van de organisator \u2197",
       siHeeftSite: !!it && !!it.website, siSite: it ? it.website : "", siHeeftTel: !!it && !!it.telefoon, siTel: it ? it.telefoon : "", siTelHref: it && it.telefoon ? "tel:" + it.telefoon.replace(/[^+0-9]/g, "") : "",
       siBron: it ? S.bronTekst(it) : "",
       siForum: () => { const L = window.IfArtikel; if (it && L) this.forumStart(L.forumTekst(it.titel, S.wanneerTekst(it) + (it.gemeente ? ", " + it.gemeente : ""), this.stDeelUrl(it.id))); },

@@ -47,12 +47,19 @@
     controle: "Ga je erheen, kijk dan vlak ervoor nog even bij de organisator.",
     weg: "Dit evenement staat niet meer in de agenda.",
     terug: "Terug naar de lijst",
-    forum: "Bespreek op het forum"
+    forum: "Bespreek op het forum",
+    verBronVoet: " Evenementen van Nederlandse verenigingen komen uit de verenigingenkalender van Nederlanders.fr.",
+    verPlaatsOnbekend: "Plaats niet vermeld",
+    verBron: function (naam) { return "Bron: agenda van " + naam + ", via de verenigingenkalender van Nederlanders.fr. Ga je erheen, kijk dan vlak ervoor nog even bij de vereniging."; },
+    verRegio: function (afk) { return "in de regio van " + afk; },
+    verAgenda: function (afk) { return "Naar de agenda van " + afk + " \u2197"; },
+    verOrg: function (naam) { return "Georganiseerd door " + naam; }
   };
-  var CHIPS = [["alles", "Alles"], ["brocante", "Brocantes"], ["markt", "Markten"], ["muziek", "Concerten & festivals"], ["feest", "Feesten"]];
+  var VER = { bron: "https://antonnoe.github.io/verenigingen-kalender/data/verenigingen.json", loc: "https://antonnoe.github.io/verenigingen-kalender/data/locaties.json" };
+  var CHIPS = [["alles", "Alles"], ["brocante", "Brocantes"], ["markt", "Markten"], ["muziek", "Concerten & festivals"], ["feest", "Feesten"], ["vereniging", "Verenigingen"]];
   // Kleur per groep: uit de themakleuren van modules.json (geen nieuwe kleuren)
-  var KLEUR = { brocante: { kleur: "#775800", tint: "#F6EBC2" }, markt: { kleur: "#1B6B3A", tint: "#DDEFE3" }, muziek: { kleur: "#1D4F9E", tint: "#DCE6F7" }, feest: { kleur: "#6B3FA0", tint: "#E9E0F5" } };
-  var GROEPNAAM = { brocante: "Brocantes", markt: "Markten", muziek: "Concerten & festivals", feest: "Feesten" };
+  var KLEUR = { brocante: { kleur: "#775800", tint: "#F6EBC2" }, markt: { kleur: "#1B6B3A", tint: "#DDEFE3" }, muziek: { kleur: "#1D4F9E", tint: "#DCE6F7" }, feest: { kleur: "#6B3FA0", tint: "#E9E0F5" }, vereniging: { kleur: "#0E5B66", tint: "#D7EDF0" } };
+  var GROEPNAAM = { brocante: "Brocantes", markt: "Markten", muziek: "Concerten & festivals", feest: "Feesten", vereniging: "Nederlandse verenigingen" };
 
   // ---- soorten en typen van de ontologie (dt:)
   // Volgorde = voorrang als een POI meer typen heeft. [type, soort, label (Nederlands), kort label voor de kaart in Chez moi]
@@ -71,7 +78,7 @@
     ["VisualArtsEvent", "feest", "Vuurwerk", "Vuurwerk"]
   ];
   var TOEGESTAAN = TYPEN.map(function (t) { return t[0]; });
-  var BEELD = { brocante: "toerisme-brocante-fr", markt: "toerisme-kledingmarkt-fr", kerstmarkt: "toerisme-kerstmarkt-fr", concert: "toerisme-festivalpodium-fr", feest: "toerisme-dorpsfeest-fr" };
+  var BEELD = { brocante: "toerisme-brocante-fr", markt: "toerisme-kledingmarkt-fr", kerstmarkt: "toerisme-kerstmarkt-fr", concert: "toerisme-festivalpodium-fr", feest: "toerisme-dorpsfeest-fr", vereniging: "toerisme-koffieochtend-nl" };
   var VUURWERK = /feu d.?artifice|pyrotechn|illuminations?|son et lumi/i;
   var KERST = /no[eë]l|christmas/i;
   var VIDE = /vide[- ]?(grenier|maison|dressing|jardin)|d[eé]ballage/i;
@@ -462,6 +469,7 @@
   function metAfstand(items, o) {
     return items.map(function (it) {
       var km = o && typeof o.lat === "number" && it.lat !== null ? afstandKm(o.lat, o.lon, it.lat, it.lon) : null;
+      if (it.ver) km = o && typeof o.lat === "number" && it.ver.werk ? afstandKm(o.lat, o.lon, it.ver.werk.lat, it.ver.werk.lon) : null; // werkgebied van de vereniging: alleen om te sorteren, nooit als km getoond
       return Object.assign({}, it, { km: km });
     });
   }
@@ -567,10 +575,12 @@
     return m.length ? "Daarna ook op " + m.join(", ") + (it.voorkomens.length > 6 ? " en nog meer data" : "") + "." : "";
   }
   function bronTekst(it) {
+    if (it.ver) return T.verBron(it.ver.naam);
     var wie = it.producent || "een office de tourisme";
     return "Bron: " + wie + " via DATAtourisme" + (it.bijgewerkt ? ", bijgewerkt " + datumKort(it.bijgewerkt) : "") + ". " + T.controle;
   }
   function kaartUrl(it) {
+    if (it.ver) { var qv = it.ver.kaart ? (it.adres || it.gemeente) : ""; return qv ? "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(qv) : ""; }
     if (it.lat !== null && it.lon !== null) return "https://www.google.com/maps/search/?api=1&query=" + it.lat + "," + it.lon;
     var q = [it.adres, it.gemeente].filter(Boolean).join(" ");
     return q ? "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(q) : "";
@@ -596,8 +606,98 @@
   // Het departement bij een gevonden plaats: geo.api.gouv.fr geeft codeDepartement. Een ongeldig nummer geeft "".
   function depOk(nr) { nr = String(nr || "").toUpperCase(); return DEP.test(nr) ? nr : ""; }
 
+  // ---- Evenementen van Nederlandse verenigingen (verenigingenkalender van Nederlanders.fr, alleen gelezen, nooit gewijzigd)
+  // verenigingen.json: {verenigingen:[{id, naam, afkorting, website, agenda_url, status, events:[{datum, titel, plaats, tijd, type, bron}]}]}
+  // locaties.json: {<vereniging-id>: {lat, lon, radius_km, locatie_label}}. Zelfde itemvorm als de DATAtourisme-items, met het extra veld ver.
+  var HTML_ENT = { amp: "&", quot: '"', apos: "'", lt: "<", gt: ">", nbsp: " ", rsquo: "’", lsquo: "‘", ldquo: "“", rdquo: "”", eacute: "é", egrave: "è", ecirc: "ê", agrave: "à", ccedil: "ç" };
+  function ontsnap(s) {
+    return String(s == null ? "" : s).replace(/&#(\d+);/g, function (m, n) { n = +n; return n > 0 && n < 65536 ? String.fromCharCode(n) : " "; })
+      .replace(/&#x([0-9a-f]+);/gi, function (m, n) { n = parseInt(n, 16); return n > 0 && n < 65536 ? String.fromCharCode(n) : " "; })
+      .replace(/&([a-z]+);/gi, function (m, n) { return Object.prototype.hasOwnProperty.call(HTML_ENT, n.toLowerCase()) ? HTML_ENT[n.toLowerCase()] : m; });
+  }
+  function verSchoon(s) { return ontsnap(String(s == null ? "" : s).replace(/<[^>]*>/g, " ")).replace(/\s*[–—]\s*/g, ", ").replace(/\s+/g, " ").trim(); }
+  var PLAATS_LEEG = /^(niet vermeld|n\.?\s?n\.?\s?b\.?|nnb|onbekend|nog niet bekend|plaats nog te bevestigen|volgt|tbd|nader te bepalen)$/i;
+  function verPlaats(raw) {
+    var s = verSchoon(raw).replace(/[,;.\s]+$/, "");
+    return !s || PLAATS_LEEG.test(s) ? "" : s.slice(0, 160);
+  }
+  function verPostcode(plaats) { var m = /(?:^|\D)(\d{5})(?!\d)/.exec(plaats || ""); return m && depOk(depVoorPostcode(m[1])) ? m[1] : ""; }
+  function verGemeente(plaats) {
+    if (!plaats) return "";
+    var m = /\b\d{5}\s+([^,.()\d]+)/.exec(plaats);
+    if (m && m[1].trim().length <= 40) return m[1].trim();
+    var d = plaats.split(",")[0].trim();
+    return d.length <= 30 && !/[\d()]/.test(d) ? d : "";
+  }
+  function verTijd(raw) {
+    var s = tekst(raw), m;
+    if (!s) return "";
+    if (/^hele dag$/i.test(s)) return "hele dag";
+    if ((m = /^(\d{1,2}):(\d{2})\s*[-–]\s*(\d{1,2}):(\d{2})$/.exec(s))) {
+      var a = ("0" + m[1]).slice(-2) + ":" + m[2], b = ("0" + m[3]).slice(-2) + ":" + m[4];
+      if (a === "00:00" && b === "00:00") return "";
+      return a === b ? a : a + " tot " + b;
+    }
+    if ((m = /^vanaf\s+(\d{1,2}):(\d{2})/i.exec(s))) return "vanaf " + ("0" + m[1]).slice(-2) + ":" + m[2];
+    if ((m = /^ca\.?\s*(\d{1,2}):(\d{2})/i.exec(s))) return "ca. " + ("0" + m[1]).slice(-2) + ":" + m[2];
+    if ((m = /^(\d{1,2}):(\d{2})$/.exec(s))) return ("0" + m[1]).slice(-2) + ":" + m[2];
+    return "";
+  }
+  function verSlug(s) { return norm(s).replace(/ /g, "-").slice(0, 40).replace(/-+$/, ""); }
+  function verLocatie(loc, id) {
+    var l = loc && typeof loc === "object" ? loc[id] : null;
+    if (!l || typeof l !== "object") return null;
+    var la = getal(l.lat), lo = getal(l.lon), r = getal(l.radius_km);
+    if (la === null || lo === null || r === null || r <= 0 || Math.abs(la) > 90 || Math.abs(lo) > 180) return null;
+    return { lat: la, lon: lo, radius: r, label: verSchoon(l.locatie_label).slice(0, 80) };
+  }
+  // Beide bestanden naar items. Null als het eerste bestand onbruikbaar is; het tweede (locaties) mag ontbreken.
+  function verLees(j, locJ, vandaag) {
+    if (!j || typeof j !== "object" || !Array.isArray(j.verenigingen)) return null;
+    var uit = [], ids = {};
+    j.verenigingen.forEach(function (v) {
+      if (!v || typeof v !== "object" || tekst(v.status).toLowerCase() !== "actief") return;
+      var vid = tekst(v.id), naam = verSchoon(v.naam).slice(0, 80);
+      if (!/^[a-z0-9-]{1,60}$/.test(vid) || !naam || !Array.isArray(v.events)) return;
+      var afk = verSchoon(v.afkorting).slice(0, 24) || naam, agenda = httpsUrl(v.agenda_url) || httpsUrl(v.website), werk = verLocatie(locJ, vid);
+      v.events.forEach(function (e) {
+        if (!e || typeof e !== "object" || !isoOk(tekst(e.datum)) || tekst(e.datum) < vandaag) return;
+        var titel = verSchoon(e.titel).slice(0, 200);
+        if (!titel) return;
+        var plaats = verPlaats(e.plaats), pc = verPostcode(plaats), id = "ver-" + vid + "-" + tekst(e.datum) + "-" + (verSlug(titel) || "evenement"), n = 2;
+        while (ids[id]) id = id.replace(/-\d+$/, "") + "-" + (n++);
+        ids[id] = 1;
+        uit.push({
+          id: id, titel: titel, soort: "vereniging", typeLabel: afk, kort: "Vereniging " + afk,
+          voorkomens: [{ van: tekst(e.datum), tot: tekst(e.datum), tijd: verTijd(e.tijd) }], gemeente: verGemeente(plaats), postcode: pc, adres: plaats,
+          lat: null, lon: null, beschrijving: "", prijs: "", website: agenda, telefoon: "", producent: naam, bijgewerkt: "",
+          ver: { id: vid, naam: naam, afk: afk, dep: pc ? depVoorPostcode(pc) : "", werk: werk, kaart: !!plaats && !/^online\b/i.test(plaats) }
+        });
+      });
+    });
+    var perVer = {};
+    uit.forEach(function (i) { if (i.ver.dep) (perVer[i.ver.id] = perVer[i.ver.id] || {})[i.ver.dep] = 1; });
+    uit.forEach(function (i) { i.ver.deps = Object.keys(perVer[i.ver.id] || {}); });
+    uit.sort(function (a, b) { return a.voorkomens[0].van < b.voorkomens[0].van ? -1 : a.voorkomens[0].van > b.voorkomens[0].van ? 1 : a.id < b.id ? -1 : 1; });
+    return uit;
+  }
+  // Staat dit evenement in dit departement? Met postcode: alleen als de postcode erin ligt. Zonder postcode: als het middelpunt van het departement
+  // (streek.centra) binnen de straal van het werkgebied van de vereniging valt. Vereniging zonder werkgebied: alleen met postcode.
+  function verInDep(it, dep, centra) {
+    if (!it || !it.ver || !dep) return false;
+    if (it.ver.dep) return it.ver.dep === dep;
+    var w = it.ver.werk, c = centra && centra[dep];
+    if (!w) return false;
+    if ((it.ver.deps || []).indexOf(dep) >= 0) return true; // de vereniging heeft zelf een evenement met postcode in dit departement: daar is ze actief
+    return !!c && afstandKm(c[0], c[1], w.lat, w.lon) <= w.radius;
+  }
+  function verVoorDep(items, dep, centra, vandaag) {
+    return (items || []).filter(function (it) { return it && it.ver && (!vandaag || it.voorkomens[0].tot >= vandaag) && verInDep(it, dep, centra); });
+  }
+  function verRegioTekst(it) { return it && it.ver && !it.ver.dep && it.ver.werk ? T.verRegio(it.ver.afk) : ""; }
+
   var api = {
-    PROXY: PROXY, T: T, CHIPS: CHIPS, KLEUR: KLEUR, GROEPNAAM: GROEPNAAM, TYPEN: TYPEN, TOEGESTAAN: TOEGESTAAN, BEELD: BEELD, VELDEN: VELDEN,
+    PROXY: PROXY, VER: VER, verLees: verLees, verInDep: verInDep, verVoorDep: verVoorDep, verRegioTekst: verRegioTekst, verSchoon: verSchoon, verTijd: verTijd, T: T, CHIPS: CHIPS, KLEUR: KLEUR, GROEPNAAM: GROEPNAAM, TYPEN: TYPEN, TOEGESTAAN: TOEGESTAAN, BEELD: BEELD, VELDEN: VELDEN,
     feestToegestaan: feestToegestaan, feestAfgewezen: feestAfgewezen, voegAansluitendSamen: voegAansluitendSamen, beeldKies: beeldKies, beeldenVoor: beeldenVoor, beeldenVolgorde: beeldenVolgorde, beeldTerugval: beeldTerugval, woordMatch: woordMatch, normTitel: normTitel, soortVan: soortVan, groepVan: groepVan, beeldUrl: beeldUrl, valideer: valideer, upstreamUrls: upstreamUrls, maakItem: maakItem, maakItems: maakItems, voorkomensVan: voorkomensVan,
     prijsVan: prijsVan, tx: tx, leesItem: leesItem, leesAntwoord: leesAntwoord, aanvraagUrl: aanvraagUrl, afstandKm: afstandKm, afstandTekst: afstandTekst, metAfstand: metAfstand,
     weekendVan: weekendVan, dagRegels: dagRegels, looptAl: looptAl, indeling: indeling, filterGroep: filterGroep, weekendKaart: weekendKaart, wanneerTekst: wanneerTekst, latereTekst: latereTekst, bronTekst: bronTekst,
