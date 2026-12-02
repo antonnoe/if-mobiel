@@ -144,19 +144,19 @@ test("dagindeling en Dit weekend nemen verenigingsevenementen mee; chip filtert"
 
 test("beeldkeuze: Kerstborrel naar borrel, Bijpraatlunch naar koffieochtend, Kerkdienst naar kerkdienst", () => {
   const b = cat.streek.beelden;
-  assert.equal(b.filter(x => x.soort === "vereniging").length, 10);
+  assert.equal(b.filter(x => x.soort === "vereniging").length, 32);
   b.filter(x => x.soort === "vereniging").forEach(x => assert.ok(fs.existsSync(new URL("../icons/streek/" + x.id + ".svg", import.meta.url)), x.id));
   const k = t => S.beeldKies(items.find(i => i.titel.startsWith(t)), b, "").id;
   assert.equal(k("Kerstborrel te Beaufort"), "toerisme-borrel-vereniging-nl");
-  assert.equal(k("Bijpraatlunch Brugairolles"), "toerisme-koffieochtend-nl");
+  assert.equal(k("Bijpraatlunch Brugairolles"), "toerisme-bijpraatlunch-nl");
   assert.equal(k("Kerkdienst - Kerstmis"), "toerisme-kerkdienst-nl");
-  assert.equal(k("Nieuwjaarsreceptie in Bize"), "toerisme-borrel-vereniging-nl");
+  assert.equal(k("Nieuwjaarsreceptie in Bize"), "toerisme-nieuwjaarsreceptie-nl");
   assert.equal(k("Slim voorbereid op een noodsituatie"), "toerisme-lezing-informatieavond-nl");
   assert.equal(k("Indische rijsttafel"), "toerisme-koffieochtend-nl");
   assert.equal(k("Kerststukjes"), k("Kerststukjes"), "vast per evenement");
   const pool = ["toerisme-borrel-vereniging-nl", "toerisme-lezing-informatieavond-nl", "toerisme-wijn-kunst-nl", "toerisme-wandeling-uitstapje-nl", "toerisme-koffieochtend-nl", "toerisme-ledenvergadering-nl"];
   const sint = S.beeldKies(items.find(i => /^Sinterklaasfeest/.test(i.titel)), b, "").id;
-  assert.ok(pool.includes(sint), "Sinterklaas krijgt een borrel- of koffiebeeld via hash, geen nieuw beeld: " + sint);
+  assert.ok(["toerisme-sinterklaas-stoomboot-nl", "toerisme-pakjesavond-nl"].includes(sint), "Sinterklaas krijgt stoomboot of pakjesavond: " + sint);
   assert.equal(S.beeldTerugval("vereniging").id, "toerisme-koffieochtend-nl");
 });
 

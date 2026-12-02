@@ -68,12 +68,13 @@ test("leesItem houdt cultuur vast en beeld heeft een vaste terugval", () => {
 
 test("beelden cultuur: bestanden bestaan, titel kiest het juiste beeld, geen lek naar andere soorten", () => {
   const b = cat.streek.beelden, c = b.filter(x => x.soort === "cultuur");
-  assert.equal(c.length, 4);
+  assert.equal(c.length, 8);
   c.forEach(x => assert.ok(fs.existsSync(new URL("../icons/streek/" + x.id + ".svg", import.meta.url)), x.id));
-  assert.deepEqual(c.filter(x => x.pool).map(x => x.id).sort(), ["toerisme-museum-fr", "toerisme-theatergordijn-fr"]);
+  assert.deepEqual(c.filter(x => x.pool).map(x => x.id).sort(), ["toerisme-museum-fr", "toerisme-tentoonstelling-kapel-fr", "toerisme-theatergordijn-fr"]);
   const mk = (titel, soort) => ({ id: "00000000-0000-4000-8000-000000000001", titel, soort, voorkomens: [] });
   assert.equal(S.beeldKies(mk("Théâtre : la comédie des erreurs", "cultuur"), b, "").id, "toerisme-theatergordijn-fr");
-  assert.equal(S.beeldKies(mk("Exposition de peinture", "cultuur"), b, "").id, "toerisme-museum-fr");
+  assert.equal(S.beeldKies(mk("Exposition de peinture", "cultuur"), b, "").id, "toerisme-tentoonstelling-kapel-fr")
+  assert.equal(S.beeldKies(mk("Visite du musée", "cultuur"), b, "").id, "toerisme-museum-fr");
   assert.equal(S.beeldKies(mk("Séance de cinéma", "cultuur"), b, "").id, "toerisme-bioscoopzaal-fr");
   assert.equal(S.beeldKies(mk("Soirée vin et art", "cultuur"), b, "").id, "toerisme-wijn-kunst-nl");
   const ver = S.beeldKies(mk("Vernissage wijn kunst", "vereniging"), b, "");
