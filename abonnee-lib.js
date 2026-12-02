@@ -2,11 +2,13 @@
 // De abonnementslink staat op één plek: `abonnement.url` in modules.json, met ABONNEE_URL als terugval.
 (function (root) {
   var ABONNEE_URL = "https://infofrankrijk.com/registreren/";
+  var ABONNEE_UITLEG = "https://infofrankrijk.com/abonnement/"; // presentatiepagina: wat je krijgt en de knop Abonnement nemen (menu "Word abonnee")
   var WEEK_MS = 7 * 24 * 3600 * 1000;
   var SLEUTEL = "ifm_abo_vraag";
 
   function urlOk(u) { try { var x = new URL(String(u)); return /^https?:$/.test(x.protocol) ? x.href : null; } catch (e) { return null; } }
   // De bestemming uit de catalogus (cat.abonnement.url) of de terugval.
+  function abonneeUitlegUrl(cat) { return urlOk(cat && cat.abonnement && cat.abonnement.uitleg) || ABONNEE_UITLEG; }
   function abonneeUrl(cat) { return urlOk(cat && cat.abonnement && cat.abonnement.url) || ABONNEE_URL; }
 
   // Namen van de eerste twee abonnee-tools uit de catalogus, voor "zoals het Financieel kompas en Erfrecht en testament".
@@ -49,7 +51,7 @@
     url: "https://www.dossierfrankrijk.nl/"
   };
 
-  var api = { DOSSIER_BLOK: DOSSIER_BLOK, ABONNEE_URL: ABONNEE_URL, WEEK_MS: WEEK_MS, SLEUTEL: SLEUTEL, abonneeUrl: abonneeUrl, voorbeeldTools: voorbeeldTools,
+  var api = { DOSSIER_BLOK: DOSSIER_BLOK, ABONNEE_URL: ABONNEE_URL, ABONNEE_UITLEG: ABONNEE_UITLEG, abonneeUitlegUrl: abonneeUitlegUrl, WEEK_MS: WEEK_MS, SLEUTEL: SLEUTEL, abonneeUrl: abonneeUrl, voorbeeldTools: voorbeeldTools,
     toolZin: toolZin, moetOproep: moetOproep, leesLaatst: leesLaatst, schrijfLaatst: schrijfLaatst };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   root.IfAbonnee = api;

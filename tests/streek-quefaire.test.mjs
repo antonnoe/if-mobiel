@@ -121,8 +121,8 @@ test("route #/streek/qfp-<id>?d=75 en de wiring in de app", () => {
   assert.equal(N.bouwHash({ screen: "streek", stItem: "qfp-127418", stDep: "75" }), "#/streek/qfp-127418?d=75");
   assert.equal(N.parseHash("#/streek/qfp-").soort, "hub");
   assert.match(html, /qfpLaad\(\)\{/);
-  assert.match(html, /if \(S && dep === "75"\) this\.qfpLaad\(\)/);
-  assert.match(html, /S\.qfpOntdubbel\(st\.qfpItems \|\| \[\], st\.stItems \|\| \[\]\)/);
+  assert.match(html, /if \(st\.stDep === "75" \|\| \(st\.stStraal > 0 && deps\.indexOf\("75"\) >= 0\)\) this\.qfpLaad\(\)/);
+  assert.match(html, /S\.qfpOntdubbel\(st\.qfpItems \|\| \[\], \(st\.stItems \|\| \[\]\)\.concat\(buurItems\)\)/);
   assert.match(html, /st\.verItems \|\| \[\], st\.qfpItems \|\| \[\]/);
   assert.match(html, /credentials:"omit"/);
   assert.match(html, /data-st-bronlink/);
@@ -130,4 +130,4 @@ test("route #/streek/qfp-<id>?d=75 en de wiring in de app", () => {
   assert.match(S.T.qfpBronVoet, /Que faire à Paris \(Ville de Paris, ODbL\)/);
   assert.ok(!/innerHTML[^;\n]*qfp/.test(html));
 });
-test("versie", () => { assert.match(fs.readFileSync(new URL("../sw.js", import.meta.url), "utf8"), /VERSIE = "2026-12-02-19"/); });
+test("versie", () => { assert.match(fs.readFileSync(new URL("../sw.js", import.meta.url), "utf8"), /VERSIE = "2026-12-03-1"/); });

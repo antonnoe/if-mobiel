@@ -158,7 +158,7 @@ test("C: eigen route #/streek/<uuid>?d=<dep>: parse, bouw, sleutel", () => {
   assert.notEqual(Nv.navKey({ screen: "streek", stItem: id }), Nv.navKey({ screen: "streek" }));
   // app: routeToepassen, delen met de eigen link, kopknop, geen losse knop Delen
   assert.match(html, /r\.soort === "streekitem"\) \{ this\.stOpenId\(r\.id, r\.dep\)/);
-  assert.match(html, /stDeelUrl\(id\)\{ return APP_URL \+ "\/#\/streek\/" \+ id/);
+  assert.match(html, /stDeelUrl\(id\)\{[^\n]*APP_URL \+ "\/#\/streek\/" \+ id/);
   assert.ok(!/data-st-deel="1"/.test(html));
   assert.match(html, /<button onClick="\{\{ kopDeelKlik \}\}" aria-label="Delen"/);
   assert.match(html, /\(st\.screen === "streek" && !!this\.stHuidigItem\(\)\)/);
@@ -182,7 +182,7 @@ test("D: postcode van vijf cijfers kiest direct het departement (97x, 2A, 2B)", 
 test("E: afstanden uit de opgeslagen postcode (terugval op de Géoplateforme), tekst alleen zonder postcode", () => {
   assert.match(html, /stOriginLaad\(pcKeuze\)\{[\s\S]{0,200}this\.gemeentenBij\(pc\)/);
   assert.match(html, /this\.stOriginLaad\(\);\s*\n\s*(this\.verLaad\(\);\s*\n\s*)?if \(dep\) this\.stLaad\(false, dep\)/);
-  assert.match(html, /!\(window\.IfGem && window\.IfGem\.postcodeOk\(st\.postcode\)\) \? "afstanden verschijnen als je je postcode instelt"/);
+  assert.match(html, /Hemelsbreed vanaf het middelpunt van het departement/); // afstandskeuze 03-12-2026: zonder punt geldt het middelpunt van het departement
 });
 
 test("F: een meerdaags voorkomen staat één keer; dat al loopt staat onder Loopt al; weekendkaart telt het niet", () => {

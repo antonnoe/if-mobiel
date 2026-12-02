@@ -617,6 +617,49 @@
     });
   }
 
+  // ---- afstand kiezen (03-12-2026): evenementen rond een punt, hemelsbreed, ook over de departementsgrens
+  // De bron levert alleen per departement (cache-vriendelijk). Welke buurdepartementen je erbij haalt, beslist het middelpunt van het departement:
+  // ligt dat binnen straal + BUREN_MARGE km van het gekozen punt, dan kan er een deel van het departement binnen de straal liggen. De marge is de
+  // typische halve breedte van een groot departement (ruim 40 km gemiddeld, tot ruim 70 km bij de grootste); gemeten 02-12-2026 op de fixtures in
+  // tests/ (zie test/streek-afstand.test.mjs) is er geen item binnen de straal van een departement dat buiten deze regel valt.
+  var STRALEN = [20, 30, 50], STRAAL_STANDAARD = 30, BUREN_MARGE = 70, BUREN_MAX = 10;
+  function geldigeStraal(n) { n = parseInt(n, 10); return STRALEN.indexOf(n) >= 0 ? n : STRAAL_STANDAARD; }
+  function volgendeStraal(n) { var i = STRALEN.indexOf(parseInt(n, 10)); return i >= 0 && i < STRALEN.length - 1 ? STRALEN[i + 1] : 0; }
+  // Departementen (zonder het eigen) waarvan het middelpunt binnen straal + marge van het centrum ligt, dichtstbijzijnde eerst, hooguit max.
+  function burenBinnen(centrum, straal, centra, eigen, marge, max) {
+    if (!centrum || typeof centrum.lat !== "number" || typeof centrum.lon !== "number" || !centra || !(straal > 0)) return [];
+    var grens = straal + (marge === undefined ? BUREN_MARGE : marge), uit = [];
+    Object.keys(centra).forEach(function (n) {
+      var c = centra[n]; if (n === eigen || !depOk(n) || !Array.isArray(c)) return;
+      var km = afstandKm(centrum.lat, centrum.lon, c[0], c[1]);
+      if (km !== null && km <= grens) uit.push({ n: n, km: km });
+    });
+    uit.sort(function (a, b) { return a.km - b.km || (a.n < b.n ? -1 : 1); });
+    return uit.slice(0, max === undefined ? BUREN_MAX : max).map(function (x) { return x.n; });
+  }
+  // Houd wat binnen de straal ligt. Een item zonder coordinaten (en niet van een vereniging met werkgebied) telt alleen in het eigen departement.
+  // Een verenigingsitem zonder postcode volgt de bestaande regel (de aanroeper geeft alleen die van het eigen departement mee); met postcode alleen het eigen departement.
+  function filterStraal(items, centrum, straal, eigen) {
+    return (items || []).filter(function (it) {
+      if (!it) return false;
+      if (it.ver) return !it.ver.dep || it.ver.dep === eigen;
+      if (typeof it.lat === "number" && typeof it.lon === "number" && centrum && typeof centrum.lat === "number") {
+        var km = afstandKm(centrum.lat, centrum.lon, it.lat, it.lon);
+        return km !== null && km <= straal;
+      }
+      return !!eigen && depVoorPostcode(it.postcode) === eigen;
+    });
+  }
+  // Ontdubbelen: zelfde id, of dezelfde genormaliseerde titel op dezelfde begindatum in dezelfde gemeente (dezelfde markt in twee plaatsen blijft staan).
+  function ontdubbel(items) {
+    var ids = {}, sl = {};
+    return (items || []).filter(function (it) {
+      if (!it || ids[it.id]) return false; ids[it.id] = 1;
+      var k = norm(it.titel) + "|" + (it.voorkomens && it.voorkomens[0] ? it.voorkomens[0].van : "") + "|" + norm(it.gemeente);
+      if (sl[k]) return false; sl[k] = 1; return true;
+    });
+  }
+
   // ---- indeling in dagen en weekend
   function weekendVan(vandaag) {
     var wd = weekdag(vandaag), zat = wd <= 5 ? plusDagen(vandaag, 5 - wd) : plusDagen(vandaag, -1), zon = plusDagen(zat, 1);
@@ -970,7 +1013,7 @@
   var api = {
     PROXY: PROXY, VER: VER, verLees: verLees, QFP: QFP, qfpUrl: qfpUrl, qfpVenster: qfpVenster, qfpSoort: qfpSoort, qfpItem: qfpItem, qfpLees: qfpLees, qfpOntdubbel: qfpOntdubbel, qfpOccurrences: qfpOccurrences, qfpVoorkomens: qfpVoorkomens, qfpBronTekst: qfpBronTekst, qfpGemeente: qfpGemeente, verInDep: verInDep, zonderNamen: zonderNamen, verVoorDep: verVoorDep, verRegioTekst: verRegioTekst, verSchoon: verSchoon, verTijd: verTijd, T: T, CHIPS: CHIPS, KLEUR: KLEUR, GROEPNAAM: GROEPNAAM, TYPEN: TYPEN, TOEGESTAAN: TOEGESTAAN, BEELD: BEELD, VELDEN: VELDEN,
     feestToegestaan: feestToegestaan, feestAfgewezen: feestAfgewezen, voegAansluitendSamen: voegAansluitendSamen, beeldKies: beeldKies, beeldenVoor: beeldenVoor, beeldenVolgorde: beeldenVolgorde, beeldTerugval: beeldTerugval, woordMatch: woordMatch, normTitel: normTitel, soortVan: soortVan, muziekIndeling: muziekIndeling, groepVan: groepVan, beeldUrl: beeldUrl, valideer: valideer, upstreamUrls: upstreamUrls, maakItem: maakItem, maakItems: maakItems, voorkomensVan: voorkomensVan,
-    prijsVan: prijsVan, tx: tx, leesItem: leesItem, leesAntwoord: leesAntwoord, aanvraagUrl: aanvraagUrl, afstandKm: afstandKm, afstandTekst: afstandTekst, metAfstand: metAfstand,
+    prijsVan: prijsVan, tx: tx, leesItem: leesItem, leesAntwoord: leesAntwoord, aanvraagUrl: aanvraagUrl, afstandKm: afstandKm, afstandTekst: afstandTekst, STRALEN: STRALEN, STRAAL_STANDAARD: STRAAL_STANDAARD, BUREN_MARGE: BUREN_MARGE, BUREN_MAX: BUREN_MAX, geldigeStraal: geldigeStraal, volgendeStraal: volgendeStraal, burenBinnen: burenBinnen, filterStraal: filterStraal, ontdubbel: ontdubbel, metAfstand: metAfstand,
     weekendVan: weekendVan, dagRegels: dagRegels, looptAl: looptAl, indeling: indeling, filterGroep: filterGroep, weekendKaart: weekendKaart, wanneerTekst: wanneerTekst, latereTekst: latereTekst, bronTekst: bronTekst,
     kaartUrl: kaartUrl, dagGroepen: dagGroepen, rond2: rond2, vandaagParijs: vandaagParijs, venster: venster, plusDagen: plusDagen, weekdag: weekdag, dagNaam: dagNaam, datumKort: datumKort, isoOk: isoOk, uur: uur,
     knipBeschrijving: knipBeschrijving, feestUitgesloten: feestUitgesloten, cultuurUitBak: cultuurUitBak, cultuurLabel: cultuurLabel, FEEST_UITSLUITEN: FEEST_UITSLUITEN, depNaam: depNaam, depLabel: depLabel, depVoorPostcode: depVoorPostcode, zoekDeps: zoekDeps, alleDeps: alleDeps, buurDeps: buurDeps, depOk: depOk, httpsUrl: httpsUrl

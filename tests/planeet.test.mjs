@@ -242,3 +242,30 @@ test("bedrading: service worker kent de lib en heeft een nieuwe versie", () => {
   assert.ok(v[0] * 1e7 + v[1] * 1e5 + v[2] * 1e3 + v[3] >= 2026 * 1e7 + 11 * 1e5 + 11 * 1e3 + 8, 'VERSIE moet minstens 2026-11-11-8 zijn');
   assert.match(html, /<script src="\.\/planeet-lib\.js"><\/script>/);
 });
+
+// "Word abonnee" in het hamburgermenu (03-12-2026) is een gewone externe link (<a>, geen mn-handler en geen scherm), dus niet op de planeet:
+// de planeet toont functies van de app, geen verwijzing naar de abonnementspagina. De url staat op een plek: abonnement.uitleg in modules.json (terugval in abonnee-lib.js).
+test("menu: Word abonnee is een rustige externe link naar de presentatiepagina, 56 px, nieuw tabblad, met aria-label", async () => {
+  const m = html.match(/<a href="\{\{ abonneeUitlegUrl \}\}"[^>]*data-menu-abonnee="1"[^>]*>/);
+  assert.ok(m, "link in het menu");
+  assert.match(m[0], /target="_blank"/); assert.match(m[0], /rel="noopener"/); assert.match(m[0], /min-height:56px/); assert.match(m[0], /aria-label="Word abonnee/);
+  assert.ok(!/background:#800000/.test(m[0]), "geen volvlak");
+  const cat = JSON.parse(lees("modules.json"));
+  assert.equal(cat.abonnement.uitleg, "https://infofrankrijk.com/abonnement/");
+  assert.equal(cat.abonnement.url, "https://infofrankrijk.com/registreren/", "de andere knoppen blijven op registreren");
+  const A = require("../abonnee-lib.js");
+  assert.equal(A.abonneeUitlegUrl(cat), "https://infofrankrijk.com/abonnement/");
+  assert.equal(A.abonneeUitlegUrl({}), A.ABONNEE_UITLEG);
+  assert.equal(A.abonneeUrl(cat), "https://infofrankrijk.com/registreren/");
+});
+
+test("abonnee-bestemmingen: startpagina, menu en Profiel naar /abonnement/, de rest op /registreren/", () => {
+  const lijn = n => html.split("\n")[n];
+  const naar = s => html.split("\n").filter(l => l.includes('<a href="{{ ' + s + ' }}"'));
+  const uitleg = naar("abonneeUitlegUrl"), reg = naar("abonneeUrl");
+  assert.equal(uitleg.length, 3, "menu, startpagina en Profiel");
+  assert.ok(uitleg.some(l => l.includes("data-menu-abonnee")));
+  assert.ok(uitleg.some(l => l.includes("Wat het abonnement biedt")));
+  assert.ok(uitleg.some(l => /margin-top:12px/.test(l) && l.includes("Bekijk het abonnement")), "blok Word abonnee op de startpagina");
+  assert.ok(reg.length >= 6 && reg.every(l => !l.includes("data-menu-abonnee") && !l.includes("Wat het abonnement biedt")));
+});
