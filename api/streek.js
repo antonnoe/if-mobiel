@@ -11,7 +11,7 @@ const BUDGET = 8500;     // totale tijd per aanvraag, ruim binnen de 10 seconden
 const POGING = 4000;     // maximale tijd per poging
 const POGINGEN = 3;      // per pagina en variant, bij een tijdelijke fout (netwerk, 5xx, 429)
 const MAX_PAGINA = 5;    // plafond: 500 evenementen per aanvraag, verdeeld over twee vensters (zie haalAlles)
-const NABIJ_DAGEN = 14;  // het nabije venster: vandaag tot en met vandaag + 14 dagen, krijgt eerst en voor het grootste deel van het paginabudget
+const NABIJ_VENSTERS = [14, 7, 3]; // het nabije venster: vandaag tot en met +14 dagen; past dat niet in NABIJ_PAGINA pagina's dan +7, dan +3
 const NABIJ_PAGINA = 4;  // hooguit zoveel van de MAX_PAGINA pagina's voor het nabije venster; er blijft minstens een over voor het verdere venster
 const CACHE = "public, max-age=1800, s-maxage=21600, stale-while-revalidate=604800";
 const GEEN_CACHE = "no-store";
@@ -45,19 +45,25 @@ function maak(haal, omgeving) {
   // geeft bij een grote agenda niet alles in het plafond; zo ontbreekt dan nooit iets van de komende dagen. Eén lijst (dubbelen vallen weg in maakItems).
   // onvolledig = het nabije venster kwam niet volledig binnen; verderOnvolledig = alleen het verdere venster niet.
   async function haalAlles(v, ven, deadline) {
-    const grens = S.plusDagen(ven.van, NABIJ_DAGEN);
-    const nabij = { van: ven.van, tot: ven.tot < grens ? ven.tot : grens };
-    const verder = ven.tot > grens ? { van: S.plusDagen(grens, 1), tot: ven.tot } : null;
-    const varianten = 3;
-    let eerste = null, gekozen = -1;
-    for (let k = 0; k < varianten; k++) {
-      const r = await pagina(S.upstreamUrls(v, nabij, 1)[k], deadline);
-      if (r.ok) { eerste = r.json; gekozen = k; break; }
-      if (r.variant) continue; // het formaat van de aanvraag werd geweigerd: een eenvoudiger variant
-      throw new Error(r.fatal ? "sleutel " + r.status : r.fout || "bron");
+    // Past het nabije venster van 14 dagen niet in de pagina's voor het nabije venster (dep 24: 6 pagina's voor 14 dagen), dan een korter venster
+    // (7, dan 3 dagen): liever de komende dagen volledig dan veertien dagen half.
+    let nabij = null, verder = null, eerste = null, gekozen = -1, totN = 1;
+    for (let w = 0; w < NABIJ_VENSTERS.length; w++) {
+      const grens = S.plusDagen(ven.van, NABIJ_VENSTERS[w]);
+      nabij = { van: ven.van, tot: ven.tot < grens ? ven.tot : grens };
+      verder = ven.tot > grens ? { van: S.plusDagen(grens, 1), tot: ven.tot } : null;
+      const probeer = gekozen >= 0 ? [gekozen] : [0, 1, 2];
+      eerste = null;
+      for (const k of probeer) {
+        const r = await pagina(S.upstreamUrls(v, nabij, 1)[k], deadline);
+        if (r.ok) { eerste = r.json; gekozen = k; break; }
+        if (r.variant) continue; // het formaat van de aanvraag werd geweigerd: een eenvoudiger variant
+        throw new Error(r.fatal ? "sleutel " + r.status : r.fout || "bron");
+      }
+      if (!eerste) throw new Error("geen variant");
+      totN = Math.max(1, parseInt((eerste.meta || {}).total_pages, 10) || 1);
+      if (totN <= NABIJ_PAGINA || !verder) break;
     }
-    if (!eerste) throw new Error("geen variant");
-    const totN = Math.max(1, parseInt((eerste.meta || {}).total_pages, 10) || 1);
     const tN = Math.min(totN, NABIJ_PAGINA);
     let objecten = eerste.objects.slice();
     let onvolledig = totN > tN, verderOnvolledig = false, paginas = tN, totaalPaginas = totN;

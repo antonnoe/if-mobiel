@@ -117,7 +117,7 @@ test("geen lange streepjes en geen u-vormen in de nieuwe zichtbare teksten; serv
   assert.ok(!/[–—]/.test(tekst));
   assert.ok(sw.includes('"./startpagina-lib.js"'));
   assert.ok(html.includes('<script src="./startpagina-lib.js"></script>'));
-  assert.match(sw, /VERSIE = "2026-12-02-13"/);
+  assert.match(sw, /VERSIE = "2026-12-02-14"/);
 });
 
 test("Dossier Frankrijk (02-12-2026): regel na Nedergids, tegel en module linken naar de site, geen eigen scherm meer", () => {
