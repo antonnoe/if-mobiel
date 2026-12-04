@@ -130,4 +130,4 @@ test("route #/streek/qfp-<id>?d=75 en de wiring in de app", () => {
   assert.match(S.T.qfpBronVoet, /Que faire à Paris \(Ville de Paris, ODbL\)/);
   assert.ok(!/innerHTML[^;\n]*qfp/.test(html));
 });
-test("versie", () => { assert.match(fs.readFileSync(new URL("../sw.js", import.meta.url), "utf8"), /VERSIE = "2026-12-04-1"/); });
+test("versie", () => { assert.match(fs.readFileSync(new URL("../sw.js", import.meta.url), "utf8"), /VERSIE = "2026-12-04-2"/); });

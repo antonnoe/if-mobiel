@@ -6659,7 +6659,7 @@ class Component extends DCLogic {
       id:r.id, naam:r.naam, uitleg:r.uitleg, aan:r.aan, klik: () => this.mdWissel(r.id), rand: i === 0 ? "border-top:0;" : "border-top:1px solid rgba(21,24,26,.08);", spoor: spoor(r.aan), knop: knop(r.aan)
     })) : [];
     const NAMEN = {7:"7 dagen vooraf", 1:"1 dag vooraf", 0:"Op de dag zelf"};
-    const dagen = M.DAGEN_ALLE.map(d => { const aan = k.dagen.indexOf(d) >= 0; return {dag:String(d), tekst:NAMEN[d], aan, klik: () => this.mdWisselDag(d),
+    const dagen = (M ? M.DAGEN_ALLE : []).map(d => { const aan = k.dagen.indexOf(d) >= 0; return {dag:String(d), tekst:NAMEN[d], aan, klik: () => this.mdWisselDag(d),
       stijl:"min-height:44px;padding:0 16px;border-radius:22px;cursor:pointer;font:700 14px Mulish;border:1px solid " + (aan ? "rgba(128,0,0,.35)" : "rgba(21,24,26,.18)") + ";background:" + (aan ? "rgba(128,0,0,.08)" : "#fff") + ";color:" + (aan ? "#800000" : "#3D4346")}; });
     return {
       isMeldingen: is, mdLaadt: is && st.mdRStatus === "laden" && soort !== "ios-installeren" && soort !== "geen-push", mdFout: is && st.mdRStatus === "fout" && !alt, mdOpnieuw: () => this.mdLaad(),
@@ -8004,7 +8004,7 @@ class Component extends DCLogic {
       segs: (b.segs || []).map(zetSeg), items: (b.items || []).map(it => ({segs: it.map(zetSeg)}))})) : [];
     const chatKlaar = cs === "klaar" && !!cd, chatLaadt = cs === "laden";
     const chatVol = cK && st.kaChatN >= K.CHAT_MAX_VRAGEN && chatKlaar;
-    const chatFoutT = st.kaChatSoort === "druk" ? K.CHAT_DRUK : K.CHAT_FOUT;
+    const chatFoutT = K ? (st.kaChatSoort === "druk" ? K.CHAT_DRUK : K.CHAT_FOUT) : "";
     const bezig = st.kaMeld === "bezig";
     const reacties = dd ? dd.antwoorden.map(a => ({datum:a.datum, heeftDatum:!!a.datum, alineas:K.alineas(a.tekst).map(t => ({t}))})) : [];
     return {
@@ -9859,7 +9859,7 @@ class Component extends DCLogic {
     this.__rijk = {b: dBerichtHtml};
     (dd.reacties || []).forEach((r, i) => { if (heeftHtml(r.html)) this.__rijk["r" + i] = r.html; });
     const dHref = veiligeUrl(dp.href);
-    const dReageer = veiligeUrl(window.IfForum.reageerUrl(dp));
+    const dReageer = veiligeUrl(window.IfForum ? window.IfForum.reageerUrl(dp) : "");
 
     const T = st.tool;
     const locked = !!(T && T.prijs === "abonnee");
