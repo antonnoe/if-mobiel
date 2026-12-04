@@ -315,6 +315,8 @@ input::placeholder{color:#8D9396;font-weight:500;letter-spacing:0;opacity:1}
   </section>
   </sc-if>
 
+  <iframe data-peilblok="1" src="https://nieuws.infofrankrijk.com/inbed/peil?vorm=je" title="Belangrijk voor jou?" loading="lazy" scrolling="no" style="{{ peilBlokStijl }}"></iframe>
+
   <sc-if value="{{ startBerToon }}" hint-placeholder-val="{{ false }}">
   <section data-startberichten="1" style="margin:20px 16px 0">
     <h2 style="margin:0;padding-bottom:6px;border-bottom:1px solid #e6dede;font:700 16px Arial,Helvetica,sans-serif;color:#15181A">Berichten</h2>
@@ -4535,6 +4537,8 @@ const API = "https://nlfr-berichten.vercel.app/api/berichten";
 // uit Nieuwsvoorziening /api/netwerk, dat in één antwoord de tegels en (veld artikelen) hun teksten en bronnen levert.
 // Al het andere nieuws komt uit /api/nieuws en /api/overheid (IfNv). nlfr-menu wordt voor nieuws niet meer gelezen.
 const NIEUWS_API = "https://nieuws.infofrankrijk.com/api/netwerk";
+// Blok "Belangrijk voor jou?" op de startpagina (04-12-2026): iframe naar /inbed/peil; alleen hoogteberichten van deze herkomst tellen.
+const PEILBLOK_HERKOMST = "https://nieuws.infofrankrijk.com";
 const NIEUWS_TEGEL_SOORTEN = ["infofrankrijk", "verenigingen"];
 const TEKST_API = NIEUWS_API;
 // De volledige reactiedraad van één bericht, gelezen van de berichtpagina zelf.
@@ -5543,6 +5547,15 @@ class Component extends DCLogic {
   }
 
   componentDidMount(){
+    // Blok "Belangrijk voor jou?" (iframe van nieuws.infofrankrijk.com/inbed/peil): de hoogte komt van het blok zelf, alleen van die herkomst en dat iframe.
+    this._peilH = e => {
+      if (e.origin !== PEILBLOK_HERKOMST) return;
+      const f = document.querySelector("iframe[data-peilblok]");
+      if (!f || e.source !== f.contentWindow) return;
+      const d = e.data || {}, h = Number(d.type === "nv-hoogte" ? d.hoogte : NaN);
+      if (h >= 0 && h < 5000 && Math.ceil(h) !== this.state.peilH) this.setState({peilH: Math.ceil(h)});
+    };
+    window.addEventListener("message", this._peilH);
     // Rustige offline-regel onder de kopbalk, weg zodra de verbinding terug is.
     this._offFn = () => this.setState({offline: typeof navigator !== "undefined" && navigator.onLine === false});
     window.addEventListener("offline", this._offFn); window.addEventListener("online", this._offFn); this._offFn();
@@ -8082,6 +8095,7 @@ class Component extends DCLogic {
       kopNavForum: () => this.go("gem"), kopNavIf: () => this.go("infofr"), kopNavKalender: () => this.go("kalender"), kopNavNieuws: () => this.go("nieuws"),
       startLedenRegel: typeof cfg.ledenRegel === "string" ? cfg.ledenRegel : "",
       letOpToon: regels.length > 0,
+      peilBlokStijl: (st.peilH || 0) > 20 ? "display:block;width:calc(100% - 32px);height:" + st.peilH + "px;margin:14px 16px 0;border:0;border-radius:12px;overflow:hidden;background:#120d2b" : "display:block;width:calc(100% - 32px);height:0;margin:0 16px;border:0",
       letOpRegels: regels.map(r => r.type === "deadline"
         ? {isKnop:true, isLink:false, vet:r.voor, gewoon:" · " + r.tekst, href:"", open: () => this.kalOpen(this.vindModule("kalender"), "hub", r.id)}
         : {isKnop:false, isLink:true, vet:r.label, gewoon:" · " + r.tekst, href:r.url, open: () => {}}),
