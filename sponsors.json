@@ -1,15 +1,5 @@
 [
   {
-    "id": "loginfrance",
-    "naam": "Log In France",
-    "url": "https://loginfrance.nl/home/",
-    "beelden": [
-      "loginfrance.png"
-    ],
-    "breedte": 710,
-    "hoogte": 237
-  },
-  {
     "id": "interfrance",
     "naam": "Interfrance",
     "url": "https://www.interfrance.eu/vacatures/",
