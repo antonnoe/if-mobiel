@@ -10,9 +10,9 @@ const spons = JSON.parse(lees("sponsors.json")), cat = JSON.parse(lees("modules.
 const fixture = JSON.parse(lees("tests/fixture-vastgoed.json"));
 
 test("sponsors.json is geldig, in bronvolgorde, en alle beeldbestanden bestaan en zijn niet leeg", () => {
-  assert.deepEqual(spons.map(s => s.id), ["loginfrance", "interfrance", "nvlr", "cmunf", "frankrijkkeuring", "caderonne"]);
+  assert.deepEqual(spons.map(s => s.id), ["loginfrance", "interfrance", "nvlr", "cmunf", "frankrijkkeuring", "caderonne", "defrankrijkexpert"]);
   assert.equal(S.leesSponsors(spons).length, spons.length);
-  assert.deepEqual(spons.map(s => s.beelden.length), [1, 1, 3, 1, 1, 5]);
+  assert.deepEqual(spons.map(s => s.beelden.length), [1, 1, 3, 1, 1, 5, 1]);
   spons.forEach(s => s.beelden.forEach(b => {
     const pad = new URL("../sponsors/" + b, import.meta.url);
     assert.ok(existsSync(pad), b);
@@ -51,7 +51,7 @@ test("schudden bevat alle sponsors precies een keer, laat de bron ongemoeid en i
     assert.deepEqual([...s].sort(), [...ids].sort());
   }
   assert.equal(JSON.stringify(spons), kopie);
-  assert.deepEqual(S.schud(spons, () => 0).map(x => x.id).length, 6);
+  assert.deepEqual(S.schud(spons, () => 0).map(x => x.id).length, 7);
   const gezien = new Set(); for (let i = 0; i < 200; i++) gezien.add(S.schud(ids).join("|"));
   assert.ok(gezien.size > 20, "volgorde wisselt");
   assert.deepEqual(S.schud([]), []); assert.deepEqual(S.schud(null), []);

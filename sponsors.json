@@ -69,5 +69,15 @@
     "hoogte": 323,
     "interval": 5500,
     "fade": 1000
+  },
+  {
+    "id": "defrankrijkexpert",
+    "naam": "De Frankrijk Expert",
+    "url": "https://www.defrankrijkexpert.nl/",
+    "beelden": [
+      "defrankrijkexpert.png"
+    ],
+    "breedte": 486,
+    "hoogte": 360
   }
 ]
