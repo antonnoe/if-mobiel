@@ -18,7 +18,7 @@
   var HOE = [
     "Zoek je een lift of vervoer voor spullen? Kijk hieronder of iemand dezelfde route rijdt.",
     "Rij je zelf en heb je plek over? Zet een aanbod neer.",
-    "Staat er niets bij? Plaats een oproep met de knop onderaan.",
+    "Staat er niets bij? Plaats een oproep met de knop hieronder.",
     "Reageer per e-mail met de oproeper, de afspraken maken jullie zelf."
   ];
   var VASTE_REGEL = "Je oproep verdwijnt 3 dagen na de vertrekdatum en is daarna niet te wijzigen. Gratis, geen account nodig.";

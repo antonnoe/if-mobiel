@@ -1,6 +1,6 @@
 // Service worker van Infopoche: netwerk eerst, de cache is alleen een terugval als het netwerk haperkt.
 // Verhoog VERSIE bij een wijziging van deze lijst; bij activate gaan oude caches weg.
-const VERSIE = "2026-12-08-5";
+const VERSIE = "2026-12-08-6";
 const CACHE = "infopoche-" + VERSIE;
 const SCHIL = [
   "./", "./index.html", "./support.js", "./dossier.js", "./nav-lib.js", "./artikel-lib.js", "./abonnee-lib.js", "./landing-lib.js", "./versie-lib.js", "./plaats-lib.js", "./startpagina-lib.js", "./lamaison-lib.js", "./nieuws-lib.js", "./nieuwsvoorziening-lib.js", "./sponsors-lib.js", "./advertenties-lib.js", "./vervoer-lib.js", "./hygiene-lib.js", "./gemeente-lib.js", "./streek-lib.js", "./icons/streek/toerisme-brocante-fr.svg", "./icons/streek/toerisme-dorpsfeest-fr.svg", "./icons/streek/toerisme-festivalpodium-fr.svg", "./icons/streek/toerisme-kerstmarkt-fr.svg", "./icons/streek/toerisme-kledingmarkt-fr.svg", "./icons/streek/toerisme-theatergordijn-fr.svg", "./nedergids-lib.js", "./klusarchief-lib.js", "./brief-lib.js", "./kalender-lib.js", "./infofr-lib.js", "./sterrenkaart-lib.js", "./planeet-lib.js", "./werkwijze-lib.js", "./data/werkwijze.json", "./feedback-lib.js", "./forum-lib.js", "./meldingen-lib.js", "./hub-lib.js", "./bijjou-lib.js", "./vraag-lib.js", "./ondernemen-lib.js", "./sponsors.json",
