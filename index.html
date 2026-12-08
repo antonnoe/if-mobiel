@@ -4046,6 +4046,7 @@ input::placeholder{color:#8D9396;font-weight:500;letter-spacing:0;opacity:1}
       <sc-for list="{{ vvHoe }}" as="h" hint-placeholder-count="4"><li style="margin:0 0 5px;padding-left:2px;overflow-wrap:anywhere">{{ h.t }}</li></sc-for>
     </ol>
     <p data-vv-regel="1" style="margin:12px 0 0;padding:12px 14px;border-radius:12px;background:rgba(128,0,0,.05);font:600 13.5px/1.55 Mulish;color:#15181A">{{ vvRegel }}</p>
+    <button data-vv-plaats="boven" onClick="{{ vvPlaats }}" style="display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;margin-top:12px;border:0;border-radius:14px;background:#800000;color:#fff;cursor:pointer;font:800 16px Mulish">Plaats een oproep</button>
   </div>
   <sc-if value="{{ vvLaadt }}" hint-placeholder-val="{{ false }}">
   <div role="status" data-vv-laden="1" style="padding:16px 16px 0;font:600 14px/1.6 Mulish;color:#5F6669">{{ vvLaadTekst }}</div>
@@ -4094,7 +4095,7 @@ input::placeholder{color:#8D9396;font-weight:500;letter-spacing:0;opacity:1}
   </div>
   </sc-if>
   <div style="padding:22px 16px 0">
-    <button data-vv-plaats="1" onClick="{{ vvPlaats }}" style="display:flex;align-items:center;justify-content:center;width:100%;min-height:56px;border:0;border-radius:14px;background:#800000;color:#fff;cursor:pointer;font:800 16px Mulish">Plaats een oproep</button>
+    <button data-vv-plaats="onder" onClick="{{ vvPlaats }}" style="display:flex;align-items:center;justify-content:center;width:100%;min-height:56px;border:0;border-radius:14px;background:#800000;color:#fff;cursor:pointer;font:800 16px Mulish">Plaats een oproep</button>
   </div>
 </div>
 </sc-if>
@@ -10075,7 +10076,7 @@ class Component extends DCLogic {
 
     const titles = {categorieen:"De kern", gemeente:"Chez moi", hygiene:"Hygiënecontroles", artikel:"Artikel", hub:"InfoPoche", aitools:"AI-tools", mod:"Alle modules", over:"Over ons", keuze:"Mijn modules", nedergids:"Nedergids", vastgoed:"Een huis kopen", zorg:"Ouder worden & zorg", gezondheid:"Gezondheid", ruyter:"De Ruyter", zoek:"Zoeken", gem:"Forum", nieuws:"Nieuws", lamaison:"La Maison", ondernemen:"Ondernemen", energie:"Energie & verwarming", piramide:"Kennispiramide", draad:"Discussie", sponsors:"Onze sponsors", werkwijze:"Zo werken wij", meldingen:"Meldingen", tekoop:"Te koop in Frankrijk", vervoershub:"Lift en transport", klusarchief:"Klusarchief", kalender:"Kalender Frankrijk", streek:"In je streek", brief:"Brief uitleggen", infofr:"Infofrankrijk", linklijst: st.tool ? st.tool.naam : "Lijst",
       tool: st.tool ? st.tool.naam : "Module", acc:"Profiel"};
-    const subs = {categorieen:"Onderwerpen en tools", artikel:"Van Infofrankrijk", regio:HubLib.regioLabel(pc, st.plaats), aitools:"wat echt AI gebruikt", lamaison:"Wonen", ondernemen:"Een route in vier stappen", hub:hubSub, werkwijze:"Hoe wij cijfers controleren", sponsors:"Communities Abroad", meldingen:"Herinneringen uit Kalender Frankrijk", tekoop:"Wonen", vervoershub:"Ervaring", klusarchief:"Wonen", kalender:"", streek: st.stItem ? "" : "Brocantes, markten en feesten", brief:"AI-tools", linklijst: st.tool ? this.themaVan(st.tool) : "",
+    const subs = {categorieen:"Onderwerpen en tools", artikel:"Van Infofrankrijk", regio:HubLib.regioLabel(pc, st.plaats), aitools:"wat echt AI gebruikt", lamaison:"Wonen", ondernemen:"Een route in vier stappen", hub:hubSub, werkwijze:"Hoe wij cijfers controleren", sponsors:"Communities Abroad", meldingen:"Herinneringen uit Kalender Frankrijk", tekoop:"Wonen", vervoershub:"", klusarchief:"Wonen", kalender:"", streek: st.stItem ? "" : "Brocantes, markten en feesten", brief:"AI-tools", linklijst: st.tool ? this.themaVan(st.tool) : "",
       mod:this.mods().length + " modules",
       over:"Profiel",
       vastgoed:"Wonen · termijnen nagelezen op Légifrance",

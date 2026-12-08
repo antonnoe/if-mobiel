@@ -171,3 +171,14 @@ test("lettergroottes: geen tekst onder 11,5 px in het nieuwe scherm", () => {
   const tpl = html.slice(html.indexOf('<sc-if value="{{ isVervoer }}"'), html.indexOf('<sc-if value="{{ isTekoop }}"'));
   [...tpl.matchAll(/font:\d+ (\d+(?:\.\d+)?)px/g)].forEach(x => assert.ok(+x[1] >= 11.5, x[0]));
 });
+
+test("knop Plaats een oproep staat boven de groepen en ook onderaan; kopbalk zonder onderregel", () => {
+  const tpl = html.slice(html.indexOf('<sc-if value="{{ isVervoer }}"'), html.indexOf('<sc-if value="{{ isTekoop }}"'));
+  const boven = tpl.indexOf('data-vv-plaats="boven"'), onder = tpl.indexOf('data-vv-plaats="onder"');
+  assert.ok(boven > tpl.indexOf('data-vv-regel'), "knop onder de uitleg en de vaste regel");
+  assert.ok(boven < tpl.indexOf("vvGroepen"), "knop boven de vier groepen");
+  assert.ok(boven < tpl.indexOf("data-vv-laden"), "knop ook zichtbaar tijdens laden");
+  assert.ok(onder > tpl.indexOf("vvGroepen"), "knop onderaan blijft");
+  assert.equal((tpl.match(/onClick="\{\{ vvPlaats \}\}"/g) || []).length, 2, "beide knoppen openen hetzelfde blad");
+  assert.match(html, /const subs = \{[^}]*vervoershub:""/, "lege onderregel in de kopbalk");
+});
