@@ -41,7 +41,7 @@ Frankrijk).
 7. `renderVals()` bouwt in één keer álle holes voor het actieve scherm; losse `*Vals()`-
    helpers leveren hun deel toe (bv. `enVals()` voor het energiescherm).
 8. `kind` in `modules.json` bepaalt het scherm: `iframe`, `voorbeeld`, `info`,
-   `forum`, `actueel`, `nedergids`, `vastgoed`, `zorg`, `ruyter`, `energie`, `advertenties`, `linklijst`, `klusarchief`, `kalender`. Een nieuw type
+   `forum`, `actueel`, `nedergids`, `vastgoed`, `zorg`, `ruyter`, `energie`, `advertenties`, `linklijst`, `klusarchief`, `kalender`, `vervoershub`. Een nieuw type
    toevoegen is: een `kind` verzinnen, een blok in de JSON, en één `sc-if`-scherm in de
    template — bestaande modules van vorm veranderen gaat zonder code. Bij `iframe` kiest
    `weergave` de vorm: `voorvertoning` (standaard), `volledig` (de site op volle hoogte in
@@ -499,9 +499,16 @@ Besluit Anton (optie B): "sterk mag en moet wel heel sterk zijn", maar de lezer 
 
 - **Rubriek Tradities (9 november 2026)**: de rubriek `genieten` van Kalender Frankrijk heet "Franse tradities", het knopje "Tradities" (`IfKal.KORT`); de id blijft `genieten`. Service worker `VERSIE` 2026-11-09-4.
 
-## Lift en transport (9 november 2026)
+## Lift en transport (eigen scherm, 8 december 2026)
 
-- Module `vervoershub` (thema Ervaring, gratis, standaard aan): prikbord voor liften en goederenvervoer van Nederlanders.fr. `weergave: knop`, want de pagina geeft `x-frame-options: deny` en `frame-ancestors 'self'` (gecontroleerd 9-11-2026); de knop opent https://www.nederlanders.fr/page/lift-en-transportcentrale in een nieuw tabblad. Service worker `VERSIE` 2026-11-09-7. Test: `tests/vervoershub.test.mjs`.
+- **Wat:** de module `vervoershub` (naam "Lift en transport", thema Ervaring, `kind: vervoershub`, gratis, standaard aan, geen `url` meer) is een eigen scherm (`screen: vervoershub`, hash `#/vervoershub`, tab Modules, `SHOWBACK`, `KOP_H1`: de kopbalktitel is de h1). Eerder (9-11-2026) was het een knop naar nederlanders.fr. Pure logica en tests: `vervoer-lib.js` (`window.IfVervoer`), `tests/vervoershub.test.mjs`; schil `vvOpenScherm`, `vvLaad`, `vvVerstuur`, `vvVals` in `index.html`.
+- **Bron** (naar het voorbeeld van script.js in antonnoe/vervoersgroep, de bron-site blijft ongewijzigd): `GET https://vervoersgroep.vercel.app/api/ritten?timestamp=<ms>` (CORS open, antwoord `{status:"success", data:[...]}`, velden id, type, naam_oproeper, van_plaats, naar_plaats, vertrekdatum, details, contact_info, created_at). Het doorgeefluik praat met Google Apps Script en kan tot 45 s nodig hebben: de app wacht 50 s (`IfVervoer.TIMEOUT_MS`) en toont "Oproepen laden...". Anoniem (`credentials:"omit"`), laadtoken per aanvraag (`IfNav.maakTeller`).
+- **Filter en volgorde:** alleen oproepen met een vertrekdatum, tot en met 3 dagen erna (dagen, niet uren; zelfde bedoeling als script.js), nieuwste (`created_at`) eerst, vier groepen met aantal in vaste volgorde: Lift gevraagd, Lift aangeboden, Transport gevraagd, Transport aangeboden (`vraag_lift`, `aanbod_lift`, `vraag_transport`, `aanbod_transport`; een onbekend type valt weg). Lege groep: een lichte regel.
+- **Plaatsen:** onderblad (`vvBlad`, geschiedenisblad `vvblad`, sluit met X, tik buiten, Escape, terug-gebaar) met soort (vier chips), naam, van, naar, vertrekdatum (niet in het verleden, `min` op het date-veld en validatie), details (max 1500), e-mail. `IfVervoer.valideer` en `bouwBody`. POST naar dezelfde URL met `JSON.stringify` van de formuliervelden plus `id` (`Date.now()` als tekst), `created_at` (ISO), `edit_token` (`crypto.randomUUID`) en `action:"insert"`, **zonder Content-Type-header** (dan geen preflight). **Nooit terugvallen op het Apps Script-adres bij een POST** (dubbele oproep). Een mislukte of verlopen POST zegt eerlijk dat de lezer eerst in de lijst moet kijken. Na plaatsen: bevestiging in het blad en opnieuw laden met `&verse=1`. Vlak boven de knop staat "Controleer je oproep: wijzigen kan niet meer."
+- **Uitval:** de laatste goede lijst staat in `localStorage` `ifm_vervoer_lijst` (`{t, items}`, alleen openbare oproepen zoals de bron ze toont, in try/catch). Mislukt het laden, dan staat die lijst er met "Laatst geladen op <datum>" en "Probeer opnieuw"; zonder lijst een korte melding met "Probeer opnieuw". Bij het teruglezen geldt het 3-dagenfilter opnieuw.
+- **Veiligheid:** alle brontekst gaat via holes (nooit als HTML; de bron-site zet hem wel in innerHTML, dat nemen we niet over), details langer dan 300 tekens zijn ingeklapt met "Lees meer", e-mail alleen als mailto-link bij een geldig adres. Lange streepjes uit de bron worden een komma.
+- **Ingangen (geen tiende tegel):** rij "Lift of transport nodig? Vervoershub →" (`data-vv-rij`) op de startpagina direct boven De kern (het oude blok "Of vraag het de leden" bestaat sinds 27-11-2026 niet meer) en op de tab Forum onder "Zelf iets plaatsen?". Alle modules, planeet en zoeken vinden de module (`zoekwoorden`).
+- **Let op:** de fixtures in de tests zijn nagemaakt uit script.js; de bouwomgeving kon het doorgeefluik niet bereiken. Service worker `VERSIE` 2026-12-08-4 (`vervoer-lib.js` in `SCHIL`).
 
 Laatst nagelopen: 9 november 2026
 

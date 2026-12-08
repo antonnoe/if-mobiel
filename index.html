@@ -32,6 +32,7 @@ window.addEventListener("appinstalled",function(){window.__ifmInstallEv=null;win
 <script src="./forum-lib.js"></script>
 <script src="./meldingen-lib.js"></script>
 <script src="./advertenties-lib.js"></script>
+<script src="./vervoer-lib.js"></script>
 <script src="./klusarchief-lib.js"></script>
 <script src="./brief-lib.js"></script>
 <script src="./kalender-lib.js"></script>
@@ -298,6 +299,10 @@ input::placeholder{color:#8D9396;font-weight:500;letter-spacing:0;opacity:1}
     <button data-plaats-soort="algemeen" data-plaatsknop="hub" onClick="{{ plaatsAlgemeen }}" style="flex:none;min-height:44px;padding:0 15px;border:0;border-radius:22px;background:#800000;color:#fff;font:700 13.5px Mulish;white-space:nowrap;cursor:pointer">Plaats bericht</button>
   </div>
   <div data-airegel="1" style="display:flex;align-items:center;gap:6px;margin:8px 18px 0;font:500 12px/1.4 Mulish;color:#3D4346"><span aria-hidden="true" style="{{ aiSparkleStyle }}"></span><span>{{ aiRegelVooraf }}<b style="font-weight:700;color:#800000">{{ aiRegelVet }}</b></span></div>
+
+  <button data-vv-rij="hub" onClick="{{ vvRijOpen }}" style="display:flex;align-items:center;gap:12px;width:calc(100% - 32px);min-height:56px;margin:10px 16px 0;padding:10px 14px;box-sizing:border-box;border:1px solid rgba(128,0,0,.25);background:#fff;border-radius:12px;text-align:left;cursor:pointer">
+    <span style="flex:1;min-width:0;font:600 14px/1.35 Mulish;color:#15181A">{{ vvRijTekst }} <b style="font-weight:800;color:#800000">{{ vvRijKnop }} &#8594;</b></span>
+  </button>
 
   <button data-categorieenregel="1" onClick="{{ startCategorieen }}" style="display:flex;align-items:center;gap:12px;width:calc(100% - 32px);min-height:56px;margin:10px 16px 0;padding:10px 14px;box-sizing:border-box;border:1px solid rgba(128,0,0,.25);background:#fff;border-radius:12px;text-align:left;cursor:pointer">
     <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="#800000" style="flex:none"><rect x="4" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.6"/></svg>
@@ -1455,6 +1460,9 @@ input::placeholder{color:#8D9396;font-weight:500;letter-spacing:0;opacity:1}
     <p style="margin:3px 0 10px;font:500 13.5px/1.45 Mulish;color:#3D4346">Een vraag, een ervaring of een leuk verhaal: je bericht is welkom.</p>
     <button data-plaats-soort="algemeen" onClick="{{ plaatsAlgemeen }}" style="display:flex;align-items:center;justify-content:center;width:100%;min-height:48px;border:0;border-radius:12px;background:#800000;color:#fff;cursor:pointer;font:700 15px Mulish">Plaats een bericht</button>
   </div>
+  <button data-vv-rij="forum" onClick="{{ vvRijOpen }}" style="display:flex;align-items:center;gap:12px;width:calc(100% - 28px);min-height:56px;margin:10px 14px 0;padding:10px 14px;box-sizing:border-box;border:1px solid rgba(128,0,0,.25);background:#fff;border-radius:12px;text-align:left;cursor:pointer">
+    <span style="flex:1;min-width:0;font:600 14px/1.35 Mulish;color:#15181A">{{ vvRijTekst }} <b style="font-weight:800;color:#800000">{{ vvRijKnop }} &#8594;</b></span>
+  </button>
 
   <div>
     <sc-if value="{{ gemFout }}" hint-placeholder-val="{{ false }}">
@@ -4031,6 +4039,66 @@ input::placeholder{color:#8D9396;font-weight:500;letter-spacing:0;opacity:1}
 </sc-if>
 
 <!-- ============ TE KOOP IN FRANKRIJK (advertenties, alleen lezen) ============ -->
+<sc-if value="{{ isVervoer }}" hint-placeholder-val="{{ false }}">
+<div data-vervoershub="1" style="padding-bottom:26px">
+  <div style="padding:16px 16px 0">
+    <ol data-vv-hoe="1" style="margin:0;padding:0 0 0 22px;font:400 15px/1.6 Mulish;color:#15181A">
+      <sc-for list="{{ vvHoe }}" as="h" hint-placeholder-count="4"><li style="margin:0 0 5px;padding-left:2px;overflow-wrap:anywhere">{{ h.t }}</li></sc-for>
+    </ol>
+    <p data-vv-regel="1" style="margin:12px 0 0;padding:12px 14px;border-radius:12px;background:rgba(128,0,0,.05);font:600 13.5px/1.55 Mulish;color:#15181A">{{ vvRegel }}</p>
+  </div>
+  <sc-if value="{{ vvLaadt }}" hint-placeholder-val="{{ false }}">
+  <div role="status" data-vv-laden="1" style="padding:16px 16px 0;font:600 14px/1.6 Mulish;color:#5F6669">{{ vvLaadTekst }}</div>
+  </sc-if>
+  <sc-if value="{{ vvFoutZonder }}" hint-placeholder-val="{{ false }}">
+  <div data-vv-fout="1" style="margin:16px 16px 0;padding:16px;border-radius:16px;background:#fff;border:1px solid rgba(21,24,26,.10)">
+    <p style="margin:0;font:600 14.5px/1.6 Mulish;color:#15181A">De oproepen zijn nu niet te laden. Dat kan even duren of tijdelijk misgaan.</p>
+    <button onClick="{{ vvOpnieuw }}" style="margin-top:12px;min-height:48px;padding:0 20px;border:0;border-radius:13px;background:#800000;color:#fff;font:700 14px Mulish;cursor:pointer">Probeer opnieuw</button>
+  </div>
+  </sc-if>
+  <sc-if value="{{ vvFoutMet }}" hint-placeholder-val="{{ false }}">
+  <div data-vv-oud="1" style="margin:16px 16px 0;padding:12px 14px;border-radius:12px;background:#fff;border:1px solid rgba(21,24,26,.10)">
+    <p style="margin:0;font:600 13.5px/1.55 Mulish;color:#15181A">Verversen lukt nu niet. Dit is de laatst bekende lijst. {{ vvCacheRegel }}</p>
+    <button onClick="{{ vvOpnieuw }}" style="margin-top:8px;min-height:44px;padding:0 18px;border:0;border-radius:12px;background:#800000;color:#fff;font:700 13.5px Mulish;cursor:pointer">Probeer opnieuw</button>
+  </div>
+  </sc-if>
+  <sc-if value="{{ vvToonLijst }}" hint-placeholder-val="{{ true }}">
+  <div style="padding:6px 16px 0">
+    <sc-for list="{{ vvGroepen }}" as="g" hint-placeholder-count="2">
+    <section data-vv-groep="{{ g.id }}" style="margin-top:18px">
+      <h2 style="margin:0;display:flex;align-items:baseline;gap:8px;font:600 18px Poppins,system-ui,sans-serif;line-height:1.3;color:#15181A">{{ g.kop }} <span style="font:700 13px Mulish;color:#5F6669">{{ g.aantal }}</span></h2>
+      <sc-if value="{{ g.leeg }}" hint-placeholder-val="{{ false }}">
+      <p style="margin:6px 0 0;font:500 14px/1.6 Mulish;color:#5F6669">{{ g.leegTekst }}</p>
+      </sc-if>
+      <sc-for list="{{ g.items }}" as="r" hint-placeholder-count="2">
+      <article data-vv-oproep="1" aria-label="{{ r.label }}" style="margin-top:10px;padding:14px;border-radius:16px;background:#fff;border:1px solid rgba(21,24,26,.10);min-width:0">
+        <h3 style="margin:0;font:600 16px/1.35 Poppins,system-ui,sans-serif;color:#15181A;overflow-wrap:anywhere">{{ r.route }}</h3>
+        <div style="margin-top:4px;font:700 13.5px/1.4 Mulish;color:#800000">{{ r.datum }}</div>
+        <div style="margin-top:2px;font:600 13.5px/1.4 Mulish;color:#3D4346;overflow-wrap:anywhere">Door {{ r.naam }}</div>
+        <sc-if value="{{ r.heeftDetails }}" hint-placeholder-val="{{ true }}">
+        <p style="margin:8px 0 0;font:400 14.5px/1.6 Mulish;color:#15181A;white-space:pre-line;overflow-wrap:anywhere">{{ r.details }}</p>
+        </sc-if>
+        <sc-if value="{{ r.meer }}" hint-placeholder-val="{{ false }}">
+        <button data-vv-meer="1" onClick="{{ r.zetUit }}" style="min-height:44px;padding:0 4px;border:0;background:none;color:#800000;font:700 14px Mulish;cursor:pointer">Lees meer</button>
+        </sc-if>
+        <sc-if value="{{ r.minder }}" hint-placeholder-val="{{ false }}">
+        <button onClick="{{ r.zetIn }}" style="min-height:44px;padding:0 4px;border:0;background:none;color:#800000;font:700 14px Mulish;cursor:pointer">Lees minder</button>
+        </sc-if>
+        <sc-if value="{{ r.heeftMail }}" hint-placeholder-val="{{ true }}">
+        <a data-vv-mail="1" href="{{ r.mail }}" style="display:flex;align-items:center;min-height:44px;margin-top:4px;color:#800000;font:700 14px Mulish;text-decoration:underline;overflow-wrap:anywhere">{{ r.mailTekst }}</a>
+        </sc-if>
+      </article>
+      </sc-for>
+    </section>
+    </sc-for>
+  </div>
+  </sc-if>
+  <div style="padding:22px 16px 0">
+    <button data-vv-plaats="1" onClick="{{ vvPlaats }}" style="display:flex;align-items:center;justify-content:center;width:100%;min-height:56px;border:0;border-radius:14px;background:#800000;color:#fff;cursor:pointer;font:800 16px Mulish">Plaats een oproep</button>
+  </div>
+</div>
+</sc-if>
+
 <sc-if value="{{ isTekoop }}" hint-placeholder-val="{{ false }}">
 <div>
   <div style="padding:16px 16px 0">
@@ -4463,6 +4531,61 @@ input::placeholder{color:#8D9396;font-weight:500;letter-spacing:0;opacity:1}
 </div>
 </sc-if>
 
+<sc-if value="{{ vvBladOpen }}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;inset:0;z-index:55" data-vv-blad-wrap="1">
+  <div onClick="{{ vvBladSluit }}" style="position:absolute;inset:0;background:rgba(21,24,26,.45)"></div>
+  <section role="dialog" aria-modal="true" aria-label="Plaats een oproep" data-vv-blad="1" style="{{ zoomCss }}position:absolute;left:0;right:0;bottom:0;max-height:92%;overflow-y:auto;background:#fff;border-radius:22px 22px 0 0;padding:12px 20px max(24px,env(safe-area-inset-bottom));box-shadow:0 -8px 30px rgba(21,24,26,.18);box-sizing:border-box">
+    <div style="width:38px;height:4px;border-radius:2px;background:rgba(21,24,26,.14);margin:0 auto 10px"></div>
+    <div style="display:flex;align-items:flex-start;gap:10px">
+      <h2 style="flex:1;min-width:0;margin:6px 0 0;font:600 19px Poppins,system-ui,sans-serif;line-height:1.3;color:#15181A">Plaats een oproep</h2>
+      <button onClick="{{ vvBladSluit }}" aria-label="Sluiten" style="flex:none;width:44px;height:44px;border:0;border-radius:50%;background:#F4F1F0;color:#3D4346;cursor:pointer;font:700 16px Mulish">&#10005;</button>
+    </div>
+    <sc-if value="{{ vvKlaar }}" hint-placeholder-val="{{ false }}">
+    <div role="status" data-vv-klaar="1" style="margin-top:14px;padding:16px;border-radius:12px;background:rgba(128,0,0,.05)">
+      <p style="margin:0;font:700 15px/1.6 Mulish;color:#15181A">Je oproep is geplaatst.</p>
+      <p style="margin:6px 0 0;font:500 14px/1.6 Mulish;color:#3D4346">Hij staat nu in de lijst. Je kunt hem niet meer wijzigen of verwijderen. Hij verdwijnt 3 dagen na de vertrekdatum.</p>
+    </div>
+    <button onClick="{{ vvBladSluit }}" style="display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;margin-top:14px;border:0;border-radius:13px;background:#800000;color:#fff;font:800 15px Mulish;cursor:pointer">Naar de lijst</button>
+    <button onClick="{{ vvNogEen }}" style="display:flex;align-items:center;justify-content:center;width:100%;min-height:48px;margin-top:6px;border:0;background:none;color:#800000;font:700 14px Mulish;cursor:pointer">Nog een oproep plaatsen</button>
+    </sc-if>
+    <sc-if value="{{ vvFormZichtbaar }}" hint-placeholder-val="{{ true }}">
+    <div>
+    <div id="vv-type" style="margin-top:14px;font:700 13px Mulish;color:#15181A">Wat wil je plaatsen?</div>
+    <div role="group" aria-labelledby="vv-type" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px">
+      <sc-for list="{{ vvTypes }}" as="t" hint-placeholder-count="4">
+      <button onClick="{{ t.go }}" aria-pressed="{{ t.aan }}" style="{{ t.style }}">{{ t.label }}</button>
+      </sc-for>
+    </div>
+    <sc-if value="{{ vvHeeftTypeFout }}" hint-placeholder-val="{{ false }}"><p role="alert" style="margin:4px 0 0;font:700 13px/1.5 Mulish;color:#B00020">{{ vvTypeFout }}</p></sc-if>
+    <label for="vv-naam" style="display:block;margin-top:14px;font:700 13px Mulish;color:#15181A">Je naam</label>
+    <input id="vv-naam" value="{{ vvNaam.waarde }}" onInput="{{ vvOnNaam }}" maxlength="80" autocomplete="name" style="width:100%;min-height:48px;margin-top:6px;border:1px solid {{ vvNaam.rand }};border-radius:12px;padding:0 14px;font:500 16px Mulish;color:#15181A;background:#F4F1F0;box-sizing:border-box">
+    <sc-if value="{{ vvNaam.heeftFout }}" hint-placeholder-val="{{ false }}"><p role="alert" style="margin:4px 0 0;font:700 13px/1.5 Mulish;color:#B00020">{{ vvNaam.fout }}</p></sc-if>
+    <label for="vv-van" style="display:block;margin-top:14px;font:700 13px Mulish;color:#15181A">Van (plaats en regio)</label>
+    <input id="vv-van" value="{{ vvVan.waarde }}" onInput="{{ vvOnVan }}" maxlength="80" style="width:100%;min-height:48px;margin-top:6px;border:1px solid {{ vvVan.rand }};border-radius:12px;padding:0 14px;font:500 16px Mulish;color:#15181A;background:#F4F1F0;box-sizing:border-box">
+    <sc-if value="{{ vvVan.heeftFout }}" hint-placeholder-val="{{ false }}"><p role="alert" style="margin:4px 0 0;font:700 13px/1.5 Mulish;color:#B00020">{{ vvVan.fout }}</p></sc-if>
+    <label for="vv-naar" style="display:block;margin-top:14px;font:700 13px Mulish;color:#15181A">Naar (plaats en regio)</label>
+    <input id="vv-naar" value="{{ vvNaar.waarde }}" onInput="{{ vvOnNaar }}" maxlength="80" style="width:100%;min-height:48px;margin-top:6px;border:1px solid {{ vvNaar.rand }};border-radius:12px;padding:0 14px;font:500 16px Mulish;color:#15181A;background:#F4F1F0;box-sizing:border-box">
+    <sc-if value="{{ vvNaar.heeftFout }}" hint-placeholder-val="{{ false }}"><p role="alert" style="margin:4px 0 0;font:700 13px/1.5 Mulish;color:#B00020">{{ vvNaar.fout }}</p></sc-if>
+    <label for="vv-datum" style="display:block;margin-top:14px;font:700 13px Mulish;color:#15181A">Vertrekdatum</label>
+    <input id="vv-datum" type="date" min="{{ vvVandaag }}" value="{{ vvDatum.waarde }}" onChange="{{ vvOnDatum }}" onInput="{{ vvOnDatum }}" style="width:100%;min-height:48px;margin-top:6px;border:1px solid {{ vvDatum.rand }};border-radius:12px;padding:0 14px;font:500 16px Mulish;color:#15181A;background:#F4F1F0;box-sizing:border-box">
+    <sc-if value="{{ vvDatum.heeftFout }}" hint-placeholder-val="{{ false }}"><p role="alert" style="margin:4px 0 0;font:700 13px/1.5 Mulish;color:#B00020">{{ vvDatum.fout }}</p></sc-if>
+    <label for="vv-details" style="display:block;margin-top:14px;font:700 13px Mulish;color:#15181A">Details</label>
+    <textarea id="vv-details" value="{{ vvDetails.waarde }}" onInput="{{ vvOnDetails }}" maxlength="1500" rows="5" placeholder="Bijvoorbeeld: exacte plaats, aantal personen, bagage, grootte van de lading." style="width:100%;margin-top:6px;border:1px solid {{ vvDetails.rand }};border-radius:12px;padding:12px 14px;font:500 16px/1.5 Mulish;color:#15181A;background:#F4F1F0;box-sizing:border-box;resize:vertical"></textarea>
+    <sc-if value="{{ vvDetails.heeftFout }}" hint-placeholder-val="{{ false }}"><p role="alert" style="margin:4px 0 0;font:700 13px/1.5 Mulish;color:#B00020">{{ vvDetails.fout }}</p></sc-if>
+    <label for="vv-email" style="display:block;margin-top:14px;font:700 13px Mulish;color:#15181A">Je e-mailadres</label>
+    <input id="vv-email" type="email" value="{{ vvEmail.waarde }}" onInput="{{ vvOnEmail }}" maxlength="160" autocomplete="email" style="width:100%;min-height:48px;margin-top:6px;border:1px solid {{ vvEmail.rand }};border-radius:12px;padding:0 14px;font:500 16px Mulish;color:#15181A;background:#F4F1F0;box-sizing:border-box">
+    <sc-if value="{{ vvEmail.heeftFout }}" hint-placeholder-val="{{ false }}"><p role="alert" style="margin:4px 0 0;font:700 13px/1.5 Mulish;color:#B00020">{{ vvEmail.fout }}</p></sc-if>
+    <p style="margin:6px 0 0;font:500 12.5px/1.6 Mulish;color:#5F6669">Je e-mailadres staat zichtbaar bij je oproep, zodat mensen kunnen reageren.</p>
+    <sc-if value="{{ vvHeeftZendFout }}" hint-placeholder-val="{{ false }}"><p role="alert" style="margin:12px 0 0;font:700 13.5px/1.6 Mulish;color:#B00020">{{ vvZendFoutTekst }}</p></sc-if>
+    <p data-vv-controle="1" style="margin:16px 0 0;font:700 14px/1.5 Mulish;color:#800000">{{ vvControle }}</p>
+    <button data-vv-verstuur="1" onClick="{{ vvVerstuur }}" style="display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;margin-top:8px;border:0;border-radius:13px;background:#800000;color:#fff;font:800 15px Mulish;cursor:pointer;opacity:{{ vvKnopOpa }}">{{ vvKnopTekst }}</button>
+    <button onClick="{{ vvBladSluit }}" style="display:flex;align-items:center;justify-content:center;width:100%;min-height:46px;margin-top:4px;border:0;background:none;color:#5F6669;font:600 13px Mulish;cursor:pointer">Annuleren</button>
+    </div>
+    </sc-if>
+  </section>
+</div>
+</sc-if>
+
 <sc-if value="{{ plaatsBladOpen }}" hint-placeholder-val="{{ false }}">
 <div style="position:absolute;inset:0;z-index:55">
   <div onClick="{{ forumBladSluit }}" style="position:absolute;inset:0;background:rgba(21,24,26,.45)"></div>
@@ -4557,11 +4680,11 @@ const SCHERM_ART = "artikel";
 // Rechten die een module in `rechten` (modules.json) mag vragen voor haar iframe. Een nieuw recht (bijvoorbeeld camera) is een bewuste regel hier,
 // nooit een vrije tekst uit de JSON.
 const IFRAME_RECHTEN = ["geolocation"];
-const SHOWBACK = /^(tool|over|keuze|nedergids|vastgoed|zorg|ruyter|energie|piramide|draad|thema|nieuws|gezondheid|lamaison|ondernemen|aitools|artikel|sponsors|werkwijze|meldingen|tekoop|klusarchief|kalender|infofr|hygiene|gemeente|linklijst|brief|categorieen|streek)$/;
+const SHOWBACK = /^(tool|over|keuze|nedergids|vastgoed|zorg|ruyter|energie|piramide|draad|thema|nieuws|gezondheid|lamaison|ondernemen|aitools|artikel|sponsors|werkwijze|meldingen|tekoop|vervoershub|klusarchief|kalender|infofr|hygiene|gemeente|linklijst|brief|categorieen|streek)$/;
 // Adres van de app zelf, voor deelbare artikellinks (#/artikel/<slug>).
 const APP_URL = "https://infopoche.fr";
 // Schermen zonder eigen h1 in de inhoud: de schermtitel in de kopbalk is daar de h1 (elk scherm heeft er precies één).
-const KOP_H1 = ["mod", "zoek", "tekoop", "hygiene", "gemeente", "aitools", "categorieen"];
+const KOP_H1 = ["mod", "zoek", "tekoop", "vervoershub", "hygiene", "gemeente", "aitools", "categorieen"];
 const FORUM_NIEUW = "https://www.nederlanders.fr/profiles/blog/new";
 
 // Grotere tekst (Profiel, localStorage ifm_grote_tekst = "1", alleen op het toestel): CSS zoom op kopbalk,
@@ -4956,7 +5079,7 @@ function peilVoetTekst() {
 class Component extends DCLogic {
   state = { screen:"hub",
     menu:false, q:"", copied:null,
-    spStatus:"", spLijst:[], spT0:0, spNu:0, spFout:0, tkStatus:"", tkItems:[], tkToon:20, tkFout:0, kaQ:"", kaBron:"alles", kaZocht:"", kaStatus:"", kaSoort:"", kaItems:[], kaTotaal:0, kaPagina:0, kaMeerStatus:"", kaKort:false, kaDraad:null, kaMeld:"", kaGemeld:false, kaChatAan:false, kaChatV:"", kaChatVraag:"", kaChatStatus:"", kaChatSoort:"", kaChatData:null, kaChatPrev:null, kaChatN:0, kaChatKort:false, brStatus:"", brSoort:"", brData:null, vdRegels:[], vdNaamdag:"", vdMaan:null, kalStatus:"", kalItems:[], kalRubr:[], kalVandaag:"", kalAuto:"", kalRubriek:"alles", kalWeergave:"maand", kalGekozen:"", kalVensters:[], kalNav:"", mdKeuze:null, mdRStatus:"", mdMelding:"", mdBezig:false, mdPerm:"", kalAbo:false, kalLooptOpen:false, kalItem:null, kalIdStatus:"", kalWil:null, geoStatus:"", geoWaar:"", stBuurt:{sleutel:"", status:"", items:[]}, stOrigin:null, stStraal:30, stBuurMap:{}, stBuurStatus:"", stDep:"", stStatus:"", stItems:[], verItems:[], verStatus:"", qfpItems:[], qfpStatus:"", qfpOnv:false, stOnv:false, stGroep:"alles", stItem:null, stExtra:[], stBlad:false, stBladQ:"", stBladPl:[], stBladStatus:"", stVoorOpen:false, toolQuery:"", toolStart:null, gm:{pc:"", status:"", communes:[], adressen:[], gemeente:null, kaarten:{}, zocht:"", vlc:""}, hyPc:"", hyStatus:"", hyItems:[], hyTotaal:0, hyOffset:0, hyRuw:0, hyZocht:"",
+    spStatus:"", spLijst:[], spT0:0, spNu:0, spFout:0, tkStatus:"", tkItems:[], tkToon:20, tkFout:0, vvStatus:"", vvItems:[], vvCacheT:"", vvOpen:{}, vvBlad:false, vvF:{type:"", naam:"", van:"", naar:"", datum:"", details:"", email:""}, vvFouten:{}, vvZend:"", vvZendFout:"", kaQ:"", kaBron:"alles", kaZocht:"", kaStatus:"", kaSoort:"", kaItems:[], kaTotaal:0, kaPagina:0, kaMeerStatus:"", kaKort:false, kaDraad:null, kaMeld:"", kaGemeld:false, kaChatAan:false, kaChatV:"", kaChatVraag:"", kaChatStatus:"", kaChatSoort:"", kaChatData:null, kaChatPrev:null, kaChatN:0, kaChatKort:false, brStatus:"", brSoort:"", brData:null, vdRegels:[], vdNaamdag:"", vdMaan:null, kalStatus:"", kalItems:[], kalRubr:[], kalVandaag:"", kalAuto:"", kalRubriek:"alles", kalWeergave:"maand", kalGekozen:"", kalVensters:[], kalNav:"", mdKeuze:null, mdRStatus:"", mdMelding:"", mdBezig:false, mdPerm:"", kalAbo:false, kalLooptOpen:false, kalItem:null, kalIdStatus:"", kalWil:null, geoStatus:"", geoWaar:"", stBuurt:{sleutel:"", status:"", items:[]}, stOrigin:null, stStraal:30, stBuurMap:{}, stBuurStatus:"", stDep:"", stStatus:"", stItems:[], verItems:[], verStatus:"", qfpItems:[], qfpStatus:"", qfpOnv:false, stOnv:false, stGroep:"alles", stItem:null, stExtra:[], stBlad:false, stBladQ:"", stBladPl:[], stBladStatus:"", stVoorOpen:false, toolQuery:"", toolStart:null, gm:{pc:"", status:"", communes:[], adressen:[], gemeente:null, kaarten:{}, zocht:"", vlc:""}, hyPc:"", hyStatus:"", hyItems:[], hyTotaal:0, hyOffset:0, hyRuw:0, hyZocht:"",
     lopNieuws:[], ifTotaal:null, gemTab:"ber", gemFilter:"alles", openPost:null, posts:[], live:false, laden:true, fout:false, tool:null, lastVisit:null,
     antwoorden:{}, muur:false, favs:[], from:"hub", nieuws:[], nieuwsStatus:"leeg",
     teksten:null, tekstStatus:"", groteTekst:false, nwTegel:null, nwFilter:"alles", nv:{alles:{s:"leeg", items:[]}, overheid:{s:"leeg", items:[]}}, nvTekst:{}, nwKlaar:{}, nwNu:0, nwTerug:null, nwVanStrook:false,
@@ -5614,7 +5737,7 @@ class Component extends DCLogic {
       doel.scrollIntoView({behavior: zacht ? "smooth" : "auto", block: "start"});
     };
     document.addEventListener("click", this._klikSprong);
-    this._toetsOproep = ev => { if (ev.key === "Escape" && this.state.installBlad) this.installBladSluit(); else if (ev.key === "Escape" && this.state.forumBlad) this.forumBladSluit(); else if (ev.key === "Escape" && this.state.fbOpen) this.fbSluit(); else if (ev.key === "Escape" && this.state.vraagPostcode) this.setState({vraagPostcode:false, pcInfo:false, pcNaarGemeente:false}); else if (ev.key === "Escape" && this.state.oproep) this.oproepSluit(); };
+    this._toetsOproep = ev => { if (ev.key === "Escape" && this.state.installBlad) this.installBladSluit(); else if (ev.key === "Escape" && this.state.forumBlad) this.forumBladSluit(); else if (ev.key === "Escape" && this.state.vvBlad) this.vvBladSluit(); else if (ev.key === "Escape" && this.state.fbOpen) this.fbSluit(); else if (ev.key === "Escape" && this.state.vraagPostcode) this.setState({vraagPostcode:false, pcInfo:false, pcNaarGemeente:false}); else if (ev.key === "Escape" && this.state.oproep) this.oproepSluit(); };
     document.addEventListener("keydown", this._toetsOproep);
     this._toetsMenu = ev => this.menuToets(ev);
     document.addEventListener("keydown", this._toetsMenu);
@@ -6163,12 +6286,12 @@ class Component extends DCLogic {
     if (!L || this._ibTimer) return;
     const nuttig = !!this.opSoort() || (st.screen === "artikel" && !!st.art && st.art.status === "klaar");
     if (!L.toonAutoBlad({standalone:this.alGeinstalleerd(), desktop:this.isDesktop(), landingOpen:!!window.__ifmLandingOpen, bladOpen:!!st.installBlad,
-      ander:!!(st.oproep || st.forumBlad || st.kalAbo || st.vraagPostcode || st.fbOpen || st.menu), getoond:this.ibLees("SLEUTEL_BLAD"), nuttig})) return;
+      ander:!!(st.oproep || st.forumBlad || st.kalAbo || st.vvBlad || st.vraagPostcode || st.fbOpen || st.menu), getoond:this.ibLees("SLEUTEL_BLAD"), nuttig})) return;
     this._ibTimer = setTimeout(() => {
       this._ibTimer = null;
       const s2 = this.state;
       const nog = !!this.opSoort() || (s2.screen === "artikel" && !!s2.art && s2.art.status === "klaar");
-      if (!nog || this.isDesktop() || s2.installBlad || s2.oproep || s2.forumBlad || s2.kalAbo || s2.vraagPostcode || s2.fbOpen || s2.menu || this.alGeinstalleerd() || window.__ifmLandingOpen) { this.forceUpdate(); return; }
+      if (!nog || this.isDesktop() || s2.installBlad || s2.oproep || s2.forumBlad || s2.kalAbo || s2.vvBlad || s2.vraagPostcode || s2.fbOpen || s2.menu || this.alGeinstalleerd() || window.__ifmLandingOpen) { this.forceUpdate(); return; }
       this.ibSchrijf("SLEUTEL_BLAD");
       this.installOpen("Fijn dat InfoPoche je helpt. Zet hem op je beginscherm.");
     }, 1800);
@@ -6398,6 +6521,7 @@ class Component extends DCLogic {
     if (st.installBlad) { this.installBladSluit(); return true; }
     if (st.forumBlad) { this.forumBladSluit(); return true; }
     if (st.kalAbo) { this.setState({kalAbo:false}); return true; }
+    if (st.vvBlad) { this.vvBladSluit(); return true; }
     if (st.oproep) { this.oproepSluit(); return true; }
     if (st.fbOpen) { this.fbSluit(); return true; }
     if (st.vraagPostcode) { this.setState({vraagPostcode:false, pcInfo:false, pcNaarGemeente:false}); return true; }
@@ -6446,7 +6570,7 @@ class Component extends DCLogic {
   }
   histToestand(){
     const st = this.state;
-    const blad = st.menu ? "menu" : st.installBlad ? "install" : st.forumBlad ? "forum" : st.kalAbo ? "kalabo" : (st.screen === "streek" && st.stBlad && st.stDep) ? "stblad" : st.oproep ? "oproep" : st.fbOpen ? "feedback" : st.vraagPostcode ? "pc" : (st.screen === "klusarchief" && st.kaMeld) ? "melden" : "";
+    const blad = st.menu ? "menu" : st.installBlad ? "install" : st.forumBlad ? "forum" : st.kalAbo ? "kalabo" : st.vvBlad ? "vvblad" : (st.screen === "streek" && st.stBlad && st.stDep) ? "stblad" : st.oproep ? "oproep" : st.fbOpen ? "feedback" : st.vraagPostcode ? "pc" : (st.screen === "klusarchief" && st.kaMeld) ? "melden" : "";
     return {screen:st.screen, stItem: st.screen === "streek" && st.stItem ? String(st.stItem) : "", stDep: st.screen === "streek" && st.stItem ? String(this.stItemDep(this.stHuidigItem()) || "") : "", kalItem: st.screen === "kalender" && st.kalItem ? st.kalItem : "", kaDraad: st.screen === "klusarchief" && st.kaDraad ? String(st.kaDraad.id) : "", ifOnd: st.screen === "infofr" && st.ifOnd ? String(st.ifOnd) : "", skOnd: st.screen === "zoek" && st.skOnd ? String(st.skOnd) : "", skVraag: st.screen === "zoek" && st.skOnd && st.skVraag ? String(st.skVraag) : "", artSlug: st.screen === "artikel" && st.art ? st.art.slug : "", gzHfd:st.gzHfd, gzOnd:st.gzOnd, gzLijst:st.gzLijst, onStap:st.onStap,
       nwTegel:st.nwTegel, nwTerug:st.nwTerug, blad,
       themaId: st.screen === "thema" ? st.themaId : "", toolId: st.tool && st.tool.id ? st.tool.id : ""};
@@ -6513,7 +6637,7 @@ class Component extends DCLogic {
     if (r.soort === "streekitem") { this.stOpenId(r.id, r.dep); return; }
     if (r.soort === "gemeentepc") { this.gmOpen("hub"); this.gmZoek(r.pc); return; }
     this.stopPiramide();
-    this.setState({screen:"hub", menu:false, q:"", copied:null, tool:null, art:null, artStack:[], forumBlad:null, kalAbo:false, oproep:false, vraagPostcode:false, fbOpen:false,
+    this.setState({screen:"hub", menu:false, q:"", copied:null, tool:null, art:null, artStack:[], forumBlad:null, kalAbo:false, vvBlad:false, oproep:false, vraagPostcode:false, fbOpen:false,
       gzHfd:null, gzOnd:null, gzLijst:null, onStap:null, nwTegel:null, nwTerug:null, nwVanStrook:false, muur:false, ifOnd:null});
   }
   histPop(e){
@@ -7675,6 +7799,115 @@ class Component extends DCLogic {
       ngLinks: ((this.state.cat && this.state.cat.nedergidsLinks) || []).filter(l => l && l.titel && /^https:\/\//.test(l.url || "")).map(l => ({titel: l.titel, regel: l.regel || "", url: l.url,
         extern: !!l.extern || !(window.IfArtikel && window.IfArtikel.isInApp(l.url)), inApp: !l.extern && !!(window.IfArtikel && window.IfArtikel.isInApp(l.url)), open: () => this.openInfoArtikel(l.url)})),
       ngExtra: this.alleMods().filter(m => m.ookNedergids === true && m.zichtbaar !== false).map(m => ({naam: m.naam, meta: m.meta || "", ontw: this.inOntw(m), open: () => this.route(m)}))
+    };
+  }
+  // ---- Lift en transport (vervoer-lib.js): lijst en plaatsen via het doorgeefluik van de vervoershub ----
+  // Anoniem (credentials omit), geen eigen headers. Een POST valt nooit terug op een ander adres (dubbele oproep).
+  vvOpenScherm(m, from){
+    this.setState({screen:"vervoershub", menu:false, q:"", copied:null, tool:m || this.vindModule("vervoershub"), from:from || "hub", vvBlad:false});
+    this.vvLaad(false);
+  }
+  vvLaad(vers){
+    const V = window.IfVervoer, Nv = window.IfNav;
+    if (!V || !Nv) { this.setState({vvStatus:"fout"}); return; }
+    this._vvTeller = this._vvTeller || Nv.maakTeller();
+    const tok = this._vvTeller.volgende();
+    let items = this.state.vvItems || [], cacheT = this.state.vvCacheT;
+    if (!items.length) {
+      let c = null; try { c = V.leesCache(window.localStorage); } catch (e) { c = null; }
+      if (c) { items = c.items; cacheT = c.t; }
+    }
+    this.setState({vvStatus:"laden", vvItems:items, vvCacheT:cacheT});
+    let ctl = null, timer = null;
+    try { ctl = new AbortController(); timer = setTimeout(() => ctl.abort(), V.TIMEOUT_MS); } catch (e) { ctl = null; }
+    const klaar = () => { if (timer) clearTimeout(timer); };
+    let f;
+    try { f = fetch(V.leesUrl(new Date(), !!vers), ctl ? {credentials:"omit", signal:ctl.signal} : {credentials:"omit"}); }
+    catch (e) { klaar(); this.setState(() => this._vvTeller.actueel(tok) ? {vvStatus:"fout"} : null); return; }
+    f.then(r => r.ok ? r.json() : Promise.reject(new Error("status " + r.status)))
+      .then(d => {
+        const l = V.lees(d);
+        if (!l) throw new Error("vorm");
+        const nu = new Date();
+        try { V.bewaar(window.localStorage, l, nu); } catch (e) {}
+        this.setState(() => this._vvTeller.actueel(tok) ? {vvStatus:"klaar", vvItems:l, vvCacheT:nu.toISOString()} : null);
+      })
+      .catch(() => this.setState(() => this._vvTeller.actueel(tok) ? {vvStatus:"fout"} : null))
+      .then(klaar);
+  }
+  vvBladOpen(){ this.setState({vvBlad:true, vvZend:"", vvZendFout:"", vvFouten:{}}); }
+  vvBladSluit(){ if (this.state.vvZend === "bezig") return; this.setState({vvBlad:false}); }
+  vvVeld(k, v){ this.setState(prev => ({vvF:Object.assign({}, prev.vvF, {[k]:v}), vvFouten:Object.assign({}, prev.vvFouten, {[k]:""})})); }
+  vvVerstuur(){
+    const V = window.IfVervoer, st = this.state;
+    if (!V || st.vvZend === "bezig") return;
+    const fouten = V.valideer(st.vvF, new Date());
+    if (Object.keys(fouten).length) { this.setState({vvFouten:fouten, vvZendFout:"Controleer de gemarkeerde velden."}); return; }
+    let uuid = "";
+    try { uuid = crypto.randomUUID(); } catch (e) { uuid = "t" + Date.now() + "-" + Math.random().toString(16).slice(2); }
+    const body = V.bouwBody(st.vvF, new Date(), uuid);
+    this.setState({vvZend:"bezig", vvZendFout:"", vvFouten:{}});
+    let ctl = null, timer = null;
+    try { ctl = new AbortController(); timer = setTimeout(() => ctl.abort(), V.TIMEOUT_MS); } catch (e) { ctl = null; }
+    const mis = t => { if (timer) clearTimeout(timer); this.setState({vvZend:"fout", vvZendFout:t}); };
+    // Geen Content-Type-header: dan geen preflight (de bron leest de tekst als JSON).
+    fetch(V.API, ctl ? {method:"POST", body, credentials:"omit", signal:ctl.signal} : {method:"POST", body, credentials:"omit"})
+      .then(r => r.text().then(t => ({ok:r.ok, t})))
+      .then(({ok, t}) => {
+        let j = null; try { j = JSON.parse(t); } catch (e) { j = null; }
+        if (!ok || (j && j.status === "error")) return mis("Plaatsen is niet gelukt. Kijk eerst of je oproep al in de lijst staat voordat je het opnieuw probeert.");
+        if (timer) clearTimeout(timer);
+        this.setState({vvZend:"klaar", vvZendFout:"", vvF:{type:"", naam:"", van:"", naar:"", datum:"", details:"", email:""}});
+        this.vvLaad(true);
+      })
+      .catch(() => mis("Er kwam geen antwoord. Kijk eerst of je oproep al in de lijst staat voordat je het opnieuw probeert, anders staat hij er dubbel."));
+  }
+  vvVals(){
+    const st = this.state, V = window.IfVervoer, is = st.screen === "vervoershub";
+    const leeg = {isVervoer:false, vvBladOpen:false, vvHoe:[], vvRegel:"", vvGroepen:[], vvRijOpen: () => this.vvOpenScherm(this.vindModule("vervoershub"), st.screen), vvRijTekst:"Lift of transport nodig?", vvRijKnop:"Vervoershub"};
+    if (!V) return leeg;
+    const lijst = V.groepeer(V.filterEnSorteer(st.vvItems || [], new Date()));
+    const heeftLijst = (st.vvItems || []).length > 0;
+    const open = st.vvOpen || {};
+    const groepen = lijst.map(g => ({
+      id:g.id, kop:g.kop, aantal:String(g.aantal), leeg:g.aantal === 0, leegTekst:g.leeg,
+      items:g.items.map(r => {
+        const sl = r.id || (r.naam + r.datum + r.van + r.naar), k = V.knip(r.details), uit = !!open[sl];
+        const mail = V.mailto(r.email);
+        return {
+          route:V.routeRegel(r), datum:V.datumWoorden(r.datum), naam:r.naam || "Onbekend",
+          details: k.ingeklapt && !uit ? k.kort : k.lang, heeftDetails:!!k.lang, meer:k.ingeklapt && !uit, minder:k.ingeklapt && uit,
+          zetUit: () => this.setState(prev => ({vvOpen:Object.assign({}, prev.vvOpen, {[sl]:true})})),
+          zetIn: () => this.setState(prev => ({vvOpen:Object.assign({}, prev.vvOpen, {[sl]:false})})),
+          heeftMail:!!mail, mail, mailTekst:r.email, label:V.routeRegel(r) + ", " + V.datumWoorden(r.datum)
+        };
+      })
+    }));
+    const f = st.vvF || {}, fo = st.vvFouten || {};
+    const veld = k => ({waarde:f[k] || "", fout:fo[k] || "", heeftFout:!!fo[k], rand: fo[k] ? "#B00020" : "rgba(128,0,0,.20)"});
+    const bezig = st.vvZend === "bezig";
+    const nuYmd = V.normDatum(new Date().toISOString());
+    return {
+      isVervoer:is, vvHoe:V.HOE.map(t => ({t})), vvRegel:V.VASTE_REGEL,
+      vvLaadt: st.vvStatus === "laden" || st.vvStatus === "", vvLaadTekst: heeftLijst ? "Oproepen verversen..." : "Oproepen laden...",
+      vvFoutZonder: st.vvStatus === "fout" && !heeftLijst, vvFoutMet: st.vvStatus === "fout" && heeftLijst,
+      vvCacheRegel: st.vvStatus === "fout" ? V.laatstGeladen(st.vvCacheT) : "", vvOpnieuw: () => this.vvLaad(false),
+      vvToonLijst: heeftLijst || st.vvStatus === "klaar", vvGroepen: groepen,
+      vvPlaats: () => this.vvBladOpen(),
+      vvBladOpen: is && !!st.vvBlad, vvBladSluit: () => this.vvBladSluit(),
+      vvKlaar: st.vvZend === "klaar", vvFormZichtbaar: st.vvZend !== "klaar",
+      vvTypes: V.TYPES.map(t => ({label:t.keuze, aan: f.type === t.id ? "true" : "false",
+        go: () => this.vvVeld("type", t.id),
+        style:"min-height:44px;padding:0 14px;border-radius:22px;cursor:pointer;font:700 13.5px Mulish;border:1.5px solid " + (f.type === t.id ? "#800000" : "rgba(128,0,0,.30)") + ";background:" + (f.type === t.id ? "rgba(128,0,0,.12)" : "#fff") + ";color:" + (f.type === t.id ? "#800000" : "#3D4346")})),
+      vvTypeFout: fo.type || "", vvHeeftTypeFout: !!fo.type,
+      vvNaam:veld("naam"), vvVan:veld("van"), vvNaar:veld("naar"), vvDatum:veld("datum"), vvDetails:veld("details"), vvEmail:veld("email"),
+      vvOnNaam: e => this.vvVeld("naam", e.target.value), vvOnVan: e => this.vvVeld("van", e.target.value), vvOnNaar: e => this.vvVeld("naar", e.target.value),
+      vvOnDatum: e => this.vvVeld("datum", e.target.value), vvOnDetails: e => this.vvVeld("details", e.target.value), vvOnEmail: e => this.vvVeld("email", e.target.value),
+      vvVandaag: nuYmd, vvControle: V.CONTROLE, vvMaxNaam: V.MAX.naam, vvMaxPlaats: V.MAX.plaats, vvMaxDetails: V.MAX.details, vvMaxEmail: V.MAX.email,
+      vvZendFoutTekst: st.vvZendFout || "", vvHeeftZendFout: !!st.vvZendFout && st.vvZend !== "klaar",
+      vvKnopTekst: bezig ? "Bezig met plaatsen..." : "Plaats je oproep", vvKnopOpa: bezig ? "0.6" : "1", vvVerstuur: () => this.vvVerstuur(),
+      vvNogEen: () => this.setState({vvZend:"", vvZendFout:""}),
+      vvRijOpen: () => this.vvOpenScherm(this.vindModule("vervoershub"), st.screen), vvRijTekst:"Lift of transport nodig?", vvRijKnop:"Vervoershub"
     };
   }
   tkLaad(){
@@ -8901,6 +9134,7 @@ class Component extends DCLogic {
     if (s === "gemeente") return this.gmOpen("hub");
     if (s === "streek") return this.stOpen("hub");
     if (s === "brief") return this.brOpen(this.vindModule("briefuitleg"), "hub");
+    if (s === "vervoershub") return this.vvOpenScherm(this.vindModule("vervoershub"), "hub");
     if (s === "tekoop") { this.setState({screen:"tekoop", menu:false, q:"", copied:null, tool:this.vindModule("tekoop"), from:"hub", tkToon:(window.IfAdv ? window.IfAdv.STAP : 20)}); return this.tkLaad(); }
     this.setState({screen:s, menu:false, q:qStart || "", copied:null, tool:null, muur:false, pcGewist:null, plVan:false, ...(s === "zoek" ? {skOnd:"", skVraag:""} : {}), ...(s === "mod" || s === "categorieen" ? {from:"hub"} : {}), ...(s === "nieuws" ? {nwTegel:null, nwTerug:null} : {})});
     if (s === "nieuws") setTimeout(() => this.nwScrollTop(), 0); }
@@ -8927,6 +9161,7 @@ class Component extends DCLogic {
     if (m.kind === "klusarchief") return this.kaOpen(m, from);
     if (m.kind === "kalender") return this.kalOpen(m, from);
     if (m.kind === "brief") return this.brOpen(m, from);
+    if (m.kind === "vervoershub") return this.vvOpenScherm(m, from);
     if (m.kind === "advertenties") { this.setState({screen:"tekoop", tool:m, q:"", from, tkToon:(window.IfAdv ? window.IfAdv.STAP : 20)}); return this.tkLaad(); }
     if (m.kind === "vastgoed") return this.setState({screen:"vastgoed", tool:m, q:"", from});
     if (m.kind === "zorg") return this.setState({screen:"zorg", tool:m, q:"", from});
@@ -9838,9 +10073,9 @@ class Component extends DCLogic {
     const hubSub = HubLib.postcodeOk(pc) ? "Departement " + depCode + (st.plaats ? ", " + st.plaats : "") : "Kennis en ervaring dans la poche";
     const nieuwe = st.posts.filter(p => st.lastVisit && (p.laatsteReactie || p.datum) > st.lastVisit).length;
 
-    const titles = {categorieen:"De kern", gemeente:"Chez moi", hygiene:"Hygiënecontroles", artikel:"Artikel", hub:"InfoPoche", aitools:"AI-tools", mod:"Alle modules", over:"Over ons", keuze:"Mijn modules", nedergids:"Nedergids", vastgoed:"Een huis kopen", zorg:"Ouder worden & zorg", gezondheid:"Gezondheid", ruyter:"De Ruyter", zoek:"Zoeken", gem:"Forum", nieuws:"Nieuws", lamaison:"La Maison", ondernemen:"Ondernemen", energie:"Energie & verwarming", piramide:"Kennispiramide", draad:"Discussie", sponsors:"Onze sponsors", werkwijze:"Zo werken wij", meldingen:"Meldingen", tekoop:"Te koop in Frankrijk", klusarchief:"Klusarchief", kalender:"Kalender Frankrijk", streek:"In je streek", brief:"Brief uitleggen", infofr:"Infofrankrijk", linklijst: st.tool ? st.tool.naam : "Lijst",
+    const titles = {categorieen:"De kern", gemeente:"Chez moi", hygiene:"Hygiënecontroles", artikel:"Artikel", hub:"InfoPoche", aitools:"AI-tools", mod:"Alle modules", over:"Over ons", keuze:"Mijn modules", nedergids:"Nedergids", vastgoed:"Een huis kopen", zorg:"Ouder worden & zorg", gezondheid:"Gezondheid", ruyter:"De Ruyter", zoek:"Zoeken", gem:"Forum", nieuws:"Nieuws", lamaison:"La Maison", ondernemen:"Ondernemen", energie:"Energie & verwarming", piramide:"Kennispiramide", draad:"Discussie", sponsors:"Onze sponsors", werkwijze:"Zo werken wij", meldingen:"Meldingen", tekoop:"Te koop in Frankrijk", vervoershub:"Lift en transport", klusarchief:"Klusarchief", kalender:"Kalender Frankrijk", streek:"In je streek", brief:"Brief uitleggen", infofr:"Infofrankrijk", linklijst: st.tool ? st.tool.naam : "Lijst",
       tool: st.tool ? st.tool.naam : "Module", acc:"Profiel"};
-    const subs = {categorieen:"Onderwerpen en tools", artikel:"Van Infofrankrijk", regio:HubLib.regioLabel(pc, st.plaats), aitools:"wat echt AI gebruikt", lamaison:"Wonen", ondernemen:"Een route in vier stappen", hub:hubSub, werkwijze:"Hoe wij cijfers controleren", sponsors:"Communities Abroad", meldingen:"Herinneringen uit Kalender Frankrijk", tekoop:"Wonen", klusarchief:"Wonen", kalender:"", streek: st.stItem ? "" : "Brocantes, markten en feesten", brief:"AI-tools", linklijst: st.tool ? this.themaVan(st.tool) : "",
+    const subs = {categorieen:"Onderwerpen en tools", artikel:"Van Infofrankrijk", regio:HubLib.regioLabel(pc, st.plaats), aitools:"wat echt AI gebruikt", lamaison:"Wonen", ondernemen:"Een route in vier stappen", hub:hubSub, werkwijze:"Hoe wij cijfers controleren", sponsors:"Communities Abroad", meldingen:"Herinneringen uit Kalender Frankrijk", tekoop:"Wonen", vervoershub:"Ervaring", klusarchief:"Wonen", kalender:"", streek: st.stItem ? "" : "Brocantes, markten en feesten", brief:"AI-tools", linklijst: st.tool ? this.themaVan(st.tool) : "",
       mod:this.mods().length + " modules",
       over:"Profiel",
       vastgoed:"Wonen · termijnen nagelezen op Légifrance",
@@ -9898,6 +10133,7 @@ class Component extends DCLogic {
       ...this.wkVals(),
       ...this.mdVals(),
       ...this.tkVals(),
+      ...this.vvVals(),
       ...this.hyVals(),
       ...this.gmVals(),
       ...this.stVals(),
