@@ -61,7 +61,6 @@ test("toolkaart: module-herkenning op host (en op eerste padsegment bij github.i
   const k = A.toolKaartVoor("https://financieel-kompas-ai.vercel.app/embed?x=1", cat.modules);
   assert.equal(k.soort, "module"); assert.equal(k.module, "kompas"); assert.equal(k.naam, mod("kompas").naam); assert.equal(k.knop, "Open de tool");
   assert.equal(A.toolKaartVoor("https://www.moestuin-fr.vercel.app/", cat.modules).module, "moestuin", "www telt niet mee");
-  assert.equal(A.toolKaartVoor("https://antonnoe.github.io/erfrecht-en-testament/", cat.modules).module, "erfrecht");
   assert.equal(A.toolKaartVoor("https://antonnoe.github.io/Vastgoedtransactie/index.html", cat.modules).module, "transactiekosten");
   assert.equal(A.moduleVoorUrl("https://antonnoe.github.io/onbekend/", cat.modules), null, "ander github.io-pad is een andere tool");
   const ext = A.toolKaartVoor("https://onbekende-tool.vercel.app/", cat.modules);

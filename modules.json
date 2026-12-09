@@ -609,6 +609,7 @@
       "peilkaart": "https://communitiesabroad.com/manifest/tool/erfrechtgids-frankrijk",
       "groep": "geld",
       "thema": "geld",
+      "zichtbaar": false,
       "naam": "Erfrecht en testament",
       "meta": "wie erft wat, en wat je kunt regelen",
       "prijs": "gratis",

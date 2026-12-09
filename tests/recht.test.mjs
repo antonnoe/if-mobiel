@@ -32,3 +32,9 @@ test("recht: negen themategels, geen tiende, en de module heeft geen eigen tegel
   assert.ok(!cat.themas.some(t => t.id === "recht"));
   assert.ok(!/recht/.test(lees("nav-lib.js").match(/var TOP = \{[^}]*\}/)[0]));
 });
+
+test("oude module erfrecht is verborgen sinds 9-12-2026, recht is de enige erfrechtmodule", () => {
+  const c = JSON.parse(readFileSync(new URL("../modules.json", import.meta.url), "utf8"));
+  assert.equal(c.modules.find(m => m.id === "erfrecht").zichtbaar, false);
+  assert.notEqual(c.modules.find(m => m.id === "recht").zichtbaar, false);
+});
