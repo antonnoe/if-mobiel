@@ -990,3 +990,7 @@ Besluit opdrachtgever (keuze C). Bovenaan het scherm staat een kaart "Rond <post
 ## Ronde 04-12-2026 (2): een ontbrekend lib breekt de render niet
 
 - Aanleiding: één eenmalig 502 op `/forum-lib.js` maakte de hele app leeg (`Root.renderVals(): Cannot read properties of undefined (reading 'reageerUrl')`). Nu schermen `window.IfForum` (reageerknop weg), `window.IfMeld` (`DAGEN_ALLE`, lege lijst) en `window.IfKa` (`CHAT_FOUT`/`CHAT_DRUK`, lege tekst) in `renderVals()` af: zonder dat lib valt alleen dat onderdeel weg. Bewuste uitzonderingen: `HubLib` (hub-lib.js) en `NieuwsLib` (nieuws-lib.js) zijn kern en worden bare aangeroepen. Nieuwe lib-aanroepen in `renderVals()` of de `*Vals()`-helpers krijgen dezelfde bescherming. Service worker `VERSIE` 2026-12-04-2, pinning bijgewerkt. Test: `tests/lib-ontbreekt.test.mjs` (draait de logicaklasse in `vm`, één lib minder per ronde).
+
+## 09-12-2026: module "Erfrecht en familierecht" (recht.infofrankrijk.com)
+
+- Module `recht` in `modules.json` (thema en groep geld, naast `erfrecht`): `kind: iframe`, `weergave: volledig`, url https://recht.infofrankrijk.com/. Framing gecontroleerd: geen X-Frame-Options en geen frame-ancestors-beperking. Geen tegel (de hub houdt negen themategels), geen eigen hash-route (iframe-modules hebben die niet); vindbaar via zoeken en Alle modules. Externe links in de rechtensite openen daar nog in het frame (geen `target="_blank"`); dat is een wijziging in antonnoe/recht-infofrankrijk. Service worker `VERSIE` 2026-12-09-1. Test: `tests/recht.test.mjs`.

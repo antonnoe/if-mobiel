@@ -13,7 +13,7 @@ const mods = cat.modules;
 const vind = id => mods.find(m => m.id === id);
 const VOLGORDE = ["geld", "overheid", "gezondheid", "adressen", "nieuws", "ervaring", "ondernemen", "wonen", "taal"];
 const INDELING = {
-  geld: ["kompas", "ruyter", "erfrecht", "transactiekosten", "plusvalue"],
+  geld: ["kompas", "ruyter", "erfrecht", "recht", "transactiekosten", "plusvalue"],
   overheid: ["emigreren", "auto", "frankrijklegal", "controletechnique", "overhedenbuurt", "kalender", "briefuitleg", "dorp"],
   gezondheid: ["zorg", "zorgkompas", "palliatief", "zoekers"],
   adressen: ["nedergids", "verenigingen", "verenigingsbeheer"],

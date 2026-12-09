@@ -623,6 +623,26 @@
       "weergave": "volledig"
     },
     {
+      "id": "recht",
+      "peilkaart": "https://communitiesabroad.com/manifest/tools",
+      "groep": "geld",
+      "thema": "geld",
+      "naam": "Erfrecht en familierecht",
+      "kort": "Erfrecht en familierecht",
+      "meta": "voorbereiding op het gesprek met de notaris",
+      "prijs": "gratis",
+      "drempel": "",
+      "schil": "stappenschil",
+      "houdbaar": "bij wetswijziging",
+      "status": "af",
+      "kind": "iframe",
+      "weergave": "volledig",
+      "url": "https://recht.infofrankrijk.com/",
+      "nagekeken": "2026-12-09",
+      "zoekwoorden": "erfrecht familierecht erfenis testament notaris huwelijksvoorwaarden pacs partner kinderen wettelijk erfdeel reserve nalatenschap huwelijksvermogen levenstestament",
+      "over": "Lees in gewone taal wat er met je huis, je spaargeld en je partner gebeurt als jij of je partner overlijdt, en wat huwelijk, pacs of samenwonen uitmaakt. Zo ga je goed voorbereid naar de notaris. Uitleg, geen juridisch advies."
+    },
+    {
       "id": "transactiekosten",
       "peilkaart": "https://communitiesabroad.com/manifest/tool/vastgoedtransacties-in-frankrijk",
       "groep": "geld",
