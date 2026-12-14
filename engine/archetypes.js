@@ -15,6 +15,13 @@
 (function (global) {
   'use strict';
 
+  /* ── Temperaturen ──
+     Binnen: 19 graden, de conventie van de DPE-methode 3CL (Peil, p.fr.dpe.dh19_per_zone is gebaseerd op 19 graden).
+     Afwezig: vorstvrij, 8 graden. Dit is een aanname van de tool zonder Peil-bron; de waarde staat zichtbaar in het veld
+     "Bij afwezigheid" en de gebruiker kan hem aanpassen. */
+  var BINNEN_STANDAARD_C = 19;
+  var VORSTVRIJ_C = 8;
+
   /* ── Bouwperiodes met forfaitaire startwaarden (ongerenoveerd) ── */
   var PERIODS = {
     // 3CL: ongeïsoleerde mur vóór 1975 → U=2,5 (notice DPE 2021). Enkel glas dominant: Uw 4,9 (zelfde waarde als U_PRESETS in engine.js).
@@ -85,7 +92,7 @@
     if (ht.apartment) wallGross *= 0.4;     // 1-2 buitengevels
     var wallA = Math.max(10, Math.round((wallGross - winA) / 5) * 5);
     var r5 = function (x) { return Math.max(5, Math.round(x / 5) * 5); };
-    var roofA = ht.apartment ? 0 : r5(fp * 1.1); // licht overstek/helling
+    var roofA = ht.apartment ? 0 : r5(fp); // plafondoppervlak = footprint; de b-coëfficiënt (zolder) zit in engine.js
     var floorA = ht.apartment ? 0 : r5(fp);
 
     /* Isolatie: periode-forfaits + renovatie-overrides */
@@ -110,7 +117,7 @@
       roofA: roofA, roofU: u.roofU,
       floorA: floorA, floorU: u.floorU,
       winA: winA, winU: u.winU,
-      setpoint: 20, awaySetpoint: 12,
+      setpoint: BINNEN_STANDAARD_C, awaySetpoint: VORSTVRIJ_C,
       presentDaysWinter: usage.winter, presentDaysSummer: usage.summer,
       mainType: heat.mainType, mainScop: heat.mainScop, mainEta: heat.mainEta,
       auxType: 'none',
@@ -122,7 +129,8 @@
     var summary = [
       ht.label + ' · ' + per.label + ' · ' + m2 + ' m² · ' + floors + ' bouwla' + (floors === 1 ? 'ag' : 'gen'),
       reno.length ? 'Gerenoveerd: ' + reno.map(function (r) { return renoLbl[r] || r; }).join(', ') : 'Geen renovaties opgegeven — forfaitaire waarden per bouwperiode',
-      'Verwarming: ' + heat.mainType + ' · Gebruik: ' + usage.label + ' (' + (usage.winter + usage.summer) + ' d/j)'
+      'Verwarming: ' + heat.mainType + ' · Gebruik: ' + usage.label + ' (' + (usage.winter + usage.summer) + ' d/j)',
+      'Binnen ' + BINNEN_STANDAARD_C + ' °C, bij afwezigheid ' + VORSTVRIJ_C + ' °C (vorstvrij, aanname)'
     ];
 
     return { fields: fields, summary: summary };

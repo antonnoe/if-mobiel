@@ -5056,7 +5056,7 @@ function kort(d){
 // Peil: het parameterregister van Communities Abroad (privé). De waarden staan als kopie in peil/waarden.json;
 // tests/peil.test.mjs bewaakt dat de engine daarmee overeenkomt. Bij elke controle alleen PEIL_STAND aanpassen (en peil/waarden.json).
 // PEIL-BLOK-BEGIN
-const PEIL_STAND = "2026-11-11";
+const PEIL_STAND = "2026-12-14";
 // Schakelaar voor het Peil-label (stempel en voettekstalinea bij de uitkomst). Zolang false toont de app niets over Peil.
 const PEIL_LABEL_AAN = true; // aan sinds 11-11-2026 (besluit eigenaar na de ijkronde in Peil 1.14.8 en 1.14.9); wat een raming is staat in de tekst als raming (tests/peil.test.mjs bewaakt dat)
 const PEIL_UITLEG_URL = "https://infofrankrijk.com/ons-manifest-hoe-wij-werken/";
@@ -9294,7 +9294,7 @@ class Component extends DCLogic {
       s.boven800m = answers.boven800m === "ja";
       const dpe = window.computeDPE(s);
       const res = window.computeResults(s);
-      return { dpe, res };
+      return { dpe, res, prijzen: window.prijsRegels(s) };
     } catch (e) { return null; }
   }
   enPick(key, id){
@@ -9645,7 +9645,7 @@ class Component extends DCLogic {
     const nl = x => { const s = String(x), d = (s.split(".")[1] || "").length; return (Number.isInteger(x) ? s : d < 2 ? x.toFixed(2) : s).replace(".", ","); };
     const per = k => PRIJS_INFO[k].periode ? " (" + PRIJS_INFO[k].periode.replace(/, raming$/, "") + ")" : "";
     const kwhStere = typeof KWH_CONVERSION !== "undefined" ? new Intl.NumberFormat("nl-NL").format(KWH_CONVERSION.wood) : "";
-    return "Deze berekening rekent met standaardprijzen: elektriciteit " + nl(PRIJS_INFO.elec.waarde) + " euro per kWh (het gereguleerde tarief sinds 1 augustus 2026; het abonnement komt er los bij en telt hier niet mee), aardgas " + nl(PRIJS_INFO.gas.waarde) + " euro per kWh" + per("gas") + ", fioul " + nl(PRIJS_INFO.fioul.waarde) + " euro per liter" + per("fioul") + ", pellets " + nl(PRIJS_INFO.pellet.waarde) + " euro per kg" + per("pellet") + " en hout " + nl(PRIJS_INFO.wood.waarde) + " euro per stère" + per("wood") + ". Die vier laatste zijn gemiddelden over die perioden (bronnen: CRE, SDES en ADEME) en dus een aanname; ook bij gas komt het abonnement er los bij. De prijs van hout is een raming, net als de energie-inhoud van een stère" + (kwhStere ? " (circa " + kwhStere + " kWh)" : "") + ". Het apparaatverbruik is een raming: gemiddeld volgens ADEME, je verbruik kan afwijken. De DPE-indicatie telt elektriciteit mee met de wettelijke factor " + String(dpePefElec()).replace(".", ",") + " (1,7 vanaf 1 januari 2027)." + (typeof DPE_BENADERING === "string" ? " " + DPE_BENADERING : "");
+    return "Deze berekening rekent met standaardprijzen: elektriciteit " + nl(PRIJS_INFO.elec.waarde) + " euro per kWh (het gereguleerde tarief sinds 1 augustus 2026; het abonnement komt er los bij en telt hier niet mee), aardgas " + nl(PRIJS_INFO.gas.waarde) + " euro per kWh" + per("gas") + ", fioul " + nl(PRIJS_INFO.fioul.waarde) + " euro per liter" + per("fioul") + ", pellets " + nl(PRIJS_INFO.pellet.waarde) + " euro per kg" + per("pellet") + " en hout " + nl(PRIJS_INFO.wood.waarde) + " euro per stère" + per("wood") + ". Die vier laatste zijn recente officiële waarden (bronnen: CRE, SDES en ADEME) en dus een aanname; ook bij gas komt het abonnement er los bij. De prijs van hout is een raming, net als de energie-inhoud van een stère" + (kwhStere ? " (circa " + kwhStere + " kWh)" : "") + ". Het apparaatverbruik is een raming: gemiddeld volgens ADEME, je verbruik kan afwijken. De warmtevraag volgt de DPE-methode (3CL): 19 graden binnen, de vloer met Ue en het plafond met b. Op dagen dat je er niet bent rekent de tool met 8 graden (vorstvrij, een aanname van de tool). De DPE-indicatie telt elektriciteit mee met de wettelijke factor " + String(dpePefElec()).replace(".", ",") + " (1,7 vanaf 1 januari 2027)." + (typeof DPE_BENADERING === "string" ? " " + DPE_BENADERING : "");
   }
   enGrootstePost(costs){
     const labels = {verwarming:"Verwarming", tapwater:"Warm water", koeling:"Koeling", apparaten:"Apparaten en licht", ev:"Elektrische auto", zwembad:"Zwembad"};
@@ -9689,12 +9689,13 @@ class Component extends DCLogic {
       vbRows = [
         {k:"Primaire energie", v:n0(dpe.perM2.ep) + " kWh EP/m²·jr"},
         {k:"CO₂-uitstoot", v:n1(dpe.perM2.ges) + " kg/m²·jr"},
-        {k:"Grootste kostenpost", v:this.enGrootstePost(res.costs)}
+        {k:"Grootste kostenpost", v:this.enGrootstePost(res.costs)},
+        {k:"Gerekend met", v:vbOut.prijzen.join("; ")}
       ];
       vbUitleg = [
         {k:"Warmteverlies door de constructie (UA)", v:n0(res.debug.UA) + " W/K"},
         {k:"Ventilatieverlies (Hvent)", v:n0(res.debug.Hvent) + " W/K"},
-        {k:"Graaddagen (HDD) in je klimaatzone", v:n0(res.debug.HDD_present) + " Kd/jr (raming)"},
+        {k:"Graaddagen (DH19) in je klimaatzone", v:n0(res.debug.DH19 / 24) + " Kd/jr (raming)"},
         {k:"Rendement hoofdverwarming", v:n1(res.debug.mainEff) + "×"}
       ];
     } else if (vbMismatch) {
@@ -9728,7 +9729,7 @@ class Component extends DCLogic {
     const eigenOk = !!(eigenOut && !eigenMismatch);
     let eigenRichting = "";
     if (eigenOk) {
-      eigenRichting = "Rond label " + eigenOut.dpe.classe + ". De grootste kostenpost is " + this.enGrootstePost(eigenOut.res.costs).toLowerCase() + ". De bedragen zelf zie je met het abonnement.";
+      eigenRichting = "Rond label " + eigenOut.dpe.classe + ". De grootste kostenpost is " + this.enGrootstePost(eigenOut.res.costs).toLowerCase() + ". De bedragen zelf zie je met het abonnement. Gerekend met: " + eigenOut.prijzen.join("; ") + ".";
     } else if (st.enBerekend && eigenMismatch) {
       eigenRichting = "De elektrabalans sluit hier niet, dus de motor toont geen uitkomst. Probeer andere antwoorden, of meld dit als het blijft gebeuren.";
     }

@@ -1,8 +1,32 @@
 {
-  "stand": "2026-11-11",
-  "registerversie": "1.14.9",
+  "stand": "2026-12-14",
+  "registerversie": "1.18.34",
   "toelichting": "Kopie van de waarden uit Peil, het parameterregister van Communities Abroad. Waarde null met status te_verifieren: het register heeft daar nog geen vastgestelde waarde; de tool toont die als standaard of aanname. tests/peil.test.mjs vergelijkt de tool hiermee.",
   "parameters": [
+    {
+      "id": "p.fr.dpe.apports_internes",
+      "naam": "Interne warmtewinsten (3CL)",
+      "waarde": {
+        "apparaten_w_per_m2": 3.18,
+        "verlichting_w_per_m2": 0.34,
+        "per_adulte_equivalent_w": 90,
+        "aanwezigheidsfactor": "132/168"
+      },
+      "waarde_weergave": "Interne winsten per maand: Ai = [(3,18 + 0,34) x Sh + 90 x 132/168 x Nadeq] x Nref, met Sh de woonoppervlakte, Nadeq het aantal adultes équivalents en Nref het aantal stookuren van die maand: apparaten 3,18 W/m2, verlichting 0,34 W/m2, 90 W per adulte équivalent",
+      "bron_url": "https://rt-re-batiment.developpement-durable.gouv.fr/IMG/pdf/consolide_annexe_1_arrete_du_31_03_2021_relatif_aux_methodes_et_procedures_applicables.pdf",
+      "verificatiedatum": "2026-12-14"
+    },
+    {
+      "id": "p.fr.dpe.b_reductiecoefficient",
+      "naam": "Reductiecoëfficiënt b voor onverwarmde ruimten (3CL)",
+      "waarde": {
+        "zolder_sterk_geventileerd_aiu_aue_0_75_tot_1_00": 0.95,
+        "terre_plein_en_vide_sanitaire_naar_buiten": 1
+      },
+      "waarde_weergave": "b = 0,95 voor een sterk geventileerde zolder (comble fortement ventilé, Aiu/Aue 0,75 tot 1,00); b = 1,0 voor een vloer op terre-plein en vide sanitaire",
+      "bron_url": "https://rt-re-batiment.developpement-durable.gouv.fr/IMG/pdf/consolide_annexe_1_arrete_du_31_03_2021_relatif_aux_methodes_et_procedures_applicables.pdf",
+      "verificatiedatum": "2026-12-14"
+    },
     {
       "id": "p.fr.dpe.co2_emissiefactoren",
       "naam": "CO2-emissiefactoren per energiedrager",
@@ -30,6 +54,18 @@
       "verificatiedatum": "2026-10-26"
     },
     {
+      "id": "p.fr.dpe.dh19_per_zone",
+      "naam": "Degrés-heures basis 19 per jaar per klimaatzone van de 3CL-methode (H2c)",
+      "waarde": {
+        "zone": "H2c",
+        "hoogte": "tot 400 m",
+        "dh19_graaduren_per_jaar": 49648
+      },
+      "waarde_weergave": "Zone H2c (Zuid-West), hoogte tot 400 m: 49.648 graaduren per jaar basis 19 graden (DH19), gelijk aan circa 2.069 graaddagen (49.648 gedeeld door 24); de verlaging naar 16 graden overdag op werkdagen en een week afwezigheid zijn in de tabel verwerkt",
+      "bron_url": "https://rt-re-batiment.developpement-durable.gouv.fr/IMG/pdf/consolide_annexe_1_arrete_du_31_03_2021_relatif_aux_methodes_et_procedures_applicables.pdf",
+      "verificatiedatum": "2026-12-14"
+    },
+    {
       "id": "p.fr.dpe.ecs_conventie",
       "naam": "Conventioneel warmwaterverbruik in de DPE",
       "waarde": {
@@ -43,7 +79,49 @@
       },
       "waarde_weergave": "56 liter warm water van 40 graden per adulte équivalent per dag, 1,163 Wh per liter per graad, 358 bewoonde dagen; aantal adultes équivalents uit de oppervlakte (Nmax, daarna afgevlakt boven 1,75)",
       "bron_url": "https://rt-re-batiment.developpement-durable.gouv.fr/IMG/pdf/consolide_annexe_1_arrete_du_31_03_2021_relatif_aux_methodes_et_procedures_applicables.pdf",
-      "verificatiedatum": "2026-10-26"
+      "verificatiedatum": "2026-12-14"
+    },
+    {
+      "id": "p.fr.dpe.fractie_gratis_winsten",
+      "naam": "Fractie F van de warmtebehoefte die door gratis winsten wordt gedekt (3CL)",
+      "waarde": {
+        "formule": "F = (X - X^a) / (1 - X^a), met X = (As + Ai) / (GV x DH)",
+        "a_zwaar": 3.6,
+        "a_middel": 2.9,
+        "a_licht": 2.5
+      },
+      "waarde_weergave": "F = (X - X^a) / (1 - X^a), met X = (As + Ai) / (GV x DH) (zonnewinsten plus interne winsten gedeeld door het warmteverlies maal de graaduren); a = 3,6 voor een zwaar gebouw, 2,9 voor middelzwaar en 2,5 voor licht",
+      "bron_url": "https://rt-re-batiment.developpement-durable.gouv.fr/IMG/pdf/consolide_annexe_1_arrete_du_31_03_2021_relatif_aux_methodes_et_procedures_applicables.pdf",
+      "verificatiedatum": "2026-12-14"
+    },
+    {
+      "id": "p.fr.dpe.intermittentie",
+      "naam": "Intermittentiefactor INT van de verwarming (3CL)",
+      "waarde": {
+        "formule": "INT = I0 / (1 + 0,1 x (G - 1)), met G = GV / (Hsp x Sh)",
+        "i0_centrale_radiatoren_zonder_regeling_per_vertrek_zwaar_gebouw": 0.93
+      },
+      "waarde_weergave": "INT = I0 / (1 + 0,1 x (G - 1)), met G = GV / (Hsp x Sh); I0 = 0,93 voor een eengezinswoning met centrale verwarming met radiatoren zonder regeling per vertrek in een zwaar gebouw",
+      "bron_url": "https://rt-re-batiment.developpement-durable.gouv.fr/IMG/pdf/consolide_annexe_1_arrete_du_31_03_2021_relatif_aux_methodes_et_procedures_applicables.pdf",
+      "verificatiedatum": "2026-12-14"
+    },
+    {
+      "id": "p.fr.dpe.ketel_fioul_standaard",
+      "naam": "Standaardwaarden voor een stookolieketel (3CL)",
+      "waarde": {
+        "klassiek_rpn": "84 + 2 log Pn",
+        "klassiek_rpint": "80 + 3 log Pn",
+        "qp0_klassiek": {
+          "voor_1970": 0.04,
+          "1970_tot_1975": 0.03,
+          "1976_tot_1980": 0.02
+        },
+        "lage_temperatuur_rpn": "87,5 + 1,5 log Pn",
+        "condensatie_rpn_tot_70_kw": "91 + 3 log Pn"
+      },
+      "waarde_weergave": "Stookolieketel, rendement in procent PCI met Pn het nominale vermogen in kW: klassiek Rpn = 84 + 2 log Pn en Rpint = 80 + 3 log Pn; stilstandverlies Qp0 4 procent voor 1970, 3 procent van 1970 tot 1975, 2 procent van 1976 tot 1980; lage temperatuur Rpn = 87,5 + 1,5 log Pn; condensatie Rpn = 91 + 3 log Pn (tot 70 kW)",
+      "bron_url": "https://rt-re-batiment.developpement-durable.gouv.fr/IMG/pdf/consolide_annexe_1_arrete_du_31_03_2021_relatif_aux_methodes_et_procedures_applicables.pdf",
+      "verificatiedatum": "2026-12-14"
     },
     {
       "id": "p.fr.dpe.klassegrenzen",
@@ -74,7 +152,7 @@
     },
     {
       "id": "p.fr.dpe.klassegrenzen_klein_en_hoog",
-      "naam": "DPE-klassegrenzen voor woningen tot en met 40 m2 en boven 800 m",
+      "naam": "DPE-klassegrenzen voor woningen tot en met 40 m2 en op meer dan 800 meter hoogte",
       "waarde": {
         "afronding": "CEP en EGES afgerond naar beneden op een geheel getal",
         "boven_800m_H1b_H1c_H2d_groter_dan_40m2": {
@@ -165,6 +243,75 @@
       "verificatiedatum": "2026-10-20"
     },
     {
+      "id": "p.fr.dpe.rendementen_installatie",
+      "naam": "Rendementen van emissie, distributie en regeling van de verwarmingsinstallatie (3CL)",
+      "waarde": {
+        "re_overige_emitters_radiatoren": 0.95,
+        "rd_individueel_hoge_temperatuur_niet_geisoleerd": 0.88,
+        "rd_individueel_hoge_temperatuur_geisoleerd": 0.92,
+        "rr_radiator_zonder_thermostaatkraan": 0.9,
+        "rr_radiator_met_thermostaatkraan": 0.95
+      },
+      "waarde_weergave": "Emissie Re 0,95 (radiatoren en overige emitters); distributie Rd 0,88 (individueel, hoge temperatuur, niet geïsoleerd) of 0,92 (geïsoleerd); regeling Rr 0,90 (radiator zonder thermostaatkraan) of 0,95 (met thermostaatkraan)",
+      "bron_url": "https://rt-re-batiment.developpement-durable.gouv.fr/IMG/pdf/consolide_annexe_1_arrete_du_31_03_2021_relatif_aux_methodes_et_procedures_applicables.pdf",
+      "verificatiedatum": "2026-12-14"
+    },
+    {
+      "id": "p.fr.dpe.ue_plancher_terre_plein",
+      "naam": "Ue van een vloer op terre-plein (3CL)",
+      "waarde": {
+        "upb_w_m2k": 2,
+        "twee_s_gedeeld_door_p": 5,
+        "gebouwd": "voor 2001",
+        "ue_w_m2k": 0.5
+      },
+      "waarde_weergave": "0,50 W/m2K bij Upb 2,0 en 2S/P 5, vloer op terre-plein, gebouw van voor 2001; bij terre-plein, vide sanitaire en onverwarmde kelder rekent 3CL met Ue in plaats van Upb",
+      "bron_url": "https://rt-re-batiment.developpement-durable.gouv.fr/IMG/pdf/consolide_annexe_1_arrete_du_31_03_2021_relatif_aux_methodes_et_procedures_applicables.pdf",
+      "verificatiedatum": "2026-12-14"
+    },
+    {
+      "id": "p.fr.dpe.umur0_pierre",
+      "naam": "Umur0 van muren van natuursteen naar dikte (3CL)",
+      "waarde": {
+        "natuursteen_cm": {
+          "40": 2.3,
+          "50": 2.05,
+          "60": 1.8,
+          "70": 1.65
+        },
+        "met_remplissage_tout_venant_cm": {
+          "50": 1.9,
+          "60": 1.6,
+          "70": 1.45
+        }
+      },
+      "waarde_weergave": "Muur van natuursteen (pierre de taille en moellons), W/m2K per dikte: 40 cm 2,30; 50 cm 2,05; 60 cm 1,80; 70 cm 1,65; met vulling van losse steen (remplissage tout venant): 50 cm 1,90; 60 cm 1,60; 70 cm 1,45",
+      "bron_url": "https://rt-re-batiment.developpement-durable.gouv.fr/IMG/pdf/consolide_annexe_1_arrete_du_31_03_2021_relatif_aux_methodes_et_procedures_applicables.pdf",
+      "verificatiedatum": "2026-12-14"
+    },
+    {
+      "id": "p.fr.dpe.ventilatie_hulpenergie",
+      "naam": "Hulpenergie van mechanische ventilatie in een eengezinswoning (3CL)",
+      "waarde": {
+        "simple_flux_autoreglable_tot_2012_w": 65,
+        "simple_flux_autoreglable_na_2012_w": 35
+      },
+      "waarde_weergave": "Gemiddeld vermogen Pventmoy van enkelvoudige mechanische ventilatie (simple flux, zelfregelend) in een eengezinswoning: 65 W voor 2012, 35 W vanaf 2012; Caux = 8.760 x Pventmoy / 1000 kWh per jaar",
+      "bron_url": "https://rt-re-batiment.developpement-durable.gouv.fr/IMG/pdf/consolide_annexe_1_arrete_du_31_03_2021_relatif_aux_methodes_et_procedures_applicables.pdf",
+      "verificatiedatum": "2026-12-14"
+    },
+    {
+      "id": "p.fr.dpe.verlichting",
+      "naam": "Verlichting (3CL)",
+      "waarde": {
+        "c": 0.9,
+        "pecl_w_per_m2": 1.4
+      },
+      "waarde_weergave": "Verbruik voor verlichting: factor C = 0,9 en geïnstalleerd vermogen Pecl = 1,4 W/m2, vermenigvuldigd met de branduren per maand van de zone",
+      "bron_url": "https://rt-re-batiment.developpement-durable.gouv.fr/IMG/pdf/consolide_annexe_1_arrete_du_31_03_2021_relatif_aux_methodes_et_procedures_applicables.pdf",
+      "verificatiedatum": "2026-12-14"
+    },
+    {
       "id": "p.fr.elec.tarief_teruglevering_surplus",
       "naam": "Terugleververgoeding zonnestroom, verkoop van het overschot (S21)",
       "waarde": 0.011,
@@ -175,7 +322,6 @@
     {
       "id": "p.fr.energie.apparaatverbruik_per_jaar",
       "naam": "Apparaatverbruik per jaar",
-      "status": "raming",
       "waarde": {
         "koel_vriescombinatie": 315,
         "wasmachine_plus_droger": 265,
@@ -186,12 +332,12 @@
       },
       "waarde_weergave": "Gemiddeld verbruik in kWh per jaar volgens ADEME: koel-vriescombinatie 315, wasmachine plus droger 265, vaatwasser 133, oven 125, televisie 155, verlichting 89; het verbruik van uw eigen apparaten kan afwijken",
       "bron_url": "https://agirpourlatransition.ademe.fr/particuliers/maison/electricite-quels-appareils-consomment-plus-votre-maison",
-      "verificatiedatum": "2026-10-20"
+      "verificatiedatum": "2026-10-20",
+      "status": "raming"
     },
     {
       "id": "p.fr.energie.graaddagen_per_klimaatzone",
       "naam": "Graaddagen en referentietemperatuur per klimaatzone",
-      "status": "raming",
       "waarde": {
         "basis": "graaddagen bij 18 graden binnen, met de referentietemperatuur Tref per zone",
         "med": {
@@ -231,16 +377,17 @@
       },
       "waarde_weergave": "Middellandse Zee 1.400, Zuid-West 1.900, Parijs 2.200, Centraal 2.500, Oost 2.800, Bergen 3.400 graaddagen (basis 18 graden); ter vergelijking de DPE-methode: 1.645 (H3) tot 2.524 (H1a) graaddagen bij 19 graden onder 400 m",
       "bron_url": "https://rt-re-batiment.developpement-durable.gouv.fr/IMG/pdf/consolide_annexe_1_arrete_du_31_03_2021_relatif_aux_methodes_et_procedures_applicables.pdf",
-      "verificatiedatum": "2026-10-26"
+      "verificatiedatum": "2026-10-26",
+      "status": "raming"
     },
     {
       "id": "p.fr.energie.houtenergie_per_stere",
       "naam": "Energie-inhoud hout per stère",
-      "status": "raming",
       "waarde": 1800,
       "waarde_weergave": "circa 1.800 kWh per stère droog hardhout (bandbreedte 1.400 tot 2.000 kWh, naar houtsoort en vochtgehalte)",
       "bron_url": "https://climate.selectra.com/fr/energie-verte/stere-de-bois",
-      "verificatiedatum": "2026-11-11"
+      "verificatiedatum": "2026-11-11",
+      "status": "raming"
     },
     {
       "id": "p.fr.energie.omrekenfactoren_kwh",
@@ -253,17 +400,17 @@
         "gas_pcs_per_pci": 1.11
       },
       "waarde_weergave": "stookolie 9,912 kWh PCI per liter; pellets 4,6 kWh PCI per kg; propaan 12,78 kWh PCI (13,8 kWh PCS) per kg; aardgas PCS = 1,11 x PCI",
-      "bron_url": "https://data.statistiques.developpement-durable.gouv.fr/dido/api/v1/datafiles/daf4715a-0795-4098-bdb1-d90b6e6a568d/csv?millesime=2026-10&withColumnName=true",
-      "verificatiedatum": "2026-11-11"
+      "bron_url": "https://data.statistiques.developpement-durable.gouv.fr/dido/api/v1/datafiles/daf4715a-0795-4098-bdb1-d90b6e6a568d/csv?withColumnName=true",
+      "verificatiedatum": "2026-12-14"
     },
     {
       "id": "p.fr.energie.petroleum_energie_per_liter",
       "naam": "Energie-inhoud petroleum (kachelbrandstof) per liter",
-      "status": "raming",
       "waarde": 10,
       "waarde_weergave": "circa 10 kWh per liter (gedearomatiseerde petroleum voor kachels)",
       "bron_url": "https://www.precarite-energie.org/IMG/pdf/Fiche3-poele_a_pe_trole.pdf",
-      "verificatiedatum": "2026-11-11"
+      "verificatiedatum": "2026-11-11",
+      "status": "raming"
     },
     {
       "id": "p.fr.energie.prijs_elektriciteit_trve",
@@ -271,62 +418,69 @@
       "waarde": 0.2001,
       "waarde_weergave": "0,2001 euro per kWh TTC bij 3 en 6 kVA en 0,1985 bij 9 tot 15 kVA (option Base, Bleu résidentiel); abonnement per jaar TTC: 3 kVA 145,76 euro, 6 kVA 190,81, 9 kVA 239,84, 12 kVA 286,86, 15 kVA 330,57; geldig vanaf 1 augustus 2026",
       "bron_url": "https://www.cre.fr/fileadmin/Documents/Open_data/Marches_de_detail/Option_Base.csv",
-      "verificatiedatum": "2026-10-20"
+      "verificatiedatum": "2026-12-14"
     },
     {
       "id": "p.fr.energie.prijs_fioul",
       "naam": "Stookolieprijs (fioul)",
-      "waarde": 1.83,
-      "waarde_weergave": "1,83 euro per liter TTC (1,8301 euro, gemiddelde van augustus, september en oktober 2026: 1,68475, 1,880175 en 1,92526), levering 2.000 tot 4.999 liter",
-      "bron_url": "https://data.statistiques.developpement-durable.gouv.fr/dido/api/v1/datafiles/daf4715a-0795-4098-bdb1-d90b6e6a568d/csv?millesime=2026-11&withColumnName=true",
-      "verificatiedatum": "2026-11-11"
+      "waarde": 1.6553,
+      "waarde_weergave": "1,6553 euro per liter TTC (SDES-maandgemiddelde november 2026: 165,53 euro per 100 liter), levering 2.000 tot 4.999 liter; eerdere maanden: augustus 1,68475, september 1,880175, oktober 1,92526",
+      "bron_url": "https://data.statistiques.developpement-durable.gouv.fr/dido/api/v1/datafiles/daf4715a-0795-4098-bdb1-d90b6e6a568d/csv?withColumnName=true",
+      "verificatiedatum": "2026-12-14"
+    },
+    {
+      "id": "p.fr.energie.prijs_fioul_week",
+      "naam": "Stookolieprijs (fioul), wekelijks landelijk gemiddelde (DGEC)",
+      "waarde": 1.539,
+      "waarde_weergave": "1,539 euro per liter TTC (153,90 eurocent per liter, week tot en met 4 december 2026, levering van meer dan 2 en minder dan 5 m3); week ervoor 1,5622; voortschrijdend jaargemiddelde 1,5785",
+      "bron_url": "https://www.ecologie.gouv.fr/sites/default/files/documents/NPG-2026.12.04.pdf",
+      "verificatiedatum": "2026-12-14"
     },
     {
       "id": "p.fr.energie.prijs_gas_prix_repere",
       "naam": "Gasprijs, prix repère van de CRE (variabel deel, verwarmingsprofiel)",
-      "waarde": 0.146,
-      "waarde_weergave": "0,146 euro per kWh TTC (gemiddelde van september, oktober en november 2026: 0,13474, 0,14557 en 0,15760), variabel deel voor het verwarmingsprofiel in het GRDF-gebied; het abonnement van 360,79 euro per jaar TTC komt er los bij",
+      "waarde": 0.16896,
+      "waarde_weergave": "0,16896 euro per kWh PCS TTC, variabel deel voor het verwarmingsprofiel (prix repère december 2026; bandbreedte 0,15934 tot 0,18775 volgens de keurder; januari 2027 is al gepubliceerd: 0,17708); het abonnement van 360,79 euro per jaar TTC komt er los bij",
       "bron_url": "https://www.cre.fr/fileadmin/Documents/Open_data/Marches_de_detail/OPEN_DATA_GRDF.xlsx",
-      "verificatiedatum": "2026-10-26"
+      "verificatiedatum": "2026-12-14"
     },
     {
       "id": "p.fr.energie.prijs_hout",
       "naam": "Brandhoutprijs",
-      "status": "raming",
       "waarde": 0.047,
       "waarde_weergave": "circa 0,047 euro per kWh PCI (46,6 euro per MWh), geleverde blokken, raming voor oktober 2025 tot en met september 2026",
       "bron_url": "https://data.ademe.fr/datasets/cs96hfhstex57-iurc8jdqu5",
-      "verificatiedatum": "2026-11-11"
+      "verificatiedatum": "2026-11-11",
+      "status": "raming"
     },
     {
       "id": "p.fr.energie.prijs_pellets",
       "naam": "Pelletprijs",
-      "waarde": 0.0843,
-      "waarde_weergave": "0,0843 euro per kWh PCI TTC (8,4278 euro per 100 kWh; 387,68 euro per ton, circa 0,388 euro per kg), granulés in bulk, tweede kwartaal 2026",
-      "bron_url": "https://data.statistiques.developpement-durable.gouv.fr/dido/api/v1/datafiles/0bf930dc-bfac-4e6f-a063-ec1774c6d029/csv?millesime=2026-10&withColumnName=true",
-      "verificatiedatum": "2026-11-11"
+      "waarde": 0.0863,
+      "waarde_weergave": "0,0863 euro per kWh PCI TTC (8,6335 euro per 100 kWh; 397,14 euro per ton, circa 0,397 euro per kg), granulés in bulk, derde kwartaal 2026",
+      "bron_url": "https://data.statistiques.developpement-durable.gouv.fr/dido/api/v1/datafiles/0bf930dc-bfac-4e6f-a063-ec1774c6d029/csv?withColumnName=true",
+      "verificatiedatum": "2026-12-14"
     },
     {
       "id": "p.fr.energie.prijs_petroleum",
       "naam": "Lampolieprijs (pétrole lampant)",
-      "status": "raming",
       "waarde": 2.65,
       "waarde_weergave": "2,65 euro per liter TTC (Brico Dépôt, Pétrole Combubase, bus van 20 liter, 52,90 euro, opgehaald 10-11-2026; bandbreedte 1,80 tot 2,65 euro per liter)",
       "bron_url": "https://www.bricodepot.fr/p/5420020007332/petrole-combubase-20l",
-      "verificatiedatum": "2026-11-10"
+      "verificatiedatum": "2026-11-10",
+      "status": "raming"
     },
     {
       "id": "p.fr.energie.prijs_propaan",
       "naam": "Propaanprijs",
-      "waarde": 0.1797,
-      "waarde_weergave": "0,1797 euro per kWh PCI TTC (gemiddelde van juli, augustus en september 2026: 18,1846, 18,0202 en 17,7119 euro per 100 kWh PCI; per ton 2.297 euro, circa 1,17 euro per liter bij 0,51 kg per liter)",
-      "bron_url": "https://data.statistiques.developpement-durable.gouv.fr/dido/api/v1/datafiles/daf4715a-0795-4098-bdb1-d90b6e6a568d/csv?millesime=2026-11&withColumnName=true",
-      "verificatiedatum": "2026-11-11"
+      "waarde": 0.179029,
+      "waarde_weergave": "0,179029 euro per kWh PCI TTC (17,9029 euro per 100 kWh PCI; 2.287,9955 euro per ton), propaan in tank, oktober 2026; eerdere maanden: augustus 0,180202, september 0,176989",
+      "bron_url": "https://data.statistiques.developpement-durable.gouv.fr/dido/api/v1/datafiles/daf4715a-0795-4098-bdb1-d90b6e6a568d/csv?withColumnName=true",
+      "verificatiedatum": "2026-12-14"
     },
     {
       "id": "p.fr.energie.pv_opbrengst_per_klimaatzone",
       "naam": "PV-opbrengst per klimaatzone",
-      "status": "raming",
       "waarde": {
         "methode": "PVGIS 5.3, SARAH3, 1 kWp, systeemverlies 14 procent, optimale helling en oriëntatie",
         "med_marseille": 1627,
@@ -338,16 +492,17 @@
       },
       "waarde_weergave": "Middellandse Zee circa 1.630, Zuid-West 1.280, Parijs 1.150, Centraal 1.200, Oost 1.140, Bergen (Jura) 1.170 kWh per kWp per jaar (PVGIS, optimale stand)",
       "bron_url": "https://re.jrc.ec.europa.eu/api/v5_3/PVcalc?lat=43.30&lon=5.37&peakpower=1&loss=14&optimalangles=1&outputformat=json",
-      "verificatiedatum": "2026-11-11"
+      "verificatiedatum": "2026-11-11",
+      "status": "raming"
     },
     {
       "id": "p.fr.energie.standaardprijzen_invoer",
       "naam": "Standaard energieprijzen als invulwaarde",
-      "status": "vervallen",
       "waarde": null,
       "waarde_weergave": null,
       "bron_url": null,
-      "verificatiedatum": null
+      "verificatiedatum": null,
+      "status": "vervallen"
     },
     {
       "id": "p.fr.energie.u_waarden_isolatieniveau",
@@ -374,16 +529,25 @@
       },
       "waarde_weergave": "Standaard-U-waarden uit de DPE-methode 3CL in W/m2K, klimaatzone H2, woningen zonder elektrische verwarming, bij onbekende isolatie, volgorde voor 1975 (of onbekend), 1983 tot 1988, 2006 tot 2012, vanaf 2013: muur 2,5 / 0,84 / 0,36 / 0,23; dak (combles) 2,5 / 0,32 / 0,20 / 0,14, dak (terrasse) 2,5 / 0,58 / 0,27 / 0,14; vloer 2,0 / 0,74 / 0,27 / 0,23. Raam (PVC, draaiend): enkel glas Uw 4,9; voor dubbelglas bestaat geen vaste standaardwaarde, Uw volgt uit Ug en het kozijn (zie de opmerking)",
       "bron_url": "https://gitlab.com/observatoire-dpe/observatoire-dpe/-/blob/master/modele_donnee/valeur_tables.xlsx",
-      "verificatiedatum": "2026-10-20"
+      "verificatiedatum": "2026-12-14"
     },
     {
       "id": "p.fr.energie.verouderingsdrempel_prijzen",
       "naam": "Verouderingsdrempel voor de energieprijzen",
-      "status": "raming",
       "waarde": 120,
       "waarde_weergave": "120 dagen",
       "bron_url": null,
-      "verificatiedatum": "2026-10-26"
+      "verificatiedatum": "2026-10-26",
+      "status": "raming"
+    },
+    {
+      "id": "p.fr.renov.besparing_per_graad",
+      "naam": "Besparing per graad lagere binnentemperatuur",
+      "waarde": 7,
+      "waarde_weergave": "circa 7 procent minder verwarmingsenergie per graad lagere binnentemperatuur",
+      "bron_url": "https://caf.fr/allocataires/vies-de-famille/articles/nos-conseils-pour-faire-baisser-votre-facture-de-chauffage",
+      "verificatiedatum": "2026-10-26",
+      "status": "raming"
     }
   ]
 }

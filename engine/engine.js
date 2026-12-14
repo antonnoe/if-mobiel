@@ -17,42 +17,42 @@ const PV_YIELD = { med: 1450, ouest: 1250, paris: 1150, centre: 1200, est: 1150,
 // Alle standaardwaarden hieronder komen uit Peil (het parameterregister van Communities Abroad) of zijn
 // als aanname gemarkeerd. Per waarde staan bron en jaar erbij. Peil-id's verwijzen naar peil/waarden.json;
 // tests/peil.test.mjs bewaakt dat beide overeenkomen. Stand van de controle: PEIL_WAARDEN_STAND.
-const PEIL_WAARDEN_STAND = '2026-11-11';
+const PEIL_WAARDEN_STAND = '2026-12-14';
 
 // Status: 'vastgesteld' = officiële bron, 'raming' = gemeten gemiddelde van een overheidsinstantie,
 // 'aanname' = keuze van de tool (marktprijs of eigen koppeling), zichtbaar als standaard die de gebruiker kan aanpassen.
 const PRIJS_INFO = {
   elec:      { waarde: 0.2001, status: 'vastgesteld', peilId: 'p.fr.energie.prijs_elektriciteit_trve',
                bron: 'CRE, tarief réglementé Bleu optie Base, 3 en 6 kVA, TTC, geldig sinds 1 augustus 2026',
-               periode: 'geldig sinds 1 augustus 2026', periodeEinde: null,
+               periode: 'tarief sinds 1 augustus 2026', periodeEinde: null,
                toelichting: 'Het abonnement (145,76 euro per jaar bij 3 kVA, 190,81 euro bij 6 kVA) komt er los bij; de tool rekent het niet mee.' },
-  // Bron: CRE, open data prix repère de vente de gaz (OPEN_DATA_GRDF.xlsx), profiel verwarming (P012), part variable moyenne TTC
-  // september 0,13474, oktober 0,14557, november 0,15760 euro per kWh: gemiddelde 0,146. Per gefactureerde kWh (PCS).
-  gas:       { waarde: 0.146, status: 'aanname', peilId: 'p.fr.energie.prijs_gas_prix_repere',
-               bron: 'CRE, prix repère gas voor het verwarmingsprofiel, gemiddelde van september tot en met november 2026, per gefactureerde kWh (PCS), TTC',
-               periode: 'september tot en met november 2026', periodeEinde: '2026-11-30',
-               toelichting: 'Een gemiddelde, geen tarief: vul de kWh-prijs van uw eigen contract in. Het abonnement (bij het prix repère 360,79 euro per jaar) komt er los bij; de tool rekent het niet mee. Gas wordt in Frankrijk per kWh afgerekend; de meterstand in m³ zet de netbeheerder met een eigen omrekenfactor om in kWh. De tool rekent de gefactureerde kWh (PCS) om naar de kWh die de ketel benut (PCI), met de factor 1,11 uit de DPE-methode.' },
-  // Bron: SDES DiDo, Conjoncture mensuelle de l'énergie, prix ménages pétrole, fioul domestique 2.000 tot 4.999 liter TTC, maandgemiddelden
-  // augustus 1,68475, september 1,880175, oktober 1,92526 euro per liter: gemiddelde 1,8301.
-  fioul:     { waarde: 1.83, status: 'aanname', peilId: 'p.fr.energie.prijs_fioul',
-               bron: 'SDES, gemiddelde huishoudprijs stookolie (levering 2.000 tot 4.999 liter), augustus tot en met oktober 2026, TTC',
-               periode: 'augustus tot en met oktober 2026', periodeEinde: '2026-10-31' },
-  // Bron: SDES DiDo, Conjoncture mensuelle de l'énergie, prix ménages bois, granulés en vrac, tweede kwartaal 2026:
-  // 387,68 euro per ton en 8,4278 euro per 100 kWh PCI (0,0843 euro per kWh PCI); 4,6 kWh PCI per kg.
-  pellet:    { waarde: 0.388, status: 'aanname', peilId: 'p.fr.energie.prijs_pellets',
-               bron: 'SDES, houtpellets los gestort, tweede kwartaal 2026: 387,68 euro per ton, dat is 0,0843 euro per kWh PCI bij 4,6 kWh per kg',
-               periode: 'tweede kwartaal 2026', periodeEinde: '2026-06-30' },
+  // Bron: CRE, open data prix repère de vente de gaz (OPEN_DATA_GRDF.xlsx), profiel verwarming (P012), part variable moyenne TTC,
+  // december 2026: 0,16896 euro per gefactureerde kWh (PCS). Het abonnement (360,79 euro per jaar) komt er los bij.
+  gas:       { waarde: 0.16896, status: 'aanname', peilId: 'p.fr.energie.prijs_gas_prix_repere',
+               bron: 'CRE, prix repère gas voor het verwarmingsprofiel, december 2026, per gefactureerde kWh (PCS), TTC',
+               periode: 'prix repère december 2026', periodeEinde: '2026-12-31',
+               toelichting: 'Een gemiddelde, geen tarief: vul de kWh-prijs van je eigen contract in. Het abonnement (bij het prix repère 360,79 euro per jaar) komt er los bij; de tool rekent het niet mee. Gas wordt in Frankrijk per kWh afgerekend, zoals op je factuur. De tool rekent de gefactureerde kWh (PCS) om naar de kWh die de ketel benut (PCI), met de factor 1,11 uit de DPE-methode.' },
+  // Bron: SDES DiDo, Conjoncture mensuelle de l'énergie, prix ménages pétrole, fioul domestique 2.000 tot 4.999 liter TTC,
+  // maandgemiddelde november 2026: 165,53 euro per 100 liter. Per liter, zoals op de factuur.
+  fioul:     { waarde: 1.6553, status: 'aanname', peilId: 'p.fr.energie.prijs_fioul',
+               bron: 'SDES, gemiddelde huishoudprijs stookolie (levering 2.000 tot 4.999 liter), november 2026, TTC',
+               periode: 'gemiddelde november 2026', periodeEinde: '2026-11-30' },
+  // Bron: SDES DiDo, Conjoncture mensuelle de l'énergie, prix ménages bois, granulés en vrac, derde kwartaal 2026:
+  // 397,14 euro per ton en 8,6335 euro per 100 kWh PCI (0,0863 euro per kWh PCI); 4,6 kWh PCI per kg.
+  pellet:    { waarde: 0.397, status: 'aanname', peilId: 'p.fr.energie.prijs_pellets',
+               bron: 'SDES, houtpellets los gestort, derde kwartaal 2026: 397,14 euro per ton, dat is 0,0863 euro per kWh PCI bij 4,6 kWh per kg',
+               periode: 'derde kwartaal 2026', periodeEinde: '2026-09-30' },
   // Bron: ADEME open data, prix des combustibles bois, blokken geleverd 2025 (gemiddeld 45,6 euro per MWh PCI), geïndexeerd met
   // Eurostat HICP Frankrijk vaste brandstoffen (CP0454) oktober 2025 tot en met september 2026 (+2,15 procent): 0,047 euro per kWh PCI.
   wood:      { waarde: 85, status: 'aanname', peilId: 'p.fr.energie.prijs_hout',
                bron: 'ADEME, brandhout in blokken geleverd, prijs 2025 geïndexeerd naar oktober 2025 tot en met september 2026: circa 0,047 euro per kWh PCI',
                periode: 'oktober 2025 tot en met september 2026, raming', periodeEinde: '2026-09-30',
                toelichting: 'De omrekening naar euro per stère (1.800 kWh per stère) is een aanname van de tool.' },
-  // Bron: SDES DiDo, Conjoncture mensuelle de l'énergie, prix ménages pétrole, propaan, juli tot en met september 2026:
-  // gemiddeld 0,1797 euro per kWh PCI (2.297 euro per ton). Per liter bij 0,51 kg per liter en 12,78 kWh PCI per kg: circa 1,17 euro.
-  propaan:   { waarde: 1.17, status: 'aanname', peilId: 'p.fr.energie.prijs_propaan',
-               bron: 'SDES, propaan in tank, juli tot en met september 2026: 0,1797 euro per kWh PCI, omgerekend met 0,51 kg per liter (aanname van de tool)',
-               periode: 'juli tot en met september 2026', periodeEinde: '2026-09-30' },
+  // Bron: SDES DiDo, Conjoncture mensuelle de l'énergie, prix ménages pétrole, propaan in tank, oktober 2026:
+  // 0,179029 euro per kWh PCI (2.287,9955 euro per ton). Per liter bij 0,51 kg per liter en 12,78 kWh PCI per kg: 1,167 euro.
+  propaan:   { waarde: 1.167, status: 'aanname', peilId: 'p.fr.energie.prijs_propaan',
+               bron: 'SDES, propaan in tank, oktober 2026: 0,179029 euro per kWh PCI, omgerekend met 0,51 kg per liter (aanname van de tool)',
+               periode: 'oktober 2026', periodeEinde: '2026-10-31' },
   // Bron: Brico Dépôt, Pétrole Combubase, bus van 20 liter, 52,90 euro, opgehaald 10-11-2026 (winkelprijs van één bouwmarktketen, geen overheidsbron).
   petroleum: { waarde: 2.65, status: 'aanname', peilId: 'p.fr.energie.prijs_petroleum',
                bron: 'Brico Dépôt, Pétrole Combubase, bus van 20 liter, 52,90 euro, opgehaald 10-11-2026 (winkelprijs, geen overheidsbron)', periode: null, periodeEinde: null }
@@ -60,13 +60,13 @@ const PRIJS_INFO = {
 const PRICE_DEFAULTS_USER = { elec: PRIJS_INFO.elec.waarde, gas: PRIJS_INFO.gas.waarde, fioul: PRIJS_INFO.fioul.waarde, pellet: PRIJS_INFO.pellet.waarde, wood: PRIJS_INFO.wood.waarde, propaan: PRIJS_INFO.propaan.waarde, petroleum: PRIJS_INFO.petroleum.waarde };
 const ENERGY_UNITS        = { elec: '€/kWh', gas: '€/kWh', fioul: '€/L', pellet: '€/kg', wood: '€/stère', propaan: '€/L', petroleum: '€/L' };
 // kWh die het toestel benut (PCI) per eenheid van de prijs. Bronnen: SDES DiDo (pellets 4,6 kWh PCI per kg, propaan 12,78 kWh PCI per kg;
-// fioul rekent de tool met afgerond 10 kWh per liter, SDES geeft 9,912); aardgas: de prijs geldt per gefactureerde kWh (PCS), PCS = 1,11 x PCI (méthode 3CL-DPE 2021, par. 13.2.1.4),
+// fioul 9,912 kWh PCI per liter volgens Peil, p.fr.energie.omrekenfactoren_kwh); aardgas: de prijs geldt per gefactureerde kWh (PCS), PCS = 1,11 x PCI (méthode 3CL-DPE 2021, par. 13.2.1.4),
 // dus 1 kWh PCS levert 1/1,11 kWh PCI. Propaan per liter: 12,78 x 0,51 kg per liter (dichtheid: aanname van de tool). Hout en petroleum: aannames.
 const GAS_PCS_PER_PCI     = 1.11;
 const PROPAAN_KG_PER_LITER = 0.51;
-const KWH_CONVERSION      = { elec: 1, gas: 1 / GAS_PCS_PER_PCI, fioul: 10, pellet: 4.6, wood: 1800, propaan: 12.78 * PROPAAN_KG_PER_LITER, petroleum: 10 };
+const KWH_CONVERSION      = { elec: 1, gas: 1 / GAS_PCS_PER_PCI, fioul: 9.912, pellet: 4.6, wood: 1800, propaan: 12.78 * PROPAAN_KG_PER_LITER, petroleum: 10 };
 // Tekst bij de prijzen, in gewone taal.
-const PRIJS_UITLEG = 'Dit zijn standaardprijzen: pas ze aan naar uw factuur. Elektriciteit volgt het officiële gereguleerde tarief (tarif réglementé, CRE, sinds 1 augustus 2026). De overige prijzen zijn gemiddelden van een recente periode en dus een aanname: aardgas september tot en met november 2026 (CRE), stookolie augustus tot en met oktober 2026 (SDES), pellets het tweede kwartaal van 2026 (SDES), propaan juli tot en met september 2026 (SDES), hout oktober 2025 tot en met september 2026 (raming op basis van ADEME). Een abonnement rekent de tool niet mee: dat komt er los bij.';
+const PRIJS_UITLEG = 'Dit zijn standaardprijzen: pas ze aan naar je factuur (stookolie per liter, gas per kWh, zoals op de factuur). Elektriciteit volgt het officiële gereguleerde tarief (tarif réglementé, CRE, sinds 1 augustus 2026). De overige prijzen zijn recente officiële waarden en dus een aanname: stookolie het gemiddelde van november 2026 (SDES), aardgas het prix repère van december 2026 (CRE), pellets het derde kwartaal van 2026 (SDES), propaan oktober 2026 (SDES), hout oktober 2025 tot en met september 2026 (raming op basis van ADEME). Een abonnement rekent de tool niet mee: dat komt er los bij.';
 
 // Terugleververgoeding voor het overschot van zonnepanelen (vente du surplus), tot en met 100 kWc.
 // Bron: arrêté du 1er juin 2026 (NOR ECOR2609281A, JO n° 129 van 4 juni 2026): "Le montant de ce tarif d'achat TPa est égal à 1,1c€/kWh hors TVA";
@@ -134,11 +134,48 @@ const U_PRESETS = {
 };
 const U_UITLEG = 'Standaardwaarden uit de DPE-methode (3CL) per bouwperiode, klimaatzone H2. De methode kent geen isolatieniveaus: dat matig bij 1983–88 hoort, goed bij 2006–12 en zeer goed bij vanaf 2013 is een aanname van deze tool. Bij ramen hangt de waarde af van glastype en kozijn: enkel glas (Uw 4,9) en hoogrendementsdubbelglas met Ug 1,4 (Uw 1,6) gelden voor een draaiend PVC-kozijn; voor dubbelglas bestaat geen vaste standaardwaarde, Uw volgt uit Ug en het kozijn. Oud dubbelglas (2,8) en triple (1,0) zijn aannames.';
 
+// ===== Rekengrondslagen volgens de DPE-methode 3CL (Peil) =====
+// Warmteverlies en klimaat volgen de 3CL-methode (arrêté van 31 maart 2021, annexe 1); de waarden komen uit Peil.
+// Graaduren op basis van 19 graden binnen (DH19), klimaatzone H2c (Zuid-West, tot 400 m): 49.648 graaduren per jaar, dat is circa 2.069 graaddagen.
+// De verlaging naar 16 graden overdag op werkdagen en een week afwezigheid zitten al in deze tabel. Peil: p.fr.dpe.dh19_per_zone.
+const DH19_H2C = 49648;
+// Peil heeft alleen H2c. De tool rekent de overige zones met de verhouding van de graaddagen per klimaatzone uit Peil
+// (p.fr.energie.graaddagen_per_klimaatzone) ten opzichte van Zuid-West. Dat is een benadering van de tool, geen 3CL-waarde.
+const DH19_REF_ZONE = 'ouest';
+// Vloer op terre-plein: 3CL rekent met Ue in plaats van Upb. Peil, p.fr.dpe.ue_plancher_terre_plein: bij Upb 2,0 en 2S/P 5 (gebouwd voor 2001) is Ue 0,50 W/m2K.
+const UE_TERRE_PLEIN = { upb: 2.0, ue: 0.5 };
+// Reductiecoëfficiënt b voor een sterk geventileerde zolder (comble fortement ventilé). Peil, p.fr.dpe.b_reductiecoefficient.
+const B_ZOLDER = 0.95;
+// Verwarmingsenergie per graad hogere of lagere binnentemperatuur: circa 7 procent. Peil, p.fr.renov.besparing_per_graad (raming).
+const BESPARING_PER_GRAAD = 0.07;
+// De 3CL-conventie is 19 graden binnen (de DH19 hierboven).
+const BINNEN_CONVENTIE_C = 19;
+
+// ===== Modelkeuzes zonder Peil-bron (aannames van de tool, niet in Peil) =====
+// Aandeel van de DH19 in mei tot en met september: 3 procent in zone H2c (maandtabel par. 18.2.1 van annexe 1). Deze maandtabel staat nog niet in Peil.
+// De tool gebruikt dezelfde 3 procent voor alle zones.
+const DH19_ZOMER_AANDEEL = 0.03;
+// Ue bij een geïsoleerde vloer: serieweerstand, 1/Ue = 1/Ue0 - 1/Upb0 + 1/Upb, afgeleid van het ene punt dat Peil heeft (Upb 2,0 geeft Ue 0,50).
+// De volledige Ue-tabel van 3CL (met 2S/P) staat niet in Peil.
+
 // ===== Helpers =====
 const fmt0  = new Intl.NumberFormat('nl-NL', { maximumFractionDigits: 0 });
 const eur0  = (x) => new Intl.NumberFormat('nl-NL', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(x || 0);
 const num   = (v, d = 0) => { const n = parseFloat(String(v).replace(',', '.')); return Number.isFinite(n) ? n : d; };
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+
+// Ue van de vloer (vloer op terre-plein, vide sanitaire of onverwarmde kelder) uit de Upb van de vloer zelf.
+function ueVloer(upb) {
+  if (!(upb > 0)) return 0;
+  return 1 / (1 / UE_TERRE_PLEIN.ue - 1 / UE_TERRE_PLEIN.upb + 1 / upb);
+}
+// DH19 (graaduren basis 19 graden) van een klimaatzone.
+function dh19Zone(z) {
+  const ref = ZONES.find(x => x.id === DH19_REF_ZONE);
+  return DH19_H2C * z.hdd / ref.hdd;
+}
+// Verwarmingsvraag bij een binnentemperatuur t, ten opzichte van de 3CL-conventie van 19 graden.
+function vraagFactor(t) { return Math.max(0, 1 + BESPARING_PER_GRAAD * (t - BINNEN_CONVENTIE_C)); }
 
 function personsMultiplier(p) { return Math.max(0.5, Math.min(3, p / 2)); }
 
@@ -148,35 +185,36 @@ function computeResults(s) {
   const pricesKwh = {};
   Object.keys(s.userPrices).forEach(k => pricesKwh[k] = s.userPrices[k] / (KWH_CONVERSION[k] || 1));
 
-  const UA       = s.wallA * s.wallU + s.roofA * s.roofU + s.floorA * s.floorU + s.winA * s.winU;
+  // Warmteverlies: de vloer rekent met Ue, het plafond (dak boven zolder) met b.
+  const floorUe  = ueVloer(s.floorU);
+  const UA       = s.wallA * s.wallU + s.roofA * s.roofU * B_ZOLDER + s.floorA * floorUe + s.winA * s.winU;
   const Hvent    = 0.34 * s.volume * s.ach;
   const etaHRV   = s.ventType === 'hrv' ? clamp(s.hrvEta, 0, 0.95) : 0;
   const HventEff = s.ventType === 'hrv' ? Hvent * (1 - etaHRV) : Hvent;
   const H        = UA + HventEff;
 
-  const scale      = (sp) => Math.max(0, (sp - z.Tref) / (18 - z.Tref));
-  const HDD_present = z.hdd * scale(s.setpoint);
-  const HDD_away    = z.hdd * scale(s.awaySetpoint);
-
-  // Seizoensverdeling: winter (okt-apr, 212d) draagt ~85% HDD, zomer (mei-sep, 153d) ~15%
+  // Dagen: winter (okt-apr, 212 d) en zomer (mei-sep, 153 d).
   const DAYS_WINTER = 212;
   const DAYS_SUMMER = 153;
-  const HDD_WINTER_SHARE = 0.85;
-  const HDD_SUMMER_SHARE = 0.15;
-
-  // Backward compat: als presentDays is meegegeven (oud formaat), verdeel 50/50
+  // Backward compat: als presentDays is meegegeven (oud formaat), verdeel naar de lengte van het seizoen
   const daysWinter = (s.presentDaysWinter != null) ? s.presentDaysWinter : Math.round((s.presentDays || 260) * DAYS_WINTER / 365);
   const daysSummer = (s.presentDaysSummer != null) ? s.presentDaysSummer : Math.round((s.presentDays || 260) * DAYS_SUMMER / 365);
   const daysPresent = daysWinter + daysSummer;
   const daysAwayWinter = DAYS_WINTER - daysWinter;
   const daysAwaySummer = DAYS_SUMMER - daysSummer;
 
-  // HDD gewogen naar seizoen
-  const hddWinterPresent = HDD_present * HDD_WINTER_SHARE * (daysWinter / DAYS_WINTER);
-  const hddWinterAway    = HDD_away    * HDD_WINTER_SHARE * (daysAwayWinter / DAYS_WINTER);
-  const hddSummerPresent = HDD_present * HDD_SUMMER_SHARE * (daysSummer / DAYS_SUMMER);
-  const hddSummerAway    = HDD_away    * HDD_SUMMER_SHARE * (daysAwaySummer / DAYS_SUMMER);
-  const heatDemand = H * (hddWinterPresent + hddWinterAway + hddSummerPresent + hddSummerAway) * 24 / 1000;
+  // Warmtevraag: DH19 van de zone, verdeeld over winter en zomer (3 procent in mei tot en met september),
+  // per seizoen gewogen naar aanwezige en afwezige dagen (afwezig = het afwezig-setpoint, bij een tweede woning vorstvrij).
+  const DH19        = dh19Zone(z);
+  const fPresent    = vraagFactor(s.setpoint);
+  const fAway       = vraagFactor(s.awaySetpoint);
+  const kWinter     = daysWinter / DAYS_WINTER;
+  const kSummer     = daysSummer / DAYS_SUMMER;
+  const dhFactor    = (1 - DH19_ZOMER_AANDEEL) * (kWinter * fPresent + (1 - kWinter) * fAway)
+                    + DH19_ZOMER_AANDEEL * (kSummer * fPresent + (1 - kSummer) * fAway);
+  const heatDemand  = H * DH19 * dhFactor / 1000;
+  const HDD_present = DH19 / 24 * fPresent;
+  const HDD_away    = DH19 / 24 * fAway;
 
   // hoofd/bij
   const auxSharePct = (s.auxSharePreset === 'custom' ? s.auxShareCustom : Number(s.auxSharePreset));
@@ -194,7 +232,8 @@ function computeResults(s) {
   const ppl    = Math.max(1, s.persons);
   const dpp    = Math.max(0, s.showersPerPerson);
   const liters = Math.max(1, s.litersPer);
-  const dhwThermal = (ppl * dpp * liters * 365 * (40 - 12) * 4.186) / 3600;
+  // Warm water alleen op de dagen dat je er bent.
+  const dhwThermal = (ppl * dpp * liters * daysPresent * (40 - 12) * 4.186) / 3600;
   const dhwDef  = DHW_TYPES_DEF.find(d => d.key === s.dhwType) || { priceKey: null };
   const dhwEff  = effOf(dhwDef, s.dhwScop, s.dhwEta);
   const dhwInput = dhwDef.priceKey ? (dhwThermal / dhwEff) : 0;
@@ -301,7 +340,7 @@ function computeResults(s) {
       overig:    applKwh + coolEl + pool.kwh
     },
     debug: {
-      UA, Hvent, HventEff, H,
+      UA, Hvent, HventEff, H, floorUe, DH19, dhFactor,
       HDD_present, HDD_away, daysPresent, daysWinter, daysSummer, daysAwayWinter, daysAwaySummer,
       mainFrac, auxFrac,
       mainEff, auxEff,
@@ -310,4 +349,27 @@ function computeResults(s) {
       totalCost, elecParts, elecPartsSum, mismatch
     }
   };
+}
+
+// De prijzen waarmee deze berekening rekent, met de periode erbij, bijvoorbeeld "stookolie € 1,66 per liter, gemiddelde november 2026".
+// Heeft de gebruiker een eigen prijs ingevuld (afwijkend van de standaard), dan staat daar "eigen prijs" in plaats van de periode.
+const PRIJS_NAAM   = { elec: 'elektriciteit', gas: 'aardgas', fioul: 'stookolie', pellet: 'houtpellets', wood: 'stookhout', propaan: 'propaan', petroleum: 'petroleum' };
+const PRIJS_EENHEID = { elec: 'kWh', gas: 'kWh', fioul: 'liter', pellet: 'kg', wood: 'stère', propaan: 'liter', petroleum: 'liter' };
+function prijsRegels(s) {
+  const keys = ['elec'];
+  const add = (k) => { if (k && keys.indexOf(k) < 0) keys.push(k); };
+  const mainDef = HEAT_MAIN_DEF.find(h => h.key === s.mainType);
+  const auxDef  = HEAT_AUX_DEF.find(h => h.key === s.auxType);
+  const dhwDef  = DHW_TYPES_DEF.find(d => d.key === s.dhwType);
+  if (mainDef) add(mainDef.priceKey);
+  if (auxDef && auxDef.key !== 'none') add(auxDef.priceKey);
+  if (dhwDef) add(dhwDef.priceKey);
+  return keys.map(k => {
+    const waarde = (s.userPrices && s.userPrices[k] != null) ? s.userPrices[k] : PRICE_DEFAULTS_USER[k];
+    const d = k === 'wood' ? 0 : (PRIJS_EENHEID[k] === 'kWh' ? 3 : 2);
+    const bedrag = '€ ' + new Intl.NumberFormat('nl-NL', { minimumFractionDigits: d, maximumFractionDigits: d }).format(waarde);
+    const eigen = Math.abs(waarde - PRICE_DEFAULTS_USER[k]) > 1e-9;
+    const periode = eigen ? 'eigen prijs' : (PRIJS_INFO[k].periode || '').replace(/, raming$/, '');
+    return PRIJS_NAAM[k] + ' ' + bedrag + ' per ' + PRIJS_EENHEID[k] + (periode ? ', ' + periode : '');
+  });
 }
