@@ -38,11 +38,11 @@ is("ja: ruimere grens F (energie)", ja.dpe.details.drempels.ep[5] > nee.dpe.deta
 // Verbruik en kosten veranderen niet door de hoogte, alleen de klassengrenzen.
 is("zelfde primaire energie", ja.dpe.perM2.ep, nee.dpe.perM2.ep);
 is("zelfde kosten", ja.res.totalCost, nee.res.totalCost);
-// Voorbeeld waar de klasse verschilt: longère vóór 1948, warmtepomp, bergen, 120 m2, ongeveer 450 kWh EP per m2: G onder 800 m, F boven 800 m.
+// Voorbeeld waar de klasse verschilt: longère vóór 1948, warmtepomp, bergen, 120 m2, ongeveer 364 kWh EP per m2: F onder 800 m, E boven 800 m.
 {
   const wp = { ...basis, heating: "hp" };
-  is("warmtepomp onder 800 m: klasse G", enCompute({ ...wp, boven800m: "nee" }).dpe.classe, "G");
-  is("warmtepomp boven 800 m: klasse F", enCompute({ ...wp, boven800m: "ja" }).dpe.classe, "F");
+  is("warmtepomp onder 800 m: klasse F", enCompute({ ...wp, boven800m: "nee" }).dpe.classe, "F");
+  is("warmtepomp boven 800 m: klasse E", enCompute({ ...wp, boven800m: "ja" }).dpe.classe, "E");
 }
 // De vraag staat in de schil, standaard Nee.
 n++; if (!/grp\(2, "boven800m", "Hoogte", "Ligt de woning hoger dan 800 meter\?/.test(index)) fouten.push("de vraag over de hoogte ontbreekt in enVals");

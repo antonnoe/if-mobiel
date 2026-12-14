@@ -1,9 +1,9 @@
 {
   "toelichting": "Vastgelegde sha256 van de byte-identieke engine-bestanden. In energieportaal en if-mobiel moet dit bestand gelijk zijn; wijzig de engine in beide repo's en werk de hashes in beide bij. Het waardenblok (engine.js van '// ===== Waarden uit Peil' tot '// ===== Helpers', exclusief de Helpers-regel, utf8) is alleen in deze twee repo's gelijk. In de gearchiveerde warmteverlies-calculator en de oude NLFR-energiecalculator staat een eigen, oudere versie (stand 2026-10-24, andere prijzen); die zijn niet gesynchroniseerd en worden niet bewaakt.",
   "bestanden": {
-    "archetypes.js": "37582b0599ed78b2270a004b9e0f31e70223e16b22ac35776928072d34880a08",
-    "engine.js": "1775b5eabf376d299f60dfefd8f3881fb4a59e086dea8b91d1d1405fe6575759",
-    "dpe.js": "535694e5429687e74fc8338cefc1b3bc83d155f37f90695c838f073bc9ab7843"
+    "archetypes.js": "c118405278c7c2370326929cd1250ae34a2d89115ec655ebad00af17211c2752",
+    "engine.js": "dc2e51ffc819bd406a9f8b781250555257cd1d6ddc3d4c97466bf5d09bb6b319",
+    "dpe.js": "b70793cd2f89e8b5bfa7bf896625a5efdc11cd6c09aa0a22efed63618867a1be"
   },
-  "waardenblok": "1005ebc93e0b5144b321a6bda83b143d6f60dbbb8876d8805d0bea62d642ff76"
+  "waardenblok": "491aced70c586f8b3816ea273fead2ff0c3cc4a8328c67837213265dd818413b"
 }

@@ -1923,7 +1923,7 @@ input::placeholder{color:#8D9396;font-weight:500;letter-spacing:0;opacity:1}
 
     <!-- Eigen situatie: acht vragen -->
     <div style="padding:26px 18px 0;font:600 12px Mulish;letter-spacing:.10em;text-transform:uppercase;color:#5F6669">Nu je eigen situatie</div>
-    <p style="font:500 13px/1.75 Mulish;color:#3D4346;margin:7px 18px 0;text-wrap:pretty">Acht vragen, met dezelfde rekenmotor als hierboven. Gratis in te vullen, met je eigen bedragen als uitkomst.</p>
+    <p style="font:500 13px/1.75 Mulish;color:#3D4346;margin:7px 18px 0;text-wrap:pretty">Negen vragen, met dezelfde rekenmotor als hierboven. De laatste, je eigen prijs, mag je overslaan. Gratis in te vullen, met je eigen bedragen als uitkomst.</p>
 
     <sc-for list="{{ enGroepen }}" as="g" hint-placeholder-count="7">
     <div style="margin:18px 14px 0">
@@ -1951,6 +1951,15 @@ input::placeholder{color:#8D9396;font-weight:500;letter-spacing:0;opacity:1}
         <div style="flex:1;text-align:center;font-family:Poppins,system-ui,sans-serif;font-weight:600;font-size:24px">{{ enM2 }} m²</div>
         <button onClick="{{ enM2Plus }}" aria-label="Meer" style="width:46px;height:46px;flex:none;border-radius:13px;border:1px solid rgba(128,0,0,.20);background:#fff;color:#800000;font:700 22px Mulish;cursor:pointer">+</button>
       </div>
+    </div>
+
+    <div style="margin:18px 14px 0">
+      <div style="display:flex;align-items:baseline;gap:8px">
+        <div style="width:22px;height:22px;flex:none;border-radius:7px;background:rgba(128,0,0,.10);color:#800000;display:grid;place-items:center;font:800 12px Mulish">9</div>
+        <div style="font-family:Poppins,system-ui,sans-serif;font-weight:600;font-size:15.5px;line-height:1.3">{{ enPrijsLabel }}</div>
+      </div>
+      <div style="font:500 12px/1.6 Mulish;color:#5F6669;margin:4px 0 0 30px;text-wrap:pretty">{{ enPrijsHint }}</div>
+      <input value="{{ enPrijsWaarde }}" onInput="{{ enPrijsOp }}" inputmode="decimal" autocomplete="off" placeholder="{{ enPrijsPlaatshouder }}" aria-label="Je prijs op de factuur, in euro per eenheid" style="margin:10px 0 0 30px;width:calc(100% - 30px);box-sizing:border-box;min-height:48px;border:1px solid rgba(128,0,0,.25);border-radius:12px;padding:0 14px;font:600 16px Mulish;color:#15181A;background:#fff">
     </div>
 
     <div style="margin:16px 14px 0">
@@ -5085,7 +5094,7 @@ class Component extends DCLogic {
     antwoorden:{}, muur:false, favs:[], from:"hub", nieuws:[], nieuwsStatus:"leeg",
     teksten:null, tekstStatus:"", groteTekst:false, nwTegel:null, nwFilter:"alles", nv:{alles:{s:"leeg", items:[]}, overheid:{s:"leeg", items:[]}}, nvTekst:{}, nwKlaar:{}, nwNu:0, nwTerug:null, nwVanStrook:false,
     cat:null, catFout:false, bj:null, vr:null, vrAan:false, keuze:{aan:[], uit:[]}, postcode:null, plaats:"", vraagPostcode:false, pcInfo:false, pcInvoer:"", fbOpen:false, fbNaam:"", fbOnderdeel:"", fbTool:"", fbBericht:"", fbToestel:null, fbEmail:"", fbAkkoord:false, fbWeb:"", fbStatus:"", fbFout:"", vgFase:"voorbereiding", zoSectie:"nu",
-    en:{zone:"med", boven800m:"nee", houseType:"pavillon", period:"y48_74", m2:120, reno:[], heating:"elec", usage:"permanent"},
+    en:{zone:"med", boven800m:"nee", houseType:"pavillon", period:"y48_74", m2:120, reno:[], heating:"elec", usage:"permanent", prijs:""},
     enEngine:"idle", enBerekend:false, enUitleg:false,
     pirStatus:"laden", pirFoutTekst:"",
     draadPost:null, draadStatus:"laden", draadData:null,
@@ -9292,6 +9301,10 @@ class Component extends DCLogic {
       // Hoogte boven 800 m: de motor (engine/dpe.js, dpeDrempels) gebruikt dan in H1b, H1c en H2d de ruimere grenzen voor E en F,
       // net als de desktopschil van energieportaal (app.js, gatherState: boven800m). Niet beantwoord = onder 800 m.
       s.boven800m = answers.boven800m === "ja";
+      // Eigen prijs van de factuur voor de brandstof van de hoofdverwarming (in de eenheid van de factuur); leeg of ongeldig = de standaardprijs uit Peil.
+      const eigenPrijs = parseFloat(String(answers.prijs || "").replace(",", "."));
+      const hoofd = (typeof HEAT_MAIN_DEF !== "undefined" ? HEAT_MAIN_DEF : []).find(h => h.key === s.mainType);
+      if (hoofd && hoofd.priceKey && eigenPrijs > 0 && eigenPrijs < 1000) s.userPrices[hoofd.priceKey] = eigenPrijs;
       const dpe = window.computeDPE(s);
       const res = window.computeResults(s);
       return { dpe, res, prijzen: window.prijsRegels(s) };
@@ -9645,7 +9658,7 @@ class Component extends DCLogic {
     const nl = x => { const s = String(x), d = (s.split(".")[1] || "").length; return (Number.isInteger(x) ? s : d < 2 ? x.toFixed(2) : s).replace(".", ","); };
     const per = k => PRIJS_INFO[k].periode ? " (" + PRIJS_INFO[k].periode.replace(/, raming$/, "") + ")" : "";
     const kwhStere = typeof KWH_CONVERSION !== "undefined" ? new Intl.NumberFormat("nl-NL").format(KWH_CONVERSION.wood) : "";
-    return "Deze berekening rekent met standaardprijzen: elektriciteit " + nl(PRIJS_INFO.elec.waarde) + " euro per kWh (het gereguleerde tarief sinds 1 augustus 2026; het abonnement komt er los bij en telt hier niet mee), aardgas " + nl(PRIJS_INFO.gas.waarde) + " euro per kWh" + per("gas") + ", fioul " + nl(PRIJS_INFO.fioul.waarde) + " euro per liter" + per("fioul") + ", pellets " + nl(PRIJS_INFO.pellet.waarde) + " euro per kg" + per("pellet") + " en hout " + nl(PRIJS_INFO.wood.waarde) + " euro per stère" + per("wood") + ". Die vier laatste zijn recente officiële waarden (bronnen: CRE, SDES en ADEME) en dus een aanname; ook bij gas komt het abonnement er los bij. De prijs van hout is een raming, net als de energie-inhoud van een stère" + (kwhStere ? " (circa " + kwhStere + " kWh)" : "") + ". Het apparaatverbruik is een raming: gemiddeld volgens ADEME, je verbruik kan afwijken. De warmtevraag volgt de DPE-methode (3CL): 19 graden binnen, de vloer met Ue en het plafond met b. Op dagen dat je er niet bent rekent de tool met 8 graden (vorstvrij, een aanname van de tool). De DPE-indicatie telt elektriciteit mee met de wettelijke factor " + String(dpePefElec()).replace(".", ",") + " (1,7 vanaf 1 januari 2027)." + (typeof DPE_BENADERING === "string" ? " " + DPE_BENADERING : "");
+    return "Deze berekening rekent met standaardprijzen: elektriciteit " + nl(PRIJS_INFO.elec.waarde) + " euro per kWh (het gereguleerde tarief sinds 1 augustus 2026; het abonnement komt er los bij en telt hier niet mee), aardgas " + nl(PRIJS_INFO.gas.waarde) + " euro per kWh" + per("gas") + ", fioul " + nl(PRIJS_INFO.fioul.waarde) + " euro per liter" + per("fioul") + ", pellets " + nl(PRIJS_INFO.pellet.waarde) + " euro per kg" + per("pellet") + " en hout " + nl(PRIJS_INFO.wood.waarde) + " euro per stère" + per("wood") + ". Die vier laatste zijn recente officiële waarden (bronnen: CRE, SDES en ADEME) en dus een aanname; ook bij gas komt het abonnement er los bij. De prijs van hout is een raming, net als de energie-inhoud van een stère" + (kwhStere ? " (circa " + kwhStere + " kWh)" : "") + ". Het apparaatverbruik is een raming: gemiddeld volgens ADEME, je verbruik kan afwijken. De warmtevraag volgt de DPE-methode (3CL): 19 graden binnen, de graaduren uit de 3CL-tabel voor je klimaatzone (waar de tabel geen waarde heeft, zoals in het berggebied, is het een benadering), de vloer met Ue en het plafond met b. Op dagen dat je er niet bent rekent de tool met 8 graden (vorstvrij, een aanname van de tool). De DPE-indicatie telt elektriciteit mee met de wettelijke factor " + String(dpePefElec()).replace(".", ",") + " (1,7 vanaf 1 januari 2027)." + (typeof DPE_BENADERING === "string" ? " " + DPE_BENADERING : "");
   }
   enGrootstePost(costs){
     const labels = {verwarming:"Verwarming", tapwater:"Warm water", koeling:"Koeling", apparaten:"Apparaten en licht", ev:"Elektrische auto", zwembad:"Zwembad"};
@@ -9662,6 +9675,7 @@ class Component extends DCLogic {
       enVbKlaar:false, enVbTitel:"", enVbLabelStyle:"", enVbLetter:"-", enVbKostenJaar:"-", enVbKostenMaand:"-",
       enVbRows:[], enUitlegOpen:false, enUitlegIcon:"▾", enUitlegToggle:() => {}, enVbUitleg:[], enVbMismatchTekst:"",
       enGroepen:[], enM2:120, enM2Min:() => {}, enM2Plus:() => {}, enCalc:() => {}, enReset:() => {},
+      enPrijsLabel:"", enPrijsHint:"", enPrijsWaarde:"", enPrijsOp:() => {}, enPrijsPlaatshouder:"",
       enEigenKlaar:false, enEigenRichting:"", enMuurOpen:false,
       enAannames:"", peilAan:false, peilHref:PEIL_UITLEG_URL, peilAria:"", peilKort:"", peilVoetTekst:""
     };
@@ -9695,7 +9709,7 @@ class Component extends DCLogic {
       vbUitleg = [
         {k:"Warmteverlies door de constructie (UA)", v:n0(res.debug.UA) + " W/K"},
         {k:"Ventilatieverlies (Hvent)", v:n0(res.debug.Hvent) + " W/K"},
-        {k:"Graaddagen (DH19) in je klimaatzone", v:n0(res.debug.DH19 / 24) + " Kd/jr (raming)"},
+        {k:"Graaddagen (DH19) in je klimaatzone", v:n0(res.debug.DH19 / 24) + " Kd/jr " + (res.debug.klimaat.bron === "3cl" ? "(3CL, zone " + res.debug.klimaat.zone3cl + ")" : "(raming)")},
         {k:"Rendement hoofdverwarming", v:n1(res.debug.mainEff) + "×"}
       ];
     } else if (vbMismatch) {
@@ -9710,7 +9724,7 @@ class Component extends DCLogic {
     const enGroepen = [
       grp(1, "zone", "Klimaatzone", "Waar staat de woning?",
         [["med","Méditerranée"],["ouest","Zuid-West / Atlantisch"],["paris","Noord / Parijs"],["centre","Centraal / Bourgogne"],["est","Oost / Elzas"],["mont","Bergen"]]),
-      grp(2, "boven800m", "Hoogte", "Ligt de woning hoger dan 800 meter? Alleen van belang voor het DPE-label: boven 800 meter gelden in de klimaatzones H1b, H1c en H2d (onder meer Alpen, Jura, Vogezen en Massif central) ruimere grenzen voor de klassen E en F. In de Pyreneeën gelden ze niet; kies dan Nee.",
+      grp(2, "boven800m", "Hoogte", "Ligt de woning hoger dan 800 meter? Dan is het kouder en rekent de tool met de graaduren voor die hoogte. Voor het DPE-label gelden boven 800 meter bovendien in de klimaatzones H1b, H1c en H2d (onder meer Alpen, Jura, Vogezen en Massif central) ruimere grenzen voor de klassen E en F. In de Pyreneeën gelden die grenzen niet, de graaduren wel. Tussen 400 en 800 meter rekent de tool met de waarden tot 400 meter: kies dan Nee.",
         [["nee","Nee"],["ja","Ja"]]),
       grp(3, "houseType", "Type woning", "Bepaalt bouwlagen en gedeelde muren.",
         [["longere","Longère / fermette"],["village","Dorpswoning"],["maitre","Maison de maître"],["pavillon","Pavillon"],["modern","Moderne woning"],["appartement","Appartement"]]),
@@ -9723,6 +9737,21 @@ class Component extends DCLogic {
       grp(7, "usage", "Gebruik", "Hoe vaak ben je er?",
         [["permanent","Permanent"],["halftijds","Halftijds"],["zomer","Zomervakantie"],["winter","Winterverblijf"]])
     ];
+
+    // Veld voor de eigen prijs van de factuur, in de eenheid van de factuur (liter, kWh, kg, stère) van de gekozen hoofdverwarming.
+    let enPrijsLabel = "Je prijs op de factuur (optioneel)", enPrijsHint = "Staat op je factuur. Leeg laten betekent de standaardprijs uit Peil.", enPrijsPlaatshouder = "bijv. 1,66";
+    if (engineKlaar && typeof HEAT_MAIN_DEF !== "undefined" && typeof PRIJS_INFO !== "undefined") {
+      const hoofd = HEAT_MAIN_DEF.find(h => h.key === st.en.heating);
+      const pk = hoofd && hoofd.priceKey;
+      if (pk && PRIJS_INFO[pk]) {
+        const dec = PRIJS_EENHEID[pk] === "kWh" ? 3 : (pk === "wood" ? 0 : 2);
+        const std = new Intl.NumberFormat("nl-NL", {minimumFractionDigits:dec, maximumFractionDigits:dec}).format(PRICE_DEFAULTS_USER[pk]);
+        const periode = (PRIJS_INFO[pk].periode || "").replace(/, raming$/, "");
+        enPrijsLabel = "Je prijs per " + PRIJS_EENHEID[pk] + " " + PRIJS_NAAM[pk] + " (optioneel)";
+        enPrijsHint = "Staat op je factuur, in euro per " + PRIJS_EENHEID[pk] + (pk === "elec" || pk === "gas" ? ", inclusief btw" : "") + ". Leeg laten betekent de standaardprijs uit Peil: " + std + " euro per " + PRIJS_EENHEID[pk] + (periode ? ", " + periode : "") + ".";
+        enPrijsPlaatshouder = "bijv. " + std;
+      }
+    }
 
     const eigenOut = (engineKlaar && st.enBerekend) ? this.enCompute(st.en) : null;
     const eigenMismatch = !!(eigenOut && eigenOut.res.debug.mismatch);
@@ -9744,10 +9773,12 @@ class Component extends DCLogic {
       enUitlegToggle: () => this.setState({enUitleg: !st.enUitleg}),
       enVbUitleg: vbUitleg, enVbMismatchTekst: vbMismatchTekst,
       enGroepen, enM2: st.en.m2,
+      enPrijsLabel, enPrijsHint, enPrijsPlaatshouder, enPrijsWaarde: st.en.prijs || "",
+      enPrijsOp: e => this.setState(s => ({en:Object.assign({}, s.en, {prijs:String(e.target.value || "").replace(/[^0-9.,]/g, "").slice(0, 8)}), enBerekend:false})),
       enM2Min: () => this.setState(s => ({en:Object.assign({}, s.en, {m2:Math.max(20, s.en.m2 - 10)}), enBerekend:false})),
       enM2Plus: () => this.setState(s => ({en:Object.assign({}, s.en, {m2:Math.min(600, s.en.m2 + 10)}), enBerekend:false})),
       enCalc: () => this.setState({enBerekend:true}),
-      enReset: () => this.setState({en:{zone:"med", boven800m:"nee", houseType:"pavillon", period:"y48_74", m2:120, reno:[], heating:"elec", usage:"permanent"}, enBerekend:false}),
+      enReset: () => this.setState({en:{zone:"med", boven800m:"nee", houseType:"pavillon", period:"y48_74", m2:120, reno:[], heating:"elec", usage:"permanent", prijs:""}, enBerekend:false}),
       enEigenKlaar: eigenOk || (st.enBerekend && eigenMismatch), enEigenRichting: eigenRichting,
       enMuurOpen: eigenOk && T.prijs !== "gratis", // idem: de muur om de eigen uitkomst komt terug zodra prijs weer abonnee is
       enAannames: this.enAannames(engineKlaar),
@@ -10219,6 +10250,7 @@ class Component extends DCLogic {
       enUitlegOpen: en.enUitlegOpen, enUitlegIcon: en.enUitlegIcon, enUitlegToggle: en.enUitlegToggle,
       enVbUitleg: en.enVbUitleg, enVbMismatchTekst: en.enVbMismatchTekst, enVbHeeftMismatch: !!en.enVbMismatchTekst,
       enGroepen: en.enGroepen, enM2: en.enM2, enM2Min: en.enM2Min, enM2Plus: en.enM2Plus, enCalc: en.enCalc, enReset: en.enReset,
+      enPrijsLabel: en.enPrijsLabel, enPrijsHint: en.enPrijsHint, enPrijsPlaatshouder: en.enPrijsPlaatshouder, enPrijsWaarde: en.enPrijsWaarde, enPrijsOp: en.enPrijsOp,
       enEigenKlaar: en.enEigenKlaar, enEigenRichting: en.enEigenRichting, enMuurOpen: en.enMuurOpen,
       enAannames: en.enAannames, peilAan: en.peilAan, peilHref: en.peilHref, peilAria: en.peilAria, peilKort: en.peilKort, peilVoetTekst: en.peilVoetTekst,
       ruKern: ru.kern || "", ruWaarschuwing: ru.waarschuwing || "", ruPeildatum: ru.peildatum || "",

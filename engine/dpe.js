@@ -35,9 +35,40 @@
     mont:   { hdd: 3400, Tref: 2,  nh: 1476, cdd: 50  }
   };
 
+  // ── Klimaat en vloer/plafond volgens 3CL (Peil), gelijk aan het waardenblok van engine/engine.js ──────────
+  // DH19 (graaduren basis 19 graden) en aandeel mei t/m sep per 3CL-klimaatzone en hoogteklasse (par. 18.2): [graaduren per jaar, aandeel].
+  // Peil: p.fr.dpe.dh19_per_zone. laag = tot 400 m, midden = 400 tot 800 m, hoog = vanaf 800 m; null = niet vastgesteld in Peil.
+  // Deze tabel, de koppeling aan de zones van de tool en Ue en b zijn een kopie van engine/engine.js: tests/peil.test.mjs bewaakt dat ze gelijk blijven,
+  // zodat DPE-klasse en verbruiksmodel met dezelfde vloer, hetzelfde plafond en dezelfde DH19 rekenen.
+  var DPE_KLIMAAT_3CL = {
+    H1a: { laag: [60585.1, 0.083], midden: [78705.8, 0.1673], hoog: null },
+    H1b: { laag: [60089.9, 0.0645], midden: [75615.8, 0.1272], hoog: [90324.1, 0.1592] },
+    H1c: { laag: [57673, 0.0477], midden: [72333.6, 0.0956], hoog: [86616.4, 0.1293] },
+    H2a: { laag: [57385.6, 0.1064], midden: [70105.2, 0.1248], hoog: null },
+    H2b: { laag: [55905.9, 0.0775], midden: [69935.7, 0.1158], hoog: null },
+    H2c: { laag: [49648.4, 0.0304], midden: [61422, 0.0592], hoog: [76577.8, 0.1163] },
+    H2d: { laag: null, midden: null, hoog: null },
+    H3: { laag: [39485.9, 0], midden: [48956.6, 0], hoog: [64117.7, 0.0624] }
+  };
+  var DPE_ZONE_3CL = { med: 'H3', ouest: 'H2c', paris: 'H1a', centre: 'H1c', est: 'H1b', mont: null };
+  var DPE_UE_TERRE_PLEIN = { upb: 2.0, ue: 0.5 };  // Peil, p.fr.dpe.ue_plancher_terre_plein
+  var DPE_B_ZOLDER = 0.95;                          // Peil, p.fr.dpe.b_reductiecoefficient
+  function dpeUeVloer(upb) {
+    if (!(upb > 0)) return 0;
+    return 1 / (1 / DPE_UE_TERRE_PLEIN.ue - 1 / DPE_UE_TERRE_PLEIN.upb + 1 / upb);
+  }
+  // Klimaat van een zone van de tool: uit de 3CL-tabel, of (bron 'benaderd') geschaald vanuit Zuid-West met de graaddagen per zone.
+  function dpeKlimaat(zoneId, boven800m) {
+    var z3 = DPE_ZONE_3CL[zoneId] || null;
+    var klasse = (boven800m === true || boven800m === 'true') ? 'hoog' : 'laag';
+    var w = z3 && DPE_KLIMAAT_3CL[z3] ? DPE_KLIMAAT_3CL[z3][klasse] : null;
+    if (w) return { dh19: w[0], aandeelZomer: w[1], bron: '3cl', zone3cl: z3, hoogteklasse: klasse };
+    var z = DPE_ZONES[zoneId] || DPE_ZONES.paris;
+    var r = DPE_KLIMAAT_3CL.H2c.laag; // zie klimaatVoor in engine.js: de terugval hangt niet van de hoogte af
+    return { dh19: r[0] * z.hdd / DPE_ZONES.ouest.hdd, aandeelZomer: r[1], bron: 'benaderd', zone3cl: z3, hoogteklasse: klasse };
+  }
+
   // ── Conventionele rekenparameters ──────────────────────────────────────────
-  var DPE_SETPOINT  = 19;   // °C — conventionele binnentemperatuur (ADEME/3CL)
-  var DPE_HDD_BASE  = 18;   // interieur-referentie van de HDD-tabel hierboven
   // Warm water: méthode 3CL-DPE 2021, par. 11.1: Becs = 1,163 x Nadeq x 56 x (40 - Tefs) x 358 dagen (Wh).
   // Koudwater: de methode gebruikt een maandwaarde per zone; de tool rekent vereenvoudigd met 12 °C.
   var DPE_DHW_L     = 56;   // L/dag per adulte équivalent @ 40 °C (3CL par. 11.1)
@@ -55,7 +86,7 @@
   var DPE_COOL_K = 0.6;
 
   // Zichtbare benaderingszin: de DPE-indicatie is geen officiële DPE.
-  var DPE_BENADERING = 'Deze DPE-indicatie is een benadering en geen officiële DPE. De tool rekent de verwarming vereenvoudigd (zonder interne en zonnewinsten en koudebruggen, met eigen graaddagen per zone) en telt eigen zonnestroom en de hulpenergie van pompen en ketels niet mee. Alleen een gecertificeerde diagnostiqueur kan een DPE opstellen.';
+  var DPE_BENADERING = 'Deze DPE-indicatie is een benadering en geen officiële DPE. De tool rekent de verwarming vereenvoudigd (zonder interne en zonnewinsten en koudebruggen, met de graaduren van de 3CL-methode waar die voor jouw zone bekend zijn en anders benaderd) en telt eigen zonnestroom en de hulpenergie van pompen en ketels niet mee. Alleen een gecertificeerde diagnostiqueur kan een DPE opstellen.';
 
   // ── Primaire-energiefactoren (kWh EP / kWh EF) ─────────────────────────────
   // Elektriciteit, datumafhankelijk (Peil: p.fr.dpe.primaire_energiefactor_elektriciteit, vastgesteld):
@@ -277,18 +308,19 @@
     s = s || {};
     var shab = Math.max(10, +s.woonoppervlak || +s.floorA || 100);
 
-    // Warmteverliescoëfficiënt H (identieke methode als engine/engine.js).
-    var UA = (s.wallA || 0) * (s.wallU || 0) + (s.roofA || 0) * (s.roofU || 0)
-           + (s.floorA || 0) * (s.floorU || 0) + (s.winA || 0) * (s.winU || 0);
+    // Warmteverliescoëfficiënt H (identieke methode als engine/engine.js): de vloer met Ue, het plafond met b.
+    var UA = (s.wallA || 0) * (s.wallU || 0) + (s.roofA || 0) * (s.roofU || 0) * DPE_B_ZOLDER
+           + (s.floorA || 0) * dpeUeVloer(s.floorU || 0) + (s.winA || 0) * (s.winU || 0);
     var Hvent = 0.34 * (s.volume || 0) * (s.ach || 0);
     var etaHRV = s.ventType === 'hrv' ? Math.min(0.95, Math.max(0, s.hrvEta || 0)) : 0;
     var HventEff = s.ventType === 'hrv' ? Hvent * (1 - etaHRV) : Hvent;
     var H = UA + HventEff;
 
-    // Conventionele verwarming: 365 dagen, 19 °C, geen afwezigheidsreductie.
+    // Conventionele verwarming: 365 dagen, 19 °C, geen afwezigheidsreductie. DH19 is al in graaduren (°Ch).
     var z = DPE_ZONES[s.zone] || DPE_ZONES.paris;
-    var hdd19 = z.hdd * (DPE_SETPOINT - z.Tref) / (DPE_HDD_BASE - z.Tref);
-    var heatThermal = H * hdd19 * 24 / 1000;            // kWh warmtevraag/jaar
+    var klimaat = dpeKlimaat(DPE_ZONES[s.zone] ? s.zone : 'paris', s.boven800m);
+    var dh19 = klimaat.dh19;
+    var heatThermal = H * dh19 / 1000;                  // kWh warmtevraag/jaar
     var auxFrac = auxFracOf(s);
     var heatFinal = heatThermal * (1 - auxFrac) / heatEff(s); // kWh finale energie hoofdverwarming
     var heatCar = heatCarrier(s);
@@ -356,7 +388,7 @@
       },
       details: {
         shab: shab, Nmax: Nmax, Nadeq: Nadeq, boven800m: boven800m, drempels: drempels, pefElec: pefElec, rekendatum: dpeDatumIso(s.rekendatum),
-        UA: UA, Hvent: Hvent, HventEff: HventEff, H: H, hdd19: hdd19,
+        UA: UA, Hvent: Hvent, HventEff: HventEff, H: H, dh19: dh19, klimaat: klimaat,
         heatThermal: heatThermal, heatFinal: heatFinal, heatCarrier: heatCar, heatEff: heatEff(s),
         dhwThermal: dhwThermal, dhwFinal: dhwFinal, dhwCarrier: dhwCar, solarCoverage: solarCov,
         auxFinal: auxFinal, lightFinal: lightFinal, ventFinal: ventFinal, coolFinal: coolFinal,
@@ -407,6 +439,10 @@
       DPE_EP_CLASSES: DPE_EP_CLASSES,
       DPE_GES_CLASSES: DPE_GES_CLASSES,
       DPE_ZONES: DPE_ZONES,
+      DPE_KLIMAAT_3CL: DPE_KLIMAAT_3CL,
+      DPE_ZONE_3CL: DPE_ZONE_3CL,
+      DPE_UE_TERRE_PLEIN: DPE_UE_TERRE_PLEIN,
+      DPE_B_ZOLDER: DPE_B_ZOLDER,
       dpePefElec: dpePefElec,
       DPE_PEF_ELEC_PERIODES: DPE_PEF_ELEC_PERIODES,
       DPE_GES: DPE_GES,

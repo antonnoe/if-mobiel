@@ -24,7 +24,7 @@ const nl = (n) => String(n).replace(".", ",");
 const engineCode = lees("engine", "engine.js");
 const ctx = { Intl, Math, Number, Object, console };
 vm.createContext(ctx);
-vm.runInContext(engineCode + "\n;this.__W = { PEIL_WAARDEN_STAND, PRIJS_INFO, PRICE_DEFAULTS_USER, KWH_CONVERSION, ENERGY_UNITS, PRIJS_UITLEG, APPARATEN_UITLEG, DEFAULT_APPLIANCES, U_PRESETS, U_UITLEG, computeResults, DH19_H2C, UE_TERRE_PLEIN, B_ZOLDER, BESPARING_PER_GRAAD, DH19_ZOMER_AANDEEL, ueVloer, prijsRegels };", ctx);
+vm.runInContext(engineCode + "\n;this.__W = { PEIL_WAARDEN_STAND, PRIJS_INFO, PRICE_DEFAULTS_USER, KWH_CONVERSION, ENERGY_UNITS, PRIJS_UITLEG, APPARATEN_UITLEG, DEFAULT_APPLIANCES, U_PRESETS, U_UITLEG, computeResults, KLIMAAT_3CL, ZONE_3CL, klimaatVoor, ECS_LITER_PER_PERSOON, ECS_WH_PER_LITER_K, factuurRegels, UE_TERRE_PLEIN, B_ZOLDER, BESPARING_PER_GRAAD, ueVloer, prijsRegels };", ctx);
 const W = ctx.__W;
 const dpe = require(path.join(root, "engine", "dpe.js"));
 
@@ -266,7 +266,39 @@ const param = (id) => { const p = perId.get(id); if (!p) fout(`${id} staat niet 
 // ---- 9. Rekengrondslagen volgens 3CL (Peil) en het referentievoorbeeld
 {
   const peilGetal = (id, ...pad) => { let w = param(id).waarde; for (const k of pad) w = (w || {})[k]; return w; };
-  if (W.DH19_H2C !== peilGetal("p.fr.dpe.dh19_per_zone", "dh19_graaduren_per_jaar")) fout(`DH19 zone H2c: tool ${W.DH19_H2C}, Peil ${peilGetal("p.fr.dpe.dh19_per_zone", "dh19_graaduren_per_jaar")}.`);
+  // DH19 en zomeraandeel per 3CL-zone en hoogteklasse: de tabel van de tool is gelijk aan Peil (ook de zones zonder waarde), en de DPE-kopie is gelijk aan die van de engine.
+  {
+    const peilZones = peilGetal("p.fr.dpe.dh19_per_zone", "zones") || {};
+    const klassen = { laag: "tot_400m", midden: "400_tot_800m", hoog: "vanaf_800m" };
+    if (!gelijk(Object.keys(W.KLIMAAT_3CL).sort(), Object.keys(peilZones).sort())) fout(`Zones in de tool ${Object.keys(W.KLIMAAT_3CL)}, in Peil ${Object.keys(peilZones)}.`);
+    for (const [zone, rij] of Object.entries(W.KLIMAAT_3CL)) for (const [k, pk] of Object.entries(klassen)) {
+      const t = rij[k], pw = (peilZones[zone] || {})[pk];
+      if (pw == null || t == null) { if (!(pw == null && t == null)) fout(`DH19 ${zone} ${pk}: tool ${JSON.stringify(t)}, Peil ${JSON.stringify(pw)}; null en waarde moeten overeenkomen.`); continue; }
+      if (t[0] !== pw.dh19_per_jaar) fout(`DH19 ${zone} ${pk}: tool ${t[0]}, Peil ${pw.dh19_per_jaar}.`);
+      if (t[1] !== pw.aandeel_mei_t_m_sep) fout(`Zomeraandeel ${zone} ${pk}: tool ${t[1]}, Peil ${pw.aandeel_mei_t_m_sep}.`);
+      const maanden = Object.values(pw.dh19_per_maand);
+      if (Math.abs(maanden.reduce((a, b) => a + (b || 0), 0) - pw.dh19_per_jaar) > 0.15) fout(`DH19 ${zone} ${pk}: het jaartotaal in Peil is niet de som van de maanden.`);
+    }
+    if (peilZones.H2d !== null) fout("Peil heeft een waarde voor H2d; de tool toont die nog niet (H2d was te_verifieren).");
+    if (!gelijk(W.ZONE_3CL, { med: "H3", ouest: "H2c", paris: "H1a", centre: "H1c", est: "H1b", mont: null })) fout(`Koppeling van de zones aan 3CL: ${JSON.stringify(W.ZONE_3CL)}.`);
+    if (!gelijk(dpe.DPE_KLIMAAT_3CL, W.KLIMAAT_3CL) || !gelijk(dpe.DPE_ZONE_3CL, W.ZONE_3CL)) fout("De klimaattabel in engine/dpe.js is niet gelijk aan die in engine/engine.js.");
+    if (!gelijk(dpe.DPE_UE_TERRE_PLEIN, W.UE_TERRE_PLEIN) || dpe.DPE_B_ZOLDER !== W.B_ZOLDER) fout("Ue of b in engine/dpe.js is niet gelijk aan engine/engine.js.");
+    // Zones zonder vastgestelde waarde vallen terug op de benadering, en heten dan benaderd; alle andere komen uit de tabel.
+    for (const z of ["med", "ouest", "paris", "centre", "est"]) if (W.klimaatVoor(z, false).bron !== "3cl") fout(`Zone ${z} moet uit de 3CL-tabel komen.`);
+    if (W.klimaatVoor("mont", false).bron !== "benaderd" || W.klimaatVoor("paris", true).bron !== "benaderd") fout("Berggebied en Noord/Parijs boven 800 m moeten als benaderd terugvallen (geen 3CL-waarde in Peil).");
+    if (W.klimaatVoor("centre", false).dh19 !== 57673 || W.klimaatVoor("ouest", false).dh19 !== 49648.4) fout("DH19 voor Bourgogne (H1c) en Zuid-West (H2c) klopt niet.");
+    for (const z of ["med", "ouest", "paris", "centre", "est", "mont"]) for (const b of [false, true]) {
+      const a = W.klimaatVoor(z, b), c = dpe.computeDPE({ zone: z, boven800m: b, woonoppervlak: 100, volume: 250, ach: 0.5, wallA: 100, wallU: 1, roofA: 100, roofU: 1, floorA: 100, floorU: 1, winA: 15, winU: 2, mainType: "elec", dhwType: "elec" }).details.klimaat;
+      if (a.dh19 !== c.dh19 || a.bron !== c.bron) fout(`Klimaat van ${z} (boven 800 m ${b}) verschilt tussen engine.js en dpe.js.`);
+    }
+  }
+  // Warm water: de conventie van 3CL uit Peil.
+  {
+    const e = param("p.fr.dpe.ecs_conventie").waarde || {};
+    if (W.ECS_LITER_PER_PERSOON !== e.liter_per_adulte_equivalent_per_dag_40_graden || W.ECS_WH_PER_LITER_K !== e.wh_per_liter_per_kelvin) fout(`Warm water: tool ${W.ECS_LITER_PER_PERSOON} liter en ${W.ECS_WH_PER_LITER_K} Wh, Peil ${e.liter_per_adulte_equivalent_per_dag_40_graden} en ${e.wh_per_liter_per_kelvin}.`);
+    const a = {}; vm.createContext(a); vm.runInContext(lees("engine", "archetypes.js"), a);
+    if (a.applyArchetype({ zone: "ouest", houseType: "longere", period: "pre1948", m2: 120, heating: "fioul", usage: "permanent" }).fields.litersPer !== W.ECS_LITER_PER_PERSOON) fout("De standaard liters per douche is niet de 56 liter uit Peil.");
+  }
   if (W.UE_TERRE_PLEIN.upb !== peilGetal("p.fr.dpe.ue_plancher_terre_plein", "upb_w_m2k") || W.UE_TERRE_PLEIN.ue !== peilGetal("p.fr.dpe.ue_plancher_terre_plein", "ue_w_m2k")) fout("Ue van de vloer op terre-plein wijkt af van Peil.");
   if (W.B_ZOLDER !== peilGetal("p.fr.dpe.b_reductiecoefficient", "zolder_sterk_geventileerd_aiu_aue_0_75_tot_1_00")) fout(`b-coëfficiënt zolder: tool ${W.B_ZOLDER}, Peil ${peilGetal("p.fr.dpe.b_reductiecoefficient", "zolder_sterk_geventileerd_aiu_aue_0_75_tot_1_00")}.`);
   if (Math.abs(W.BESPARING_PER_GRAAD * 100 - param("p.fr.renov.besparing_per_graad").waarde) > 1e-9) fout("Besparing per graad wijkt af van Peil.");
@@ -280,7 +312,7 @@ const param = (id) => { const p = perId.get(id); if (!p) fout(`${id} staat niet 
   if (!/november 2026/.test(W.PRIJS_INFO.fioul.periode)) fout("De periode van de stookolieprijs moet november 2026 zijn.");
   // Waarden uit het waardenblok mogen niet los in de rekenfunctie staan
   const rekenfunctie = engineCode.slice(engineCode.indexOf("function computeResults"));
-  if (/\b49648\b|\b0\.07\b|\*\s*0\.95\b/.test(rekenfunctie)) fout("computeResults bevat een los getal dat uit Peil moet komen (b 0,95, 49648 of 0,07).");
+  if (/\b49648\b|\b0\.07\b|\*\s*0\.95\b|\b0\.03\b|4\.186|\b1\.163\b/.test(rekenfunctie)) fout("computeResults bevat een los getal dat uit Peil moet komen (b 0,95, 49648, 0,07, 0,03 of de warmtecapaciteit van water).");
 }
 // Het referentievoorbeeld: Zuid-West, longère van vóór 1948, 120 m2, stookolie, geen renovaties.
 // Permanent 3.200 tot 5.300 liter (doel 4.100 tot 4.400), halftijds 2.300 tot 3.300 liter. Een keer met de echte engine, een keer met een mutatie.
@@ -310,6 +342,8 @@ function referentie(code) {
   // warm water naar het aantal aanwezige dagen
   const dagen = (x) => x.st.presentDaysWinter + x.st.presentDaysSummer;
   if (Math.abs(h.r.verbruik.tapwater / p.r.verbruik.tapwater - dagen(h) / dagen(p)) > 1e-9) f.push("Warm water volgt niet het aantal aanwezige dagen.");
+  // De klimaatwaarde komt uit Peil (H2c tot 400 m), niet uit een schaling
+  if (p.r.debug.DH19 !== 49648.4 || p.r.debug.klimaat.bron !== "3cl") f.push(`Zuid-West: DH19 ${p.r.debug.DH19} (${p.r.debug.klimaat.bron}), verwacht 49648,4 uit Peil (3cl).`);
   const regels = R.prijsRegels(p.st).join(" | ");
   if (!/stookolie € 1,66 per liter, gemiddelde november 2026/.test(regels)) f.push(`Prijsregel bij de uitkomst: "${regels}".`);
   if (!/elektriciteit € 0,200 per kWh/.test(regels)) f.push(`Prijsregel mist de elektriciteitsprijs: "${regels}".`);
@@ -320,13 +354,72 @@ function referentie(code) {
   if (!(duur.totalCost > p.euro)) f.push("Een hogere eigen stookolieprijs moet de uitkomst verhogen.");
   return { f, rij };
 }
+// Bourgogne (H1c), 1975 tot 1989, gas, 120 m2: de DH19 komt uit Peil (57.673 graaduren, aandeel mei tot en met september 4,77 procent).
+function bourgogne(code, dpeCode) {
+  const f = [];
+  const c = { Intl, Math, Number, Object, console };
+  vm.createContext(c);
+  vm.runInContext(code + "\n;this.__R = { computeResults, PRICE_DEFAULTS_USER, DEFAULT_APPLIANCES, KWH_CONVERSION };", c);
+  const R = c.__R;
+  const a = {}; vm.createContext(a); vm.runInContext(lees("engine", "archetypes.js"), a);
+  const { fields } = a.applyArchetype({ zone: "centre", houseType: "pavillon", period: "y75_89", m2: 120, heating: "gas", usage: "permanent", renovations: [] });
+  const st = { ...fields, userPrices: { ...R.PRICE_DEFAULTS_USER }, appls: R.DEFAULT_APPLIANCES, evKmWeek: 0, evKwh100: 18, evLoss: 10, poolHas: false, acOn: false, pvKwp: 0, pvSelfUse: 0, pvExportMode: "nvt", auxSharePreset: "0" };
+  const r = R.computeResults(st);
+  if (r.debug.DH19 !== 57673 || r.debug.klimaat.zone3cl !== "H1c" || r.debug.klimaat.bron !== "3cl") f.push(`Bourgogne: DH19 ${r.debug.DH19} (${r.debug.klimaat.zone3cl}, ${r.debug.klimaat.bron}), verwacht 57673 uit Peil (H1c).`);
+  if (Math.abs(r.debug.klimaat.aandeelZomer - 0.0477) > 1e-12) f.push(`Bourgogne: zomeraandeel ${r.debug.klimaat.aandeelZomer}, verwacht 0,0477.`);
+  const verwacht = r.debug.H * 57673 / 1000;
+  if (Math.abs(r.heatDemand - verwacht) > 0.2 * verwacht || !(r.heatDemand < verwacht)) f.push(`Bourgogne: warmtevraag ${Math.round(r.heatDemand)} kWh, verwacht iets onder H x DH19 = ${Math.round(verwacht)} kWh (afwezig op 8 graden).`);
+  return { f, r, st };
+}
+// DPE en verbruik rekenen met dezelfde vloer (Ue), hetzelfde plafond (b) en dezelfde DH19: bij conventioneel gebruik (alle dagen, 19 graden) is de warmtevraag gelijk.
+const laadDpe = (code) => { const m = { exports: {} }; const c = { module: m, console, Math, Date, Object, Number, Intl }; vm.createContext(c); vm.runInContext(code, c); return m.exports; };
+function dpeConsistentie(code, dpeModule = dpe) {
+  const f = [];
+  const c = { Intl, Math, Number, Object, console };
+  vm.createContext(c);
+  vm.runInContext(code + "\n;this.__R = { computeResults, PRICE_DEFAULTS_USER, DEFAULT_APPLIANCES };", c);
+  const R = c.__R;
+  const a = {}; vm.createContext(a); vm.runInContext(lees("engine", "archetypes.js"), a);
+  for (const [zone, hoog] of [["ouest", false], ["centre", false], ["med", false], ["est", true], ["mont", false], ["paris", true]]) {
+    const { fields } = a.applyArchetype({ zone, houseType: "longere", period: "pre1948", m2: 120, heating: "fioul", usage: "permanent", renovations: [] });
+    const st = { ...fields, boven800m: hoog, setpoint: 19, awaySetpoint: 19, presentDaysWinter: 212, presentDaysSummer: 153, userPrices: { ...R.PRICE_DEFAULTS_USER }, appls: R.DEFAULT_APPLIANCES, evKmWeek: 0, evKwh100: 18, evLoss: 10, poolHas: false, acOn: false, pvKwp: 0, pvSelfUse: 0, pvExportMode: "nvt", auxSharePreset: "0" };
+    const r = R.computeResults(st), d = dpeModule.computeDPE({ ...st, rekendatum: "2026-12-14" });
+    if (Math.abs(r.debug.H - d.details.H) > 1e-9) f.push(`${zone}: H in het verbruiksmodel ${r.debug.H} en in de DPE ${d.details.H} verschillen.`);
+    if (Math.abs(r.heatDemand - d.details.heatThermal) > 1e-6) f.push(`${zone}: warmtevraag bij conventioneel gebruik ${Math.round(r.heatDemand)} kWh in het verbruiksmodel en ${Math.round(d.details.heatThermal)} kWh in de DPE verschillen.`);
+  }
+  return f;
+}
 {
   const { f, rij } = referentie(engineCode);
   f.forEach(fout);
+  bourgogne(engineCode).f.forEach(fout);
+  dpeConsistentie(engineCode).forEach(fout);
+  // Referentie DPE: Zuid-West, longère van voor 1948, 120 m2, stookolie. De DPE rekent met dezelfde H en DH19 als het verbruik (zie dpeConsistentie).
+  { const a = {}; vm.createContext(a); vm.runInContext(lees("engine", "archetypes.js"), a);
+    const { fields } = a.applyArchetype({ zone: "ouest", houseType: "longere", period: "pre1948", m2: 120, heating: "fioul", usage: "permanent", renovations: [] });
+    const d = dpe.computeDPE({ ...fields, rekendatum: "2026-12-14" });
+    const liter = (d.details.heatFinal / 9.912);
+    if (Math.abs(d.details.H - 770) > 1) fout(`DPE Zuid-West: H ${d.details.H}, verwacht circa 770 W/K (zelfde als het verbruiksmodel).`);
+    if (!(d.perM2.ep >= 350 && d.perM2.ep <= 450)) fout(`DPE Zuid-West: ${Math.round(d.perM2.ep)} kWh EP/m2, verwacht 350 tot 450.`);
+    if (!["F", "G"].includes(d.classe)) fout(`DPE Zuid-West: klasse ${d.classe}, verwacht F of G.`);
+    if (!(liter >= 3800 && liter <= 4800)) fout(`DPE Zuid-West: conventioneel ${Math.round(liter)} liter stookolie voor verwarming, verwacht 3.800 tot 4.800 (het verbruiksmodel geeft 4.300).`);
+  }
   // Mutatieproef: verander één waarde (DH19 of Ue), dan moet het referentievoorbeeld falen.
-  for (const [van, naar] of [["const DH19_H2C = 49648;", "const DH19_H2C = 60000;"], ["const UE_TERRE_PLEIN = { upb: 2.0, ue: 0.5 };", "const UE_TERRE_PLEIN = { upb: 2.0, ue: 2.0 };"], ["const B_ZOLDER = 0.95;", "const B_ZOLDER = 1.4;"]]) {
+  for (const [van, naar] of [["H2c: { laag: [49648.4,", "H2c: { laag: [60000,"], ["const UE_TERRE_PLEIN = { upb: 2.0, ue: 0.5 };", "const UE_TERRE_PLEIN = { upb: 2.0, ue: 2.0 };"], ["const B_ZOLDER = 0.95;", "const B_ZOLDER = 1.4;"]]) {
     if (!engineCode.includes(van)) { fout(`Mutatieproef: "${van}" staat niet in engine.js.`); continue; }
     if (referentie(engineCode.replace(van, naar)).f.length === 0) fout(`Mutatieproef: na "${naar}" blijft het referentievoorbeeld groen; de test bewaakt deze waarde niet.`);
+  }
+  // Mutatieproef Bourgogne: de DH19 en het zomeraandeel van H1c, of de koppeling van de zone, moeten het Bourgogne-voorbeeld laten falen.
+  for (const [van, naar] of [["H1c: { laag: [57673,", "H1c: { laag: [70000,"], ["H1c: { laag: [57673, 0.0477]", "H1c: { laag: [57673, 0.2]"], ["centre: 'H1c'", "centre: 'H2c'"]]) {
+    if (!engineCode.includes(van)) { fout(`Mutatieproef: "${van}" staat niet in engine.js.`); continue; }
+    if (bourgogne(engineCode.replace(van, naar)).f.length === 0) fout(`Mutatieproef: na "${naar}" blijft het Bourgogne-voorbeeld groen.`);
+  }
+  // Mutatieproef DPE: een afwijkende Ue, b of DH19 in dpe.js moet de consistentie met het verbruiksmodel breken.
+  { const dpeCode = lees("engine", "dpe.js");
+    for (const [van, naar] of [["var DPE_B_ZOLDER = 0.95;", "var DPE_B_ZOLDER = 1.0;"], ["var DPE_UE_TERRE_PLEIN = { upb: 2.0, ue: 0.5 };", "var DPE_UE_TERRE_PLEIN = { upb: 2.0, ue: 1.0 };"], ["H1c: { laag: [57673,", "H1c: { laag: [58000,"]]) {
+      if (!dpeCode.includes(van)) { fout(`Mutatieproef: "${van}" staat niet in dpe.js.`); continue; }
+      if (dpeConsistentie(engineCode, laadDpe(dpeCode.replace(van, naar))).length === 0) fout(`Mutatieproef: na "${naar}" in dpe.js blijft de DPE consistent met het verbruik.`);
+    }
   }
   if (process.env.REFERENTIE_TOON) console.log(JSON.stringify(Object.fromEntries(Object.entries(rij).map(([k, v]) => [k, { liter: Math.round(v.liter), euro: Math.round(v.euro) }]))));
 }

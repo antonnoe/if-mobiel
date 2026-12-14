@@ -121,7 +121,8 @@
       presentDaysWinter: usage.winter, presentDaysSummer: usage.summer,
       mainType: heat.mainType, mainScop: heat.mainScop, mainEta: heat.mainEta,
       auxType: 'none',
-      persons: a.persons || 2, showersPerPerson: 1, litersPer: 55,
+      // Warm water: 56 liter van 40 graden per persoon per dag, de conventie van 3CL (Peil, p.fr.dpe.ecs_conventie).
+      persons: a.persons || 2, showersPerPerson: 1, litersPer: 56,
       dhwType: heat.mainType === 'gas' ? 'gas' : 'elec', dhwScop: 2.5, dhwEta: 0.9
     };
 

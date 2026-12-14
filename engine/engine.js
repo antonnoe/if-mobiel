@@ -136,11 +136,25 @@ const U_UITLEG = 'Standaardwaarden uit de DPE-methode (3CL) per bouwperiode, kli
 
 // ===== Rekengrondslagen volgens de DPE-methode 3CL (Peil) =====
 // Warmteverlies en klimaat volgen de 3CL-methode (arrêté van 31 maart 2021, annexe 1); de waarden komen uit Peil.
-// Graaduren op basis van 19 graden binnen (DH19), klimaatzone H2c (Zuid-West, tot 400 m): 49.648 graaduren per jaar, dat is circa 2.069 graaddagen.
-// De verlaging naar 16 graden overdag op werkdagen en een week afwezigheid zitten al in deze tabel. Peil: p.fr.dpe.dh19_per_zone.
-const DH19_H2C = 49648;
-// Peil heeft alleen H2c. De tool rekent de overige zones met de verhouding van de graaddagen per klimaatzone uit Peil
-// (p.fr.energie.graaddagen_per_klimaatzone) ten opzichte van Zuid-West. Dat is een benadering van de tool, geen 3CL-waarde.
+// Graaduren op basis van 19 graden binnen (DH19) en het aandeel van mei tot en met september, per 3CL-klimaatzone en hoogteklasse
+// (par. 18.2.1 tot en met 18.2.3, tabel DH19): [graaduren per jaar, aandeel mei t/m sep]. Peil: p.fr.dpe.dh19_per_zone.
+// laag = tot 400 m, midden = 400 tot 800 m, hoog = vanaf 800 m. null = niet vastgesteld in Peil (H2d: december in de tabel is vermoedelijk een drukfout;
+// boven 800 m heeft de tabel geen waarden voor H1a, H2a en H2b). De verlaging naar 16 graden overdag op werkdagen en een week afwezigheid zitten al in de tabel.
+const KLIMAAT_3CL = {
+  H1a: { laag: [60585.1, 0.083], midden: [78705.8, 0.1673], hoog: null },
+  H1b: { laag: [60089.9, 0.0645], midden: [75615.8, 0.1272], hoog: [90324.1, 0.1592] },
+  H1c: { laag: [57673, 0.0477], midden: [72333.6, 0.0956], hoog: [86616.4, 0.1293] },
+  H2a: { laag: [57385.6, 0.1064], midden: [70105.2, 0.1248], hoog: null },
+  H2b: { laag: [55905.9, 0.0775], midden: [69935.7, 0.1158], hoog: null },
+  H2c: { laag: [49648.4, 0.0304], midden: [61422, 0.0592], hoog: [76577.8, 0.1163] },
+  H2d: { laag: null, midden: null, hoog: null },
+  H3: { laag: [39485.9, 0], midden: [48956.6, 0], hoog: [64117.7, 0.0624] }
+};
+// Koppeling van de zones van de tool aan de 3CL-zones: een keuze van de tool (de zones van de tool zijn ruimer dan de 3CL-zones), geen 3CL-waarde.
+// Het berggebied heeft geen eigen 3CL-zone en rekent daarom altijd met de terugval hieronder.
+const ZONE_3CL = { med: 'H3', ouest: 'H2c', paris: 'H1a', centre: 'H1c', est: 'H1b', mont: null };
+// Terugval voor zones zonder vastgestelde waarde: de DH19 van Zuid-West (H2c, dezelfde hoogteklasse) geschaald met de graaddagen per klimaatzone uit Peil
+// (p.fr.energie.graaddagen_per_klimaatzone) ten opzichte van Zuid-West, en het zomeraandeel van H2c. Dat is een benadering van de tool, geen 3CL-waarde.
 const DH19_REF_ZONE = 'ouest';
 // Vloer op terre-plein: 3CL rekent met Ue in plaats van Upb. Peil, p.fr.dpe.ue_plancher_terre_plein: bij Upb 2,0 en 2S/P 5 (gebouwd voor 2001) is Ue 0,50 W/m2K.
 const UE_TERRE_PLEIN = { upb: 2.0, ue: 0.5 };
@@ -150,11 +164,12 @@ const B_ZOLDER = 0.95;
 const BESPARING_PER_GRAAD = 0.07;
 // De 3CL-conventie is 19 graden binnen (de DH19 hierboven).
 const BINNEN_CONVENTIE_C = 19;
+// Warm water volgens de conventie van 3CL (Peil, p.fr.dpe.ecs_conventie, par. 11.1): 56 liter van 40 graden per persoon per dag, 1,163 Wh per liter per graad.
+// De tool rekent met het werkelijke aantal personen en de aanwezige dagen, niet met 358 conventionele dagen en het aantal adultes équivalents naar oppervlakte.
+const ECS_LITER_PER_PERSOON = 56;
+const ECS_WH_PER_LITER_K = 1.163;
 
 // ===== Modelkeuzes zonder Peil-bron (aannames van de tool, niet in Peil) =====
-// Aandeel van de DH19 in mei tot en met september: 3 procent in zone H2c (maandtabel par. 18.2.1 van annexe 1). Deze maandtabel staat nog niet in Peil.
-// De tool gebruikt dezelfde 3 procent voor alle zones.
-const DH19_ZOMER_AANDEEL = 0.03;
 // Ue bij een geïsoleerde vloer: serieweerstand, 1/Ue = 1/Ue0 - 1/Upb0 + 1/Upb, afgeleid van het ene punt dat Peil heeft (Upb 2,0 geeft Ue 0,50).
 // De volledige Ue-tabel van 3CL (met 2S/P) staat niet in Peil.
 
@@ -169,10 +184,20 @@ function ueVloer(upb) {
   if (!(upb > 0)) return 0;
   return 1 / (1 / UE_TERRE_PLEIN.ue - 1 / UE_TERRE_PLEIN.upb + 1 / upb);
 }
-// DH19 (graaduren basis 19 graden) van een klimaatzone.
-function dh19Zone(z) {
+// Klimaat van een zone van de tool: DH19 (graaduren basis 19 graden) en het aandeel van mei tot en met september.
+// Waar Peil een vastgestelde waarde heeft (bron '3cl') komt die rechtstreeks uit de 3CL-tabel; anders (bron 'benaderd') geschaald vanuit Zuid-West.
+function isBoven800(boven800m) { return boven800m === true || boven800m === 'true'; }
+function klimaatVoor(zoneId, boven800m) {
+  const z3 = ZONE_3CL[zoneId] || null;
+  const klasse = isBoven800(boven800m) ? 'hoog' : 'laag';
+  const w = z3 && KLIMAAT_3CL[z3] ? KLIMAAT_3CL[z3][klasse] : null;
+  if (w) return { dh19: w[0], aandeelZomer: w[1], bron: '3cl', zone3cl: z3, hoogteklasse: klasse };
+  const z = ZONES.find(x => x.id === zoneId) || ZONES[2];
   const ref = ZONES.find(x => x.id === DH19_REF_ZONE);
-  return DH19_H2C * z.hdd / ref.hdd;
+  // Terugval: Zuid-West (H2c, tot 400 m) geschaald met de graaddagen van de zone. De graaddagen van de bergzone en de hoogte boven 800 m
+  // zitten al in die schaling; een extra hoogteklasse erbovenop zou dubbel tellen, dus de terugval hangt niet van de hoogte af.
+  const r = KLIMAAT_3CL.H2c.laag;
+  return { dh19: r[0] * z.hdd / ref.hdd, aandeelZomer: r[1], bron: 'benaderd', zone3cl: z3, hoogteklasse: klasse };
 }
 // Verwarmingsvraag bij een binnentemperatuur t, ten opzichte van de 3CL-conventie van 19 graden.
 function vraagFactor(t) { return Math.max(0, 1 + BESPARING_PER_GRAAD * (t - BINNEN_CONVENTIE_C)); }
@@ -203,15 +228,18 @@ function computeResults(s) {
   const daysAwayWinter = DAYS_WINTER - daysWinter;
   const daysAwaySummer = DAYS_SUMMER - daysSummer;
 
-  // Warmtevraag: DH19 van de zone, verdeeld over winter en zomer (3 procent in mei tot en met september),
-  // per seizoen gewogen naar aanwezige en afwezige dagen (afwezig = het afwezig-setpoint, bij een tweede woning vorstvrij).
-  const DH19        = dh19Zone(z);
+  // Warmtevraag: DH19 van de zone (3CL-tabel uit Peil, of de benadering als Peil geen waarde heeft), verdeeld over winter en zomer
+  // met het aandeel van mei tot en met september uit dezelfde tabel, per seizoen gewogen naar aanwezige en afwezige dagen
+  // (afwezig = het afwezig-setpoint, bij een tweede woning vorstvrij).
+  const klimaat     = klimaatVoor(z.id, s.boven800m);
+  const DH19        = klimaat.dh19;
+  const zomerAandeel = klimaat.aandeelZomer;
   const fPresent    = vraagFactor(s.setpoint);
   const fAway       = vraagFactor(s.awaySetpoint);
   const kWinter     = daysWinter / DAYS_WINTER;
   const kSummer     = daysSummer / DAYS_SUMMER;
-  const dhFactor    = (1 - DH19_ZOMER_AANDEEL) * (kWinter * fPresent + (1 - kWinter) * fAway)
-                    + DH19_ZOMER_AANDEEL * (kSummer * fPresent + (1 - kSummer) * fAway);
+  const dhFactor    = (1 - zomerAandeel) * (kWinter * fPresent + (1 - kWinter) * fAway)
+                    + zomerAandeel * (kSummer * fPresent + (1 - kSummer) * fAway);
   const heatDemand  = H * DH19 * dhFactor / 1000;
   const HDD_present = DH19 / 24 * fPresent;
   const HDD_away    = DH19 / 24 * fAway;
@@ -233,7 +261,7 @@ function computeResults(s) {
   const dpp    = Math.max(0, s.showersPerPerson);
   const liters = Math.max(1, s.litersPer);
   // Warm water alleen op de dagen dat je er bent.
-  const dhwThermal = (ppl * dpp * liters * daysPresent * (40 - 12) * 4.186) / 3600;
+  const dhwThermal = (ppl * dpp * liters * daysPresent * (40 - 12) * ECS_WH_PER_LITER_K) / 1000;
   const dhwDef  = DHW_TYPES_DEF.find(d => d.key === s.dhwType) || { priceKey: null };
   const dhwEff  = effOf(dhwDef, s.dhwScop, s.dhwEta);
   const dhwInput = dhwDef.priceKey ? (dhwThermal / dhwEff) : 0;
@@ -305,6 +333,13 @@ function computeResults(s) {
   const elecCost    = elecNet * (pricesKwh.elec || 0) - pvExportBetaald * exportTariff;
   const totalCost   = elecCost + nonElecMain + nonElecAux + nonElecDhw + (pool.gas * (pricesKwh.gas || 0));
 
+  // Verbruik in de eenheid van de factuur (liter stookolie, kWh gas, ton pellets, stère hout), per brandstof over verwarming, warm water en zwembad samen.
+  const kwhPerDrager = {};
+  const tel = (def, kwh) => { if (def && def.priceKey && def.priceKey !== 'elec' && kwh > 0) kwhPerDrager[def.priceKey] = (kwhPerDrager[def.priceKey] || 0) + kwh; };
+  tel(mainDef, mainInput); tel(auxDef, auxInput); tel(dhwDef, dhwInput);
+  if (pool.gas > 0) kwhPerDrager.gas = (kwhPerDrager.gas || 0) + pool.gas;
+  const factuur = factuurRegels(kwhPerDrager, elecNet);
+
   const costs = {
     verwarming:        mainCost + auxCost,
     tapwater:          dhwCost,
@@ -326,6 +361,7 @@ function computeResults(s) {
     perMonth: totalCost / 12,
     heatDemand,
     costs,
+    factuur,
     verbruik: {
       nettoElec: elecNet,
       brutoElec: elecTotalGross,
@@ -340,7 +376,7 @@ function computeResults(s) {
       overig:    applKwh + coolEl + pool.kwh
     },
     debug: {
-      UA, Hvent, HventEff, H, floorUe, DH19, dhFactor,
+      UA, Hvent, HventEff, H, floorUe, DH19, dhFactor, klimaat,
       HDD_present, HDD_away, daysPresent, daysWinter, daysSummer, daysAwayWinter, daysAwaySummer,
       mainFrac, auxFrac,
       mainEff, auxEff,
@@ -372,4 +408,32 @@ function prijsRegels(s) {
     const periode = eigen ? 'eigen prijs' : (PRIJS_INFO[k].periode || '').replace(/, raming$/, '');
     return PRIJS_NAAM[k] + ' ' + bedrag + ' per ' + PRIJS_EENHEID[k] + (periode ? ', ' + periode : '');
   });
+}
+
+// Verbruik in de eenheid van de factuur. kwhPerDrager is per brandstof de energie die het toestel opneemt (kWh PCI, zoals de rest van de motor);
+// de omrekening naar de eenheid van de prijs is dezelfde als voor de kosten (KWH_CONVERSION): liter stookolie, gefactureerde kWh (PCS) gas,
+// kg pellets (getoond in ton), stère hout, liter propaan (en kg), liter petroleum. Elektriciteit is wat van het net komt.
+function factuurRegels(kwhPerDrager, elecNet) {
+  const afr = (x) => x >= 1000 ? Math.round(x / 10) * 10 : (x >= 100 ? Math.round(x / 5) * 5 : Math.round(x));
+  const uit = [];
+  const voeg = (key, hoeveelheid, eenheid, tekst) => uit.push({ key, naam: PRIJS_NAAM[key], hoeveelheid, eenheid, tekst });
+  if (elecNet > 0) voeg('elec', elecNet, 'kWh', 'circa ' + fmt0.format(afr(elecNet)) + ' kWh elektriciteit per jaar, zoals van het net');
+  ['gas', 'fioul', 'propaan', 'pellet', 'wood', 'petroleum'].forEach(k => {
+    const kwh = kwhPerDrager[k];
+    if (!(kwh > 0)) return;
+    const h = kwh / KWH_CONVERSION[k];
+    if (k === 'gas') voeg(k, h, 'kWh', 'circa ' + fmt0.format(afr(h)) + ' kWh aardgas per jaar, zoals op je factuur (gefactureerde kWh, PCS)');
+    else if (k === 'fioul') voeg(k, h, 'liter', 'circa ' + fmt0.format(afr(h)) + ' liter stookolie per jaar');
+    else if (k === 'petroleum') voeg(k, h, 'liter', 'circa ' + fmt0.format(afr(h)) + ' liter petroleum per jaar');
+    else if (k === 'propaan') {
+      const kg = kwh / (KWH_CONVERSION.propaan / PROPAAN_KG_PER_LITER);
+      voeg(k, h, 'liter', 'circa ' + fmt0.format(afr(kg)) + ' kg propaan per jaar, ongeveer ' + fmt0.format(afr(h)) + ' liter (bij ' + String(PROPAAN_KG_PER_LITER).replace('.', ',') + ' kg per liter, een aanname van de tool)');
+    } else if (k === 'pellet') {
+      const ton = h / 1000;
+      voeg(k, ton, 'ton', 'circa ' + new Intl.NumberFormat('nl-NL', { maximumFractionDigits: 1 }).format(ton) + ' ton houtpellets per jaar');
+    } else if (k === 'wood') {
+      voeg(k, h, 'stère', 'circa ' + new Intl.NumberFormat('nl-NL', { maximumFractionDigits: h < 10 ? 1 : 0 }).format(h) + ' stère stookhout per jaar');
+    }
+  });
+  return uit;
 }
