@@ -1,10 +1,11 @@
 // Service worker van Infopoche: netwerk eerst, de cache is alleen een terugval als het netwerk haperkt.
 // Verhoog VERSIE bij een wijziging van deze lijst; bij activate gaan oude caches weg.
-const VERSIE = "2026-12-09-2";
+const VERSIE = "2026-12-14-1";
 const CACHE = "infopoche-" + VERSIE;
 const SCHIL = [
   "./", "./index.html", "./support.js", "./dossier.js", "./nav-lib.js", "./artikel-lib.js", "./abonnee-lib.js", "./landing-lib.js", "./versie-lib.js", "./plaats-lib.js", "./startpagina-lib.js", "./lamaison-lib.js", "./nieuws-lib.js", "./nieuwsvoorziening-lib.js", "./sponsors-lib.js", "./advertenties-lib.js", "./vervoer-lib.js", "./hygiene-lib.js", "./gemeente-lib.js", "./streek-lib.js", "./icons/streek/toerisme-brocante-fr.svg", "./icons/streek/toerisme-dorpsfeest-fr.svg", "./icons/streek/toerisme-festivalpodium-fr.svg", "./icons/streek/toerisme-kerstmarkt-fr.svg", "./icons/streek/toerisme-kledingmarkt-fr.svg", "./icons/streek/toerisme-theatergordijn-fr.svg", "./nedergids-lib.js", "./klusarchief-lib.js", "./brief-lib.js", "./kalender-lib.js", "./infofr-lib.js", "./sterrenkaart-lib.js", "./planeet-lib.js", "./werkwijze-lib.js", "./data/werkwijze.json", "./feedback-lib.js", "./forum-lib.js", "./meldingen-lib.js", "./hub-lib.js", "./bijjou-lib.js", "./vraag-lib.js", "./ondernemen-lib.js", "./sponsors.json",
   "./modules.json", "./manifest.webmanifest",
+  "./fonts/mulish-latin-120b6e.woff2", "./fonts/mulish-latin-ext-2db796.woff2", "./fonts/poppins-latin-178956.woff2", "./fonts/poppins-latin-5a6413.woff2", "./fonts/poppins-latin-ddd022.woff2", "./fonts/poppins-latin-ext-293d06.woff2", "./fonts/poppins-latin-ext-4445c0.woff2", "./fonts/poppins-latin-ext-4754f6.woff2", "./fonts/poppins-latin-ext-5078a1.woff2", "./fonts/poppins-latin-fd1924.woff2", "./fonts/source-serif-4-latin-ext-afd792.woff2", "./fonts/source-serif-4-latin-fe5374.woff2",
   "./vendor/react.production.min.js", "./vendor/react-dom.production.min.js",
   "./icons/icon-192.png", "./icons/icon-512.png", "./icons/apple-touch-icon.png", "./icons/logo-goud.svg", "./icons/qr-infopoche.svg",
   "./sponsors/interfrance.png", "./sponsors/nvlr-1.png", "./sponsors/nvlr-2.png", "./sponsors/nvlr-3.png", "./sponsors/cmunf.png",

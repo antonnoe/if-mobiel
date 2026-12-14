@@ -193,7 +193,7 @@ de bron van de ontwerpsessie.
 - **Primaire kleur:** `#800000` (bordeaux), met transparante varianten `rgba(128,0,0,α)`,
   α tussen **0.04 en 0.80**, voor vlakken en accenten.
 - **Grote koppen** (begroeting op de hub, schermtitels, artikeltitels): Source Serif 4, gewicht
-  **500** (Google Fonts in `<helmet>`, ook gewicht 600 geladen). **Kleine koppen en UI-labels:**
+  **500** (zelf gehost in `fonts/`, ook gewicht 600 geladen). **Kleine koppen en UI-labels:**
   Poppins, gewicht **600**.
 - **Themakleuren:** elk van de negen thema's heeft in `modules.json` (`themas[].kleur` en
   `tint`) een eigen kleur: Geld groen, Overheid blauw, Gezondheid rood, Adressen paars, Nieuws
@@ -245,8 +245,7 @@ een taak af, commit met een heldere boodschap, en zorg dat `main` de eindtoestan
   met `100vh` als terugval; de tabbalk heeft `env(safe-area-inset-bottom)`; de viewport
   laat zoomen toe (geen `user-scalable=no`).
 - Tabbalk-iconen zijn SVG-maskers (`ICONS` in `index.html`), geen Unicode-glyphs.
-- Styling inline houden; geen externe CSS/JS toevoegen (fonts via Google Fonts in `<helmet>`
-  zijn de uitzondering).
+- Styling inline houden; geen externe CSS/JS toevoegen (de lettertypen staan zelf gehost in `fonts/`, woff2 latin en latin-ext, met `@font-face` in de `<style>` van `<helmet>`; sinds 14-12-2026 gaat er geen verzoek naar Google Fonts, grondslag privacyverklaring 2.4; een nieuw gewicht of een nieuwe familie: bestand in `fonts/`, `@font-face` erbij en het bestand in `SCHIL`).
 - `support.js` niet met de hand bewerken — het is gegenereerd.
 
 ## Ronde 24-10-2026 (2): Taal
