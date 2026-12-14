@@ -1973,6 +1973,18 @@ input::placeholder{color:#8D9396;font-weight:500;letter-spacing:0;opacity:1}
         <div style="font:500 13px/1.8 Mulish;color:#3D4346;margin-top:6px;text-wrap:pretty">{{ enEigenRichting }}</div>
       </div>
 
+      <sc-if value="{{ enEigenHeeftVerbruik }}" hint-placeholder-val="{{ false }}">
+      <div style="margin:12px 14px 0;background:#fff;border:1px solid rgba(21,24,26,.10);border-radius:16px;padding:16px 17px">
+        <div style="font:700 12px Mulish;letter-spacing:.11em;text-transform:uppercase;color:#800000">Je verbruik per jaar, zoals op de factuur</div>
+        <sc-for list="{{ enEigenVerbruik }}" as="v" hint-placeholder-count="2">
+        <div style="display:flex;flex-direction:column;gap:2px;padding:10px 0;border-top:1px solid rgba(21,24,26,.06);margin-top:8px;font:500 13px/1.6 Mulish;color:#3D4346"><b style="color:#15181A">{{ v.k }}</b><span>{{ v.v }}</span></div>
+        </sc-for>
+        <sc-if value="{{ enEigenHeeftBenaderd }}" hint-placeholder-val="{{ false }}">
+        <div style="margin-top:8px;padding:11px 13px;border-radius:12px;background:rgba(128,0,0,.07);border:1px solid rgba(128,0,0,.18);font:500 12px/1.7 Mulish;color:#5C0000;text-wrap:pretty">Benaderd, geen 3CL-waarde. {{ enEigenBenaderd }}</div>
+        </sc-if>
+      </div>
+      </sc-if>
+
       <sc-if value="{{ enMuurOpen }}" hint-placeholder-val="{{ false }}">
       <div style="margin:12px 14px 0;background:#fff;border:1px solid rgba(21,24,26,.10);border-radius:16px;overflow:hidden">
         <div style="padding:14px 16px;font:700 12px Mulish;letter-spacing:.06em;text-transform:uppercase;color:#800000;background:rgba(128,0,0,.05)">{{ knipKop }}</div>
@@ -9676,7 +9688,7 @@ class Component extends DCLogic {
       enVbRows:[], enUitlegOpen:false, enUitlegIcon:"▾", enUitlegToggle:() => {}, enVbUitleg:[], enVbMismatchTekst:"",
       enGroepen:[], enM2:120, enM2Min:() => {}, enM2Plus:() => {}, enCalc:() => {}, enReset:() => {},
       enPrijsLabel:"", enPrijsHint:"", enPrijsWaarde:"", enPrijsOp:() => {}, enPrijsPlaatshouder:"",
-      enEigenKlaar:false, enEigenRichting:"", enMuurOpen:false,
+      enEigenKlaar:false, enEigenRichting:"", enMuurOpen:false, enEigenVerbruik:[], enEigenHeeftVerbruik:false, enEigenBenaderd:"", enEigenHeeftBenaderd:false,
       enAannames:"", peilAan:false, peilHref:PEIL_UITLEG_URL, peilAria:"", peilKort:"", peilVoetTekst:""
     };
     if (!(T && T.kind === "energie" && st.screen === "energie")) return leeg;
@@ -9756,9 +9768,13 @@ class Component extends DCLogic {
     const eigenOut = (engineKlaar && st.enBerekend) ? this.enCompute(st.en) : null;
     const eigenMismatch = !!(eigenOut && eigenOut.res.debug.mismatch);
     const eigenOk = !!(eigenOut && !eigenMismatch);
-    let eigenRichting = "";
+    let eigenRichting = "", eigenVerbruik = [], eigenBenaderd = "";
     if (eigenOk) {
       eigenRichting = "Rond label " + eigenOut.dpe.classe + ". De grootste kostenpost is " + this.enGrootstePost(eigenOut.res.costs).toLowerCase() + ". De bedragen zelf zie je met het abonnement. Gerekend met: " + eigenOut.prijzen.join("; ") + ".";
+      const fr = (eigenOut.res.factuur || []);
+      eigenVerbruik = fr.map(x => ({k:String(x.naam || "").charAt(0).toUpperCase() + String(x.naam || "").slice(1), v:x.tekst}));
+      const kl = eigenOut.res.debug && eigenOut.res.debug.klimaat;
+      if (kl && kl.bron !== "3cl") eigenBenaderd = "Voor jouw klimaatzone en hoogte heeft de 3CL-tabel geen vastgestelde waarde: de graaduren zijn benaderd, geschaald vanuit Zuid-West. Neem het verbruik hierboven daarom als een ruwe indicatie.";
     } else if (st.enBerekend && eigenMismatch) {
       eigenRichting = "De elektrabalans sluit hier niet, dus de motor toont geen uitkomst. Probeer andere antwoorden, of meld dit als het blijft gebeuren.";
     }
@@ -9780,6 +9796,7 @@ class Component extends DCLogic {
       enCalc: () => this.setState({enBerekend:true}),
       enReset: () => this.setState({en:{zone:"med", boven800m:"nee", houseType:"pavillon", period:"y48_74", m2:120, reno:[], heating:"elec", usage:"permanent", prijs:""}, enBerekend:false}),
       enEigenKlaar: eigenOk || (st.enBerekend && eigenMismatch), enEigenRichting: eigenRichting,
+      enEigenVerbruik: eigenVerbruik, enEigenHeeftVerbruik: eigenVerbruik.length > 0, enEigenBenaderd: eigenBenaderd, enEigenHeeftBenaderd: !!eigenBenaderd,
       enMuurOpen: eigenOk && T.prijs !== "gratis", // idem: de muur om de eigen uitkomst komt terug zodra prijs weer abonnee is
       enAannames: this.enAannames(engineKlaar),
       peilAan: PEIL_LABEL_AAN, peilHref: ((this.vindModule("energie") || {}).peilkaart || PEIL_UITLEG_URL), peilAria: peilAria(), peilKort: peilStandKort(), peilVoetTekst: peilVoetTekst()

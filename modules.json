@@ -446,8 +446,8 @@
       "status": "af",
       "kind": "energie",
       "nagekeken": "2026-08-25",
-      "over": "Zeven vragen over je woning. De rekenmotor (methode 3CL-DPE 2021) vult de overige veertig velden met forfaits per bouwperiode en berekent een indicatief energielabel, je jaarkosten en de CO₂-uitstoot.",
-      "let": "Indicatie op basis van forfaitaire waarden en Météo-France-klimaatnormalen. Een officiële DPE komt van een gecertificeerd diagnostiqueur en kan afwijken.",
+      "over": "Negen vragen over je woning. De rekenmotor (methode 3CL-DPE 2021) vult de overige veertig velden met forfaits per bouwperiode en berekent een indicatief energielabel, je jaarkosten en de CO₂-uitstoot.",
+      "let": "Indicatie op basis van forfaitaire waarden en de graaduren uit de 3CL-tabel (via Peil), en waar die tabel geen waarde heeft een benadering. Een officiële DPE komt van een gecertificeerd diagnostiqueur en kan afwijken.",
       "demohuis": {
         "titel": "Pavillon uit 1968, 120 m², Hérault, elektrische verwarming",
         "archetype": {
