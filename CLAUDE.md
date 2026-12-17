@@ -190,22 +190,17 @@ de bron van de ontwerpsessie.
 
 ## Huisstijl
 
-- **Primaire kleur:** `#800000` (bordeaux), met transparante varianten `rgba(128,0,0,α)`,
-  α tussen **0.04 en 0.80**, voor vlakken en accenten.
-- **Grote koppen** (begroeting op de hub, schermtitels, artikeltitels): Source Serif 4, gewicht
-  **500** (zelf gehost in `fonts/`, ook gewicht 600 geladen). **Kleine koppen en UI-labels:**
-  Poppins, gewicht **600**.
-- **Themakleuren:** elk van de negen thema's heeft in `modules.json` (`themas[].kleur` en
-  `tint`) een eigen kleur: Geld groen, Overheid blauw, Gezondheid rood, Adressen paars, Nieuws
-  oranje, Ervaring oker, Ondernemen petrol, Wonen bordeaux, Taal grijsblauw. De kleur (donker)
-  kleurt het icoon en het accent in de kop van het themascherm, de tint is de cirkel erachter.
-  Terugval in `hub-lib.js`; `tests/hub.test.mjs` bewaakt WCAG AA (icoon tegen tint >= 3:1,
-  accent tegen pagina >= 4.5:1).
-- **Tabbalk:** vijf gelijke tabs, Home, Zoeken, Modules, Forum, Nieuws (`TABS` in `hub-lib.js`), labels 12,5 px (actief 700), balk ongeveer 74 px inclusief safe-area, tikvlak minstens 44 px. `HubLib.tabVan`: `mod` en `keuze` markeren Modules; `acc` en `over` markeren geen tab (lege tekst).
-- **Lopende tekst (body):** Mulish.
-- **Pagina-achtergrond:** `#F4F1F0`.
-- **Kaarten:** wit, `1px` rand `rgba(21,24,26,.10)`, `border-radius: 16px`.
-- Tekstkleur body `#15181A`; secundaire tekst rond `#5F6669`/`#3D4346`.
+Sinds 17-12-2026 gelijk aan Nederlanders.fr (nlfr-v2), Infofrankrijk (infofrankrijk-next) en Nedergids; wijzig maten en kleuren overal tegelijk. Oudere rondes hieronder noemen nog de vorige maten (Source Serif 4, Arial, `#F4F1F0`, ronding 16 px, 44 px, bordeaux kopbalk); die opmaak is vervallen, de beschreven werking niet.
+
+- **Kleuren:** bordeaux `#800000` voor acties en links (hover `#5E0000`), tekst `#231F1C`, lopend `#3D3732`, secundair `#6E655D`, pagina en kaarten wit, zacht vlak `#F6F2EF`, lijn en kaartrand `#ECE6E0`, rand van knoppen `#D9D1C9`, rand van invoervelden `#CBBCB9`. Grote vlakken in bordeaux blijven transparant (regel 2).
+- **Letters:** koppen Poppins 600 (h1 24 px, h2 19 of 20 px), tekst Mulish 400, 600, 700. Lopende tekst 15 tot 17 px met 1.8em (regel 1), namen 15 tot 17 px, meta 14 px, labels minstens 13 px. Source Serif 4 staat alleen nog op het landingsscherm.
+- **Themakleuren:** elk van de negen thema's heeft in `modules.json` (`themas[].kleur` en `tint`) een eigen kleur; de kleur kleurt het icoon en het accent, de tint is de cirkel erachter. `tests/hub.test.mjs` bewaakt WCAG AA.
+- **Vorm:** ronding 8 px voor knoppen, velden, kaarten en bladen; alleen filterchips, labels, schakelaars en cirkels zijn rond. Geen schaduw op kaarten. Zijmarge 16 px. Aanraakdoelen minstens 48 px. Pictogrammen zijn dunne lijnen (streek 1.25 in de balken, 1.5 in de themacirkels).
+- **Netwerkbalk:** `canet.js` van nlfr-menu (niet hier wijzigen) boven de app, alleen in de browser: niet in de geïnstalleerde app, niet in een iframe, niet offline en zonder lege ruimte als het bestand niet laadt. Schuift weg na 120 px scrollen en komt terug bovenaan (`canet-weg` op `<html>`); in een tool die het scherm vult (`data-volledig`) staat hij niet. De app is `.ifm-app`, hoogte `100dvh` min `--canet-h`.
+- **Kop:** wit, 52 px, lijn eronder; op de hub de naam InfoPoche met de vier woorden Forum, Infofrankrijk, Kalender, Nieuws op een eigen regel (op de laptop in de kop zelf), op andere schermen logo of terugpijl met de schermtitel (Poppins 18 px, bordeaux); rechts de omlijnde menuknop van 48 px.
+- **Tabbalk:** wit, 64 px plus safe-area, vijf tabs Start, Zoeken, Modules, Forum, Nieuws (`TABS` in `hub-lib.js`), labels 17 px. `HubLib.tabVan`: `mod` en `keuze` markeren Modules; `acc` en `over` markeren geen tab.
+- **Laptop (vanaf 900 px):** één kolom van 520 px.
+- **Ongewijzigd, eerdere besluiten:** de bordeaux installatiebalk, de groene band Vandaag, de sterrenkaart en planeet, het landingsscherm, het PEIL-blok (staat in Nieuwsvoorziening) en het merkteken.
 
 ## Regels
 
@@ -241,7 +236,7 @@ een taak af, commit met een heldere boodschap, en zorg dat `main` de eindtoestan
 
 ## Praktisch
 
-- Hittargets minimaal **44px**; mobile-first (canvas ~412px breed). Hoogte via `100dvh`
+- Hittargets minimaal **48px**; mobile-first (canvas ~412px breed). Hoogte via `100dvh`
   met `100vh` als terugval; de tabbalk heeft `env(safe-area-inset-bottom)`; de viewport
   laat zoomen toe (geen `user-scalable=no`).
 - Tabbalk-iconen zijn SVG-maskers (`ICONS` in `index.html`), geen Unicode-glyphs.
@@ -1005,3 +1000,7 @@ Besluit opdrachtgever (keuze C). Bovenaan het scherm staat een kaart "Rond <post
 
 - Module `recht` in `modules.json` (thema en groep geld, naast `erfrecht`): `kind: iframe`, `weergave: volledig`, url https://recht.infofrankrijk.com/. Framing gecontroleerd: geen X-Frame-Options en geen frame-ancestors-beperking. Geen tegel (de hub houdt negen themategels), geen eigen hash-route (iframe-modules hebben die niet); vindbaar via zoeken en Alle modules. Externe links in de rechtensite openen daar nog in het frame (geen `target="_blank"`); dat is een wijziging in antonnoe/recht-infofrankrijk. Service worker `VERSIE` 2026-12-09-1. Test: `tests/recht.test.mjs`.
 - Sinds 09-12-2026 (VERSIE 2026-12-09-2, besluit opdrachtgever) is de oude module `erfrecht` (Erfrecht en testament, antonnoe.github.io/erfrecht-en-testament) `zichtbaar: false`: `recht` is de enige erfrechtmodule. Test: `tests/recht.test.mjs`.
+
+## 17-12-2026: huisstijl gelijk aan de andere sites
+
+- Opdracht van de eigenaar: dezelfde huisstijl als Nederlanders.fr, Infofrankrijk en Nedergids. Alleen opmaak: inhoud, volgorde, routes en werking van de schermen zijn niet gewijzigd. Regels staan onder "Huisstijl" bovenaan. Service worker `VERSIE` 2026-12-17-1 (netwerk eerst, dus de nieuwe versie komt bij de eerstvolgende keer openen; de versiebalk meldt hem in een open app). Tests: `tests/huisstijl.test.mjs`; de stijlcontroles in de andere tests zijn bijgewerkt.

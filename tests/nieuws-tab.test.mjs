@@ -125,7 +125,7 @@ test("index.html: de Nieuws-tab leest Nieuwsvoorziening; nlfr-menu alleen nog vo
 test("index.html: beeld met onderschrift, PEIL-regel en link naar het hele nieuws; hittargets en lettergrootte", () => {
   assert.match(html, /data-nw-beeld="1"/);
   assert.match(html, /<img src="\{\{ b\.beeldSrc \}\}"[^>]*loading="lazy"/);
-  assert.match(html, /data-nw-peil="1" href="\{\{ q\.href \}\}"[^>]*min-height:44px/);
+  assert.match(html, /data-nw-peil="1" href="\{\{ q\.href \}\}"[^>]*min-height:48px/);
   assert.match(html, /<a data-nw-alles="1" href="\{\{ nwAlles\.href \}\}" target="_blank" rel="noopener"[^>]*min-height:56px/);
   assert.match(html, /Raakt PEIL: /);
   assert.match(html, /Lees het origineel \(nieuw tabblad\)/);

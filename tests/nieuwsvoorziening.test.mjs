@@ -100,7 +100,7 @@ test("index.html: script, service worker, overheidskaart in nieuw tabblad met re
   const kaart = html.match(/<a data-nv-kaart="1"[^>]*>/)[0];
   assert.match(kaart, /target="_blank"/);
   assert.match(kaart, /rel="noopener"/);
-  assert.match(kaart, /min-height:44px/);
+  assert.match(kaart, /min-height:48px/);
   assert.match(html, /data-nv-aanduiding="1"/);
   assert.match(html, /data-nv-opnieuw="1"[^>]*min-height:48px/);
 });

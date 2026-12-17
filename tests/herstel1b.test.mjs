@@ -93,7 +93,7 @@ test('2. postcodeblad opent niet vanzelf, wel via kaart of menu, sluit op buiten
 
 test('8. aanraakdoelen en de balk onder een blad', () => {
   const h = lees('index.html');
-  assert.ok(/aria-label="Wissen" style="width:44px;height:44px/.test(h));
-  assert.ok(/aria-label="Sluiten" style="flex:none;width:44px;height:44px/.test(h));
+  assert.ok(/aria-label="Wissen" style="width:48px;height:48px/.test(h));
+  assert.ok(/aria-label="Sluiten" style="flex:none;width:48px;height:48px/.test(h));
   assert.ok(!/weg:st\.balkWeg \? "1" : ""\}\) && !st\.installBlad/.test(h), 'de balk blijft onder het blad staan');
 });

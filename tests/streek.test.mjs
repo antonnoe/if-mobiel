@@ -211,7 +211,7 @@ test("F: een meerdaags voorkomen staat één keer; dat al loopt staat onder Loop
 test("G: blad (gekozen vet, bordeaux en vink; buren op afstand), beschrijving op zinseinde, label voor-regel", () => {
   assert.ok(cat.streek.centra["24"] && cat.streek.centra["47"]);
   assert.match(html, /\.sort\(\(x, y\) => afDep\(x\) - afDep\(y\)\)/);
-  assert.match(html, /font:700 15px\/1\.3 Mulish;color:#800000/);
+  assert.match(html, /font:700 16px\/1\.3 Mulish;color:#800000/);
   assert.match(html, /<path d="m5 12\.5 4\.5 4\.5L19 7\.5"\/>/);
   assert.equal(S.knipBeschrijving("Eerste zin. Tweede zin is lang en loopt ver voorbij de grens van de tekst ok.", 40), "Eerste zin.");
   assert.equal(S.knipBeschrijving("Een hele lange eerste zin zonder punt die maar doorgaat", 30), "Een hele lange eerste zin…");

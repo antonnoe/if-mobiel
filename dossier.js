@@ -14,21 +14,21 @@
 
   // Alle styling inline (huisstijl); lopende tekst met regelafstand 1.8em, rest compact.
   var STIJL = {
-    p: "margin:0 0 12px;font:500 14.5px/1.8em Mulish,system-ui,sans-serif;color:#3D4346;text-wrap:pretty",
+    p: "margin:0 0 12px;font:400 16px/1.8em Mulish,system-ui,sans-serif;color:#3D3732;text-wrap:pretty",
     ul: "margin:0 0 12px;padding-left:22px", ol: "margin:0 0 12px;padding-left:22px",
-    li: "margin:0 0 6px;font:500 14.5px/1.8em Mulish,system-ui,sans-serif;color:#3D4346",
-    h2: "font-family:Poppins,system-ui,sans-serif;font-weight:600;font-size:19px;line-height:1.25;margin:22px 0 8px;color:#15181A",
-    h3: "font-family:Poppins,system-ui,sans-serif;font-weight:600;font-size:16.5px;line-height:1.3;margin:20px 0 6px;color:#15181A",
-    h4: "font-family:Poppins,system-ui,sans-serif;font-weight:600;font-size:15px;line-height:1.3;margin:16px 0 6px;color:#15181A",
-    strong: "font-weight:700;color:#15181A", b: "font-weight:700;color:#15181A", em: "font-style:italic",
-    small: "font-size:12.5px;color:#5F6669",
+    li: "margin:0 0 6px;font:400 16px/1.8em Mulish,system-ui,sans-serif;color:#3D3732",
+    h2: "font-family:Poppins,system-ui,sans-serif;font-weight:600;font-size:19px;line-height:1.25;margin:22px 0 8px;color:#231F1C",
+    h3: "font-family:Poppins,system-ui,sans-serif;font-weight:600;font-size:17px;line-height:1.3;margin:20px 0 6px;color:#231F1C",
+    h4: "font-family:Poppins,system-ui,sans-serif;font-weight:600;font-size:16px;line-height:1.3;margin:16px 0 6px;color:#231F1C",
+    strong: "font-weight:700;color:#231F1C", b: "font-weight:700;color:#231F1C", em: "font-style:italic",
+    small: "font-size:14px;color:#6E655D",
     a: "color:#800000;text-decoration:underline;word-break:break-word",
-    img: "display:block;max-width:100%;height:auto;border-radius:12px;margin:12px auto",
-    table: "border-collapse:collapse;min-width:100%;font:500 13px/1.45 Mulish,system-ui,sans-serif;color:#3D4346",
-    th: "text-align:left;vertical-align:top;padding:8px 10px;background:rgba(128,0,0,.06);border:1px solid rgba(21,24,26,.10);font-weight:700;color:#15181A",
-    td: "vertical-align:top;padding:8px 10px;border:1px solid rgba(21,24,26,.10)",
+    img: "display:block;max-width:100%;height:auto;border-radius:8px;margin:12px auto",
+    table: "border-collapse:collapse;min-width:100%;font:400 14px/1.45 Mulish,system-ui,sans-serif;color:#3D3732",
+    th: "text-align:left;vertical-align:top;padding:8px 10px;background:rgba(128,0,0,.06);border:1px solid #ECE6E0;font-weight:700;color:#231F1C",
+    td: "vertical-align:top;padding:8px 10px;border:1px solid #ECE6E0",
     blockquote: "margin:12px 0;padding:8px 14px;border-left:3px solid rgba(128,0,0,.30);background:rgba(128,0,0,.04)",
-    hr: "border:0;border-top:1px solid rgba(21,24,26,.10);margin:18px 0"
+    hr: "border:0;border-top:1px solid #ECE6E0;margin:18px 0"
   };
 
   function absolutUrl(w, basis) {
@@ -152,7 +152,7 @@
     });
     Array.prototype.slice.call(body.querySelectorAll("table")).forEach(function (tb) {
       var w = doc.createElement("div");
-      w.setAttribute("style", "overflow-x:auto;-webkit-overflow-scrolling:touch;margin:12px 0;border-radius:12px");
+      w.setAttribute("style", "overflow-x:auto;-webkit-overflow-scrolling:touch;margin:12px 0;border-radius:8px");
       tb.parentNode.insertBefore(w, tb); w.appendChild(tb);
     });
     Array.prototype.slice.call(body.querySelectorAll("*")).forEach(function (el) {

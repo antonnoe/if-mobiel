@@ -85,13 +85,13 @@
 
   // De vijf tabs, gelijke plekken. icon verwijst naar een sleutel in ICONS (index.html).
   var TABS = [
-    { id: "hub", label: "Home", icon: "hub" },
+    { id: "hub", label: "Start", icon: "hub" },
     { id: "zoek", label: "Zoeken", icon: "zoek" },
     { id: "mod", label: "Modules", icon: "mod" },
     { id: "gem", label: "Forum", icon: "gem" },
     { id: "nieuws", label: "Nieuws", icon: "act" }
   ];
-  // Bij welke tab hoort een scherm? Alles wat niet apart genoemd is hoort bij Home (themaschermen, taal,
+  // Bij welke tab hoort een scherm? Alles wat niet apart genoemd is hoort bij Start (themaschermen, taal,
   // regio, AI-tools, dossier). Alle modules en Mijn modules horen bij Modules; een draad hoort bij Forum.
   // Profiel en Over ons staan in het hamburgermenu en markeren geen tab (lege tekst).
   function tabVan(screen) {

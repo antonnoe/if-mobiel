@@ -385,7 +385,7 @@ test("schil: anoniem, time-out, laadtoken, geen opslag, geen innerHTML, band all
   const iZoek = html.indexOf('id="hubq"'), iLetOp = html.indexOf('data-letop="1"'), iBand = html.indexOf('data-vandaag="1"');
   assert.ok(iZoek > 0 && iLetOp > iZoek && iBand > iLetOp, "volgorde zoekbalk, Let op, band (op Categorieën)");
   assert.match(html, /<sc-if value="\{\{ vdToon \}\}" hint-placeholder-val="\{\{ false \}\}">\s*<div data-vandaag="1"/);
-  assert.match(html, /margin:14px 16px 0;border-radius:18px;padding:14px 16px 6px;background:#2f6b3d;color:#fff/);
+  assert.match(html, /margin:14px 16px 0;border-radius:8px;padding:14px 16px 6px;background:#2f6b3d;color:#fff/);
   assert.match(blok, /vdToon: aan/);
   assert.match(blok, /\(st\.vdRegels \|\| \[\]\)\.length > 0/);
   assert.match(html, /this\.vdCheck\(\); this\.startLaad\(\); this\.histSync\(\)/);
@@ -403,16 +403,16 @@ test("scherm: kopbalk zonder themanaam, schakelaar, navigatiekop, raster, een fi
   assert.match(html, /titles = \{[^}]*kalender:"Kalender Frankrijk"/);
   assert.match(html, /const subs = \{[^}]*kalender:""/, "geen themanaam (Overheid) onder de titel");
   assert.ok(!/kalender:"Overheid"/.test(html));
-  // schakelaar Week | Maand: twee gelijke helften, 44 px, aria-pressed, actief bordeaux met witte tekst
-  assert.match(scherm, /data-kal-schakel[\s\S]{0,400}aria-pressed="\{\{ kalIsWeek \}\}"[\s\S]{0,200}min-height:44px/);
+  // schakelaar Week | Maand: twee gelijke helften, 48 px, aria-pressed, actief bordeaux met witte tekst
+  assert.match(scherm, /data-kal-schakel[\s\S]{0,400}aria-pressed="\{\{ kalIsWeek \}\}"[\s\S]{0,200}min-height:48px/);
   assert.match(scherm, /aria-pressed="\{\{ kalIsMaand \}\}"/);
   assert.match(scherm, />Week<\/button>/); assert.match(scherm, />Maand<span data-abonnee-label/);
-  assert.match(html, /kalWeekBg: maand \? "transparent" : "#800000", kalWeekFg: maand \? "#3D4346" : "#fff"/);
+  assert.match(html, /kalWeekBg: maand \? "transparent" : "#800000", kalWeekFg: maand \? "#3D3732" : "#fff"/);
   assert.match(html, /kalWeergave:"maand"/, "standaard Maand");
-  // navigatiekop: pijl vorige en volgende van 44 px, titel in Source Serif 4, tekstknop Vandaag
-  assert.match(scherm, /width:44px;height:44px[\s\S]{0,300}\{\{ kalVorigeLabel \}\}|aria-label="\{\{ kalVorigeLabel \}\}" style="flex:none;width:44px;height:44px/);
-  assert.match(scherm, /aria-label="\{\{ kalVolgendeLabel \}\}" style="flex:none;width:44px;height:44px/);
-  assert.match(scherm, /data-kal-periode[^>]*Source Serif 4/);
+  // navigatiekop: pijl vorige en volgende van 48 px, titel in Poppins, tekstknop Vandaag
+  assert.match(scherm, /width:48px;height:48px[\s\S]{0,300}\{\{ kalVorigeLabel \}\}|aria-label="\{\{ kalVorigeLabel \}\}" style="flex:none;width:48px;height:48px/);
+  assert.match(scherm, /aria-label="\{\{ kalVolgendeLabel \}\}" style="flex:none;width:48px;height:48px/);
+  assert.match(scherm, /data-kal-periode[^>]*Poppins/);
   assert.match(scherm, /data-kal-vandaag="1"[^>]*color:#800000[^>]*>Vandaag</);
   // dagcellen zijn knoppen met aria-label en aria-pressed, week en maand
   assert.equal((scherm.match(/<button data-kal-dag="1"[^>]*aria-label="\{\{ c\.label \}\}" aria-pressed="\{\{ c\.gekozen \}\}"/g) || []).length, 2, "week en maand");
@@ -431,9 +431,9 @@ test("scherm: kopbalk zonder themanaam, schakelaar, navigatiekop, raster, een fi
   assert.match(html, /rand: actief \? "rgba\(128,0,0,\.35\)"/); assert.match(html, /vlak: actief \? "rgba\(128,0,0,\.08\)"/);
   assert.match(html, /chip\("Alles", rubriek === "alles"/);
   assert.match(scherm, /data-kal-rubrieken="1" style="display:flex;flex-wrap:wrap;gap:0 8px/);
-  assert.match(scherm, /min-height:44px;margin:0;padding:0 14px;border-radius:999px/, "chips van 44 px zonder marge: zelfde rijhoogte als 40 plus 2 plus 2");
-  // lege uitkomst: tekst en knop Toon alles (44 px) die het filter wist
-  assert.match(scherm, /data-kal-toonalles="1" style="[^"]*min-height:44px[^"]*">Toon alles</);
+  assert.match(scherm, /min-height:48px;margin:0;padding:0 14px;border-radius:999px/, "chips van 48 px zonder marge: zelfde rijhoogte als 40 plus 2 plus 2");
+  // lege uitkomst: tekst en knop Toon alles (48 px) die het filter wist
+  assert.match(scherm, /data-kal-toonalles="1" style="[^"]*min-height:48px[^"]*">Toon alles</);
   assert.match(html, /kalToonAlles: \(\) => this\.setState\(\{kalRubriek:"alles"\}\)/);
   assert.match(html, /kalToonKnop: leeg && !!rubNaam && !dagLeeg/);
   assert.match(html, /Kl\.leegTekst\(rubNaam, "week", lopend\.length\)/); assert.match(html, /Kl\.leegTekst\(rubNaam, "maand"\)/);
@@ -445,8 +445,8 @@ test("scherm: kopbalk zonder themanaam, schakelaar, navigatiekop, raster, een fi
   assert.ok(iLegenda < iLoopt && iLoopt < iGroepen, "maand: legenda, dan Loopt deze maand, dan de items van de dag");
   const iChips = scherm.indexOf("data-kal-rubrieken"), iWeek = scherm.indexOf("data-kal-week"), iMaand = scherm.indexOf("data-kal-maand");
   assert.ok(iWeek < iLoopt && iMaand < iLegenda && iLegenda < iLoopt && iLoopt < iChips && iChips < iGroepen, "dagkolommen of raster, legenda, ingeklapte Loopt, chips, daglijst");
-  // ingeklapt: een knop van 44 px met kop, aantal en pijl; de lijst staat alleen open met kalLooptOpen
-  assert.match(scherm, /data-kal-loopt-knop="1" style="[^"]*min-height:44px/);
+  // ingeklapt: een knop van 48 px met kop, aantal en pijl; de lijst staat alleen open met kalLooptOpen
+  assert.match(scherm, /data-kal-loopt-knop="1" style="[^"]*min-height:48px/);
   assert.match(scherm, /aria-expanded="\{\{ kalLooptOpen \}\}"/);
   assert.match(scherm, /<sc-if value="\{\{ kalLooptOpen \}\}"[^>]*>\s*<div data-kal-loopt-lijst/);
   assert.match(scherm, /\{\{ kalLooptTel \}\}/);
@@ -463,7 +463,7 @@ test("scherm: kopbalk zonder themanaam, schakelaar, navigatiekop, raster, een fi
   assert.ok(!/a\.naam \}\} &#8599;<\/a>\s*<\/sc-for>\s*<\/div>\s*<\/section>\s*<\/sc-if>/.test(scherm), "geen rij knoppen meer in de kaart");
   assert.match(html, /data-kal-aboblad="1"/);
   assert.match(html, /data-kal-abo-alles="1"[^>]*>\{\{ kalAboAllesTekst \}\}/);
-  assert.match(html, /<sc-for list="\{\{ kalAboRijen \}\}" as="a"[\s\S]{0,200}min-height:44px/);
+  assert.match(html, /<sc-for list="\{\{ kalAboRijen \}\}" as="a"[\s\S]{0,200}min-height:48px/);
   assert.match(html, /kalAboAllesUrl: Kl \? Kl\.icalUrl\("alles"\)/);
   assert.match(html, /kalAboRijen: abo\.filter\(a => a\.id !== "alles"\)/);
   assert.match(html, /target="_blank" rel="noopener" data-kal-abo-alles/);
@@ -608,7 +608,7 @@ test("aanvulling: bereik, titelgrootte en schil", () => {
   const scherm = html.slice(html.indexOf("data-kalender=\"1\""));
   assert.match(scherm, /data-kal-periode="1"[^>]*white-space:nowrap/);
   assert.match(scherm, /data-kal-aanvulling="1"/);
-  assert.match(scherm, /data-kal-aanvmeer="1"[^>]*min-height:44px/);
+  assert.match(scherm, /data-kal-aanvmeer="1"[^>]*min-height:48px/);
   assert.ok(scherm.indexOf("data-kal-groepen") < scherm.indexOf('data-kal-leeg="1"'), "de datumkop staat boven de melding");
   assert.ok(scherm.indexOf('data-kal-leeg="1"') < scherm.indexOf("data-kal-aanvulling"), "de aanvulling staat onder de melding");
   assert.match(html, /Kl\.leegTekst\(rubNaam, "dag"\)/);
@@ -639,8 +639,8 @@ test("naamdag in de band (9 november 2026): pure functie en schil", () => {
   const regels = [1, 2, 3, 4].map(i => ({ soort: "vandaag", kop: "Vandaag, maandag 9 november.", titel: "Item " + i, tekst: "x", id: "i" + i }));
   assert.equal(Kl.bandRegels({ ...ok, regels }).length, 3);
   assert.ok(Kl.bandRegels({ ...ok, regels }).every(r => !/Bonne/.test(r.tekst)));
-  // schil: onder het label VANDAAG, Mulish 600, 13 px, #DCE8DF, geen hoofdletters, margin-top 4px, display block; tekst nooit via innerHTML
-  assert.match(html, /<span data-naamdag="1" style="display:block;font:600 13px\/1\.3 Mulish;color:#DCE8DF/);
+  // schil: onder het label VANDAAG, Mulish 600, 14 px, #DCE8DF, geen hoofdletters, margin-top 4px, display block; tekst nooit via innerHTML
+  assert.match(html, /<span data-naamdag="1" style="display:block;font:600 14px\/1\.3 Mulish;color:#DCE8DF/);
   assert.match(html, /\{\{ vdNaamdag \}\}/);
   assert.match(html, /vdHeeftNaamdag: aan && !!st\.vdNaamdag/);
   assert.match(html, /Kl\.naamdagTekst\(data\)/);
@@ -749,7 +749,7 @@ test("band Vandaag, variant A (9 november 2026): kop, eerste zin, maantje, link 
   assert.equal(Kl.maanPad("__proto__"), "");
   // schil
   const band = html.slice(html.indexOf('data-vandaag="1"'), html.indexOf('data-vandaag="1"') + 4000);
-  assert.match(band, /font:800 12px Mulish;letter-spacing:1\.5px;color:#DCE8DF">\{\{ vdKop \}\}/);
+  assert.match(band, /font:700 14px Mulish;letter-spacing:1\.5px;color:#DCE8DF">\{\{ vdKop \}\}/);
   assert.match(band, /<svg width="30" height="30" viewBox="0 0 30 30" role="img" aria-label="\{\{ vdMaanNaam \}\}"><circle cx="15" cy="15" r="12\.5" fill="rgba\(0,0,0,\.28\)" stroke="#DCE8DF" stroke-width="1\.5"><\/circle><sc-if value="\{\{ vdFase1 \}\}"/);
   // geen hole in <path d> (consolefouten); de statische paden in de template zijn die van de lib, een per fase
   Object.keys(Kl.MAAN_PADEN).forEach((f, i) => {
@@ -757,10 +757,10 @@ test("band Vandaag, variant A (9 november 2026): kop, eerste zin, maantje, link 
     assert.ok(band.includes('<sc-if value="{{ vdFase' + i + ' }}" hint-placeholder-val="{{ false }}"><path data-fase="' + f + '" d="' + Kl.MAAN_PADEN[f] + '" fill="#DCE8DF"></path></sc-if>'), f);
     assert.ok(html.includes('vdFase' + i + ': !!st.vdMaan && st.vdMaan.fase === "' + f + '"'), f);
   });
-  assert.match(band, /font:600 11\.5px Mulish;color:#DCE8DF;white-space:nowrap">\{\{ vdMaanNaam \}\}/);
+  assert.match(band, /font:600 13px Mulish;color:#DCE8DF;white-space:nowrap">\{\{ vdMaanNaam \}\}/);
   assert.match(band, /<sc-if value="\{\{ vdHeeftMaan \}\}"/);
   assert.ok(!/Kalender Frankrijk &#8594;/.test(band), "de pijl rechtsboven is weg");
-  assert.match(band, /data-vandaag-link="1" onClick="\{\{ vdOpen \}\}" style="[^"]*min-height:44px[^"]*border-top:1px solid rgba\(255,255,255,\.22\)[^"]*font:700 14px Mulish"><span>Bekijk de hele kalender<\/span><span aria-hidden="true">&#8594;<\/span>/);
+  assert.match(band, /data-vandaag-link="1" onClick="\{\{ vdOpen \}\}" style="[^"]*min-height:48px[^"]*border-top:1px solid rgba\(255,255,255,\.22\)[^"]*font:700 15px Mulish"><span>Bekijk de hele kalender<\/span><span aria-hidden="true">&#8594;<\/span>/);
   assert.match(html, /vdMaan: status === 200 \? Kl\.maanLezen\(data\) : null/);
   assert.match(html, /vdHeeftMaan: aan && !!st\.vdMaan/);
   assert.ok(!/innerHTML/.test(band) && !/innerHTML[^\n]*vdMaan/.test(html));

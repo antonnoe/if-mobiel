@@ -7,9 +7,9 @@ const lees = f => fs.readFileSync(new URL("../" + f, import.meta.url), "utf8");
 const html = lees("index.html");
 const pir = JSON.parse(lees("piramide.json"));
 
-test("hub: themategels compact, minstens 11,5 px en 44 px tikvlak", () => {
+test("hub: themategels compact, minstens 13 px en 48 px tikvlak", () => {
   const blok = html.slice(html.indexOf('list="{{ hubTegels }}"'), html.indexOf('data-hubextra="dossier"'));
-  assert.match(blok, /font-size:11\.5px/);
+  assert.match(blok, /font-size:13px/);
   assert.match(blok, /min-height:88px/);
   assert.match(html, /themaIcoStijl\(t\.id, k\.kleur, 28\)/);
 });

@@ -31,7 +31,7 @@ test("contrastberekening klopt", () => {
 
 test("negen themakleuren in modules.json, contrast minstens AA", () => {
   assert.equal(cat.themas.length, 9);
-  const kaart = "#FFFFFF", pagina = "#F4F1F0", tekst = "#15181A";
+  const kaart = "#FFFFFF", pagina = "#FFFFFF", tekst = "#231F1C";
   cat.themas.forEach(t => {
     assert.match(t.kleur || "", /^#[0-9a-fA-F]{6}$/, "kleur ontbreekt bij " + t.id);
     assert.match(t.tint || "", /^#[0-9a-fA-F]{6}$/, "tint ontbreekt bij " + t.id);
@@ -48,17 +48,17 @@ test("negen themakleuren in modules.json, contrast minstens AA", () => {
 test("themakleur-terugval in de code bij ontbrekend veld", () => {
   Object.keys(L.THEMA_KLEUREN).forEach(id => {
     const k = L.themaKleur({ id });
-    assert.ok(L.contrast(k.kleur, k.tint) >= 3 && L.contrast(k.kleur, "#F4F1F0") >= 4.5, id);
+    assert.ok(L.contrast(k.kleur, k.tint) >= 3 && L.contrast(k.kleur, "#FFFFFF") >= 4.5, id);
   });
   assert.deepEqual(L.themaKleur({ id: "onbekend", kleur: "rood" }), { kleur: "#800000", tint: "#F3E0E0" });
 });
 
 test("vijf tabs met de juiste labels, ook in de app", () => {
-  assert.deepEqual(L.TABS.map(t => t.label), ["Home", "Zoeken", "Modules", "Forum", "Nieuws"]);
+  assert.deepEqual(L.TABS.map(t => t.label), ["Start", "Zoeken", "Modules", "Forum", "Nieuws"]);
   const bron = lees("hub-lib.js");
-  ["Home", "Zoeken", "Modules", "Forum", "Nieuws"].forEach(l => assert.ok(bron.includes('label: "' + l + '"')));
+  ["Start", "Zoeken", "Modules", "Forum", "Nieuws"].forEach(l => assert.ok(bron.includes('label: "' + l + '"')));
   L.TABS.forEach(t => assert.ok(new RegExp("\\n  " + t.icon + ":\\s+'<svg").test(html), "icoon " + t.icon + " ontbreekt in ICONS"));
-  assert.ok(html.includes("repeat(5,1fr)") && html.includes("HubLib.TABS.map"));
+  assert.ok(html.includes('data-onderbalk="1"') && html.includes("HubLib.TABS.map"));
 });
 
 test("elk scherm hoort bij een tab", () => {

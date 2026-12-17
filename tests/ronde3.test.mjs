@@ -29,7 +29,7 @@ test("B2: volgorde van het scherm Categorieën (de oude startpagina; nieuwe volg
 test("B2: vraagveld is een echt veld (id hubq), juiste placeholder, navigeert nooit per toets", () => {
   const j = html.indexOf('data-hubzoek="1"');
   const blok = html.slice(j, j + 900);
-  assert.match(blok, /border:1\.5px solid #d8cfcc/);
+  assert.match(blok, /border:1px solid #CBBCB9/);
   assert.match(blok, /placeholder="Typ je vraag"/);
   const tag = html.slice(html.indexOf('<input id="hubq"'), html.indexOf('<input id="hubq"') + 500).match(/<input[^>]*>/)[0];
   assert.ok(!/onFocus|onBlur/.test(tag));
@@ -61,13 +61,13 @@ test("B2: onze platforms in de afgesproken volgorde, Nedergids als link met post
   assert.match(html, /cafeclaude: \(\) => this\.route\(this\.vindModule\("cafeclaude"\)\)/);
   assert.match(html, /kalender: \(\) => this\.go\("kalender"\)/);
   assert.match(html, /gemeente: \(\) => this\.openRegio\(\)/);
-  assert.ok(html.includes("min-height:44px;padding:0 16px"));
+  assert.ok(html.includes("min-height:48px;padding:0 16px"));
 });
 
 test("B2: blok Word abonnee, één regel uit de data, knop naar abonneeUrl", () => {
   assert.equal(H.aboRegel(cat.startpagina), "Kort antwoord met AI · Dossier Frankrijk · kalender per maand");
   const j = html.indexOf('data-abonneeblok="1"'), blok = html.slice(j, j + 1200);
-  assert.match(blok, /border:1\.5px solid #800000/);
+  assert.match(blok, /border:1px solid #800000/);
   assert.ok(blok.includes(">Word abonnee<") && blok.includes("Je steunt er ook het netwerk mee.") && blok.includes("Bekijk het abonnement") && blok.includes("{{ abonneeUitlegUrl }}"));
 });
 

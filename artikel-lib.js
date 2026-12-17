@@ -117,25 +117,25 @@
   }
 
   // ---- Opschonen ---------------------------------------------------------------------------
-  var KLEUR = "#15181A";
+  var KLEUR = "#231F1C";
   var STIJL = {
-    p: "margin:14px 0 0;font:400 16px Mulish,system-ui,sans-serif;line-height:1.8em;color:" + KLEUR + ";text-wrap:pretty",
+    p: "margin:14px 0 0;font:400 17px Mulish,system-ui,sans-serif;line-height:1.8em;color:" + KLEUR + ";text-wrap:pretty",
     ul: "margin:14px 0 0;padding-left:22px", ol: "margin:14px 0 0;padding-left:22px",
-    li: "margin:6px 0 0;font:400 16px Mulish,system-ui,sans-serif;line-height:1.8em;color:" + KLEUR,
-    h2: "margin:26px 0 0;font:500 21px 'Source Serif 4',Georgia,serif;line-height:1.25;color:" + KLEUR,
-    h3: "margin:22px 0 0;font:500 18px 'Source Serif 4',Georgia,serif;line-height:1.3;color:" + KLEUR,
-    h4: "margin:18px 0 0;font:600 15px Poppins,system-ui,sans-serif;line-height:1.35;color:" + KLEUR,
+    li: "margin:6px 0 0;font:400 17px Mulish,system-ui,sans-serif;line-height:1.8em;color:" + KLEUR,
+    h2: "margin:26px 0 0;font:600 19px/1.2 Poppins,system-ui,sans-serif;line-height:1.25;color:" + KLEUR,
+    h3: "margin:22px 0 0;font:600 17px/1.2 Poppins,system-ui,sans-serif;line-height:1.3;color:" + KLEUR,
+    h4: "margin:18px 0 0;font:600 16px Poppins,system-ui,sans-serif;line-height:1.35;color:" + KLEUR,
     strong: "font-weight:700", b: "font-weight:700", em: "font-style:italic", i: "font-style:italic",
-    small: "font-size:13px;color:#5F6669",
+    small: "font-size:14px;color:#6E655D",
     a: "color:#800000;text-decoration:underline;word-break:break-word",
-    img: "display:block;max-width:100%;height:auto;border-radius:12px;margin:16px auto 0",
+    img: "display:block;max-width:100%;height:auto;border-radius:8px;margin:16px auto 0",
     figure: "margin:16px 0 0",
-    figcaption: "margin:6px 0 0;font:500 13px Mulish,system-ui,sans-serif;line-height:1.6;color:#5F6669",
-    table: "border-collapse:collapse;min-width:100%;font:500 14px/1.5 Mulish,system-ui,sans-serif;color:#3D4346",
-    th: "text-align:left;vertical-align:top;padding:8px 10px;background:rgba(128,0,0,.06);border:1px solid rgba(21,24,26,.10);font-weight:700;color:" + KLEUR,
-    td: "vertical-align:top;padding:8px 10px;border:1px solid rgba(21,24,26,.10)",
-    blockquote: "margin:16px 0 0;padding:6px 16px;border-left:3px solid rgba(128,0,0,.30);background:rgba(128,0,0,.04);border-radius:0 12px 12px 0",
-    hr: "border:0;border-top:1px solid rgba(21,24,26,.10);margin:22px 0"
+    figcaption: "margin:6px 0 0;font:400 14px Mulish,system-ui,sans-serif;line-height:1.6;color:#6E655D",
+    table: "border-collapse:collapse;min-width:100%;font:400 15px/1.5 Mulish,system-ui,sans-serif;color:#3D3732",
+    th: "text-align:left;vertical-align:top;padding:8px 10px;background:rgba(128,0,0,.06);border:1px solid #ECE6E0;font-weight:700;color:" + KLEUR,
+    td: "vertical-align:top;padding:8px 10px;border:1px solid #ECE6E0",
+    blockquote: "margin:16px 0 0;padding:6px 16px;border-left:3px solid rgba(128,0,0,.30);background:rgba(128,0,0,.04);border-radius:0 8px 8px 0",
+    hr: "border:0;border-top:1px solid #ECE6E0;margin:22px 0"
   };
 
   // ---- Ankerbalk (12-11-2026) ---------------------------------------------------------------
@@ -144,8 +144,8 @@
   // het artikel springen (afgehandeld in index.html via [data-sprong]); elk doel krijgt een knopje terug naar de rij.
   var ANKER = {
     balk: "display:flex;flex-wrap:wrap;gap:6px;margin:16px 0 0",
-    knop: "min-width:44px;min-height:44px;padding:0 10px;border-radius:10px;border:1px solid rgba(128,0,0,.30);background:#fff;color:#800000;font:600 15px/1 Poppins,system-ui,sans-serif;cursor:pointer",
-    terug: "flex:none;margin-left:auto;min-height:44px;padding:0 4px 0 12px;border:0;background:none;color:#800000;font:600 12.5px/44px Mulish,system-ui,sans-serif;cursor:pointer"
+    knop: "min-width:48px;min-height:48px;padding:0 10px;border-radius:8px;border:1px solid #D9D1C9;background:#fff;color:#800000;font:600 16px/1 Poppins,system-ui,sans-serif;cursor:pointer",
+    terug: "flex:none;margin-left:auto;min-height:48px;padding:0 4px 0 12px;border:0;background:none;color:#800000;font:600 14px/44px Mulish,system-ui,sans-serif;cursor:pointer"
   };
   function vindAnkerbalken(body) {
     var uit = [], gezien = [];
@@ -253,10 +253,10 @@
     return { soort: "extern", href: u.href, naam: schoneHost(u.hostname), label: "Interactieve tool", knop: "Open de tool \u2197" };
   }
   var KAART = {
-    kaart: "margin:18px 0 0;padding:16px;border-radius:16px;background:rgba(128,0,0,.05);border:1px solid rgba(128,0,0,.16)",
-    label: "font:700 12px Mulish,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#800000",
-    naam: "margin:5px 0 0;font:600 16px Poppins,system-ui,sans-serif;line-height:1.3;color:" + KLEUR + ";overflow-wrap:anywhere",
-    knop: "display:flex;align-items:center;justify-content:center;min-height:48px;margin-top:12px;border-radius:12px;background:#800000;color:#fff;font:700 14.5px Mulish,system-ui,sans-serif;text-decoration:none"
+    kaart: "margin:18px 0 0;padding:16px;border-radius:8px;background:rgba(128,0,0,.05);border:1px solid #ECE6E0",
+    label: "font:700 14px Mulish,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#800000",
+    naam: "margin:5px 0 0;font:600 17px Poppins,system-ui,sans-serif;line-height:1.3;color:" + KLEUR + ";overflow-wrap:anywhere",
+    knop: "display:flex;align-items:center;justify-content:center;min-height:48px;margin-top:12px;border-radius:8px;background:#800000;color:#fff;font:700 16px Mulish,system-ui,sans-serif;text-decoration:none"
   };
   function maakKaart(doc, k) {
     var kaart = doc.createElement("div"); kaart.setAttribute("style", KAART.kaart); kaart.setAttribute("data-toolkaart", k.soort);
@@ -327,11 +327,11 @@
   // de eigen inline opmaak wordt altijd gewist, dus zonder dit zijn het kale regels tekst zonder ruimte ertussen. Ze krijgen de
   // tegelstijl van de app en staan, als er meer dan één op een rij staan, naast elkaar in twee kolommen.
   var TEGEL = {
-    cel: "box-sizing:border-box;min-width:0;padding:14px;border-radius:16px;background:#fff;border:1px solid rgba(21,24,26,.10)",
-    titel: "margin:0 0 6px;font:600 14.5px/1.35 Poppins,system-ui,sans-serif;color:" + KLEUR + ";overflow-wrap:anywhere",
-    tekst: "margin:0 0 8px;font:400 14px/1.7 Mulish,system-ui,sans-serif;color:#3D4346;overflow-wrap:anywhere",
-    item: "margin:6px 0 0;font:400 13.5px/1.5 Mulish,system-ui,sans-serif;color:#3D4346;overflow-wrap:anywhere",
-    lijst: "margin:8px 0 0;font:400 14px/1.6 Mulish,system-ui,sans-serif;color:#3D4346;overflow-wrap:anywhere",
+    cel: "box-sizing:border-box;min-width:0;padding:14px;border-radius:8px;background:#fff;border:1px solid #ECE6E0",
+    titel: "margin:0 0 6px;font:600 16px/1.35 Poppins,system-ui,sans-serif;color:" + KLEUR + ";overflow-wrap:anywhere",
+    tekst: "margin:0 0 8px;font:400 15px/1.7 Mulish,system-ui,sans-serif;color:#3D3732;overflow-wrap:anywhere",
+    item: "margin:6px 0 0;font:400 15px/1.5 Mulish,system-ui,sans-serif;color:#3D3732;overflow-wrap:anywhere",
+    lijst: "margin:8px 0 0;font:400 15px/1.6 Mulish,system-ui,sans-serif;color:#3D3732;overflow-wrap:anywhere",
     raster: "display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:16px 0 0"
   };
   function stijlVan(el) { return String(el.getAttribute("style") || "").toLowerCase().replace(/\s+/g, ""); }
@@ -357,7 +357,7 @@
   }
   // Uitlijning blijft: alleen text-align (midden of rechts), want de rest van de opmaak van het artikel wordt gewist.
   // Een label met rand, afronding en inline-block (een "pil", zoals de aslabels in het waardekwadrant) krijgt de chipstijl van de app.
-  var CHIP = "display:inline-block;padding:6px 14px;border-radius:999px;border:1.5px solid #800000;color:#800000;font:700 13px/1.3 Mulish,system-ui,sans-serif";
+  var CHIP = "display:inline-block;padding:6px 14px;border-radius:999px;border:1px solid #800000;color:#800000;font:700 14px/1.3 Mulish,system-ui,sans-serif";
   function onthoudOpmaak(body) {
     Array.prototype.slice.call(body.querySelectorAll("[style]")).forEach(function (el) {
       var st = stijlVan(el), m = /text-align:(center|right)/.exec(st);
@@ -418,13 +418,13 @@
   // gescheiden door regeleinden, waarvan minstens drie naar een ander artikel wijzen. Als lopende tekst is dat op een telefoon een
   // lange lap met kleine links; hier wordt het een raster van tegels. Het deel dat de lezer nu leest heeft geen link en krijgt een eigen kleur.
   var REEKS = {
-    kop: "margin:18px 0 0;font:600 12px/1.3 Poppins,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#5F6669",
+    kop: "margin:18px 0 0;font:600 14px/1.3 Poppins,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#6E655D",
     raster: "display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:10px 0 0",
-    cel: "box-sizing:border-box;min-width:0;min-height:64px;display:flex;align-items:flex-start;gap:10px;padding:12px;border-radius:16px;background:#fff;border:1px solid rgba(21,24,26,.10);text-decoration:none;color:" + KLEUR,
+    cel: "box-sizing:border-box;min-width:0;min-height:64px;display:flex;align-items:flex-start;gap:10px;padding:12px;border-radius:8px;background:#fff;border:1px solid #ECE6E0;text-decoration:none;color:" + KLEUR,
     nu: "background:rgba(128,0,0,.06);border-color:rgba(128,0,0,.30)",
-    nr: "flex:0 0 auto;min-width:26px;height:26px;border-radius:13px;background:rgba(128,0,0,.08);color:#800000;font:600 12.5px/26px Poppins,system-ui,sans-serif;text-align:center",
-    titel: "display:block;font:600 13.5px/1.35 Poppins,system-ui,sans-serif;color:" + KLEUR + ";overflow-wrap:break-word;-webkit-hyphens:auto;hyphens:auto",
-    hier: "display:block;margin:4px 0 0;font:700 11.5px/1.3 Mulish,system-ui,sans-serif;color:#800000"
+    nr: "flex:0 0 auto;min-width:26px;height:26px;border-radius:999px;background:rgba(128,0,0,.08);color:#800000;font:600 14px/26px Poppins,system-ui,sans-serif;text-align:center",
+    titel: "display:block;font:600 15px/1.35 Poppins,system-ui,sans-serif;color:" + KLEUR + ";overflow-wrap:break-word;-webkit-hyphens:auto;hyphens:auto",
+    hier: "display:block;margin:4px 0 0;font:700 13px/1.3 Mulish,system-ui,sans-serif;color:#800000"
   };
   var REEKS_REGEL = /^(\d{1,2})\s*[.)]\s*(.+?)[\s.]*$/;
   var REEKS_INLINE = /^(A|B|STRONG|EM|I|SPAN|U|BR)$/;
@@ -567,7 +567,7 @@
     });
     Array.prototype.slice.call(body.querySelectorAll("table")).forEach(function (tb) {
       var w = doc.createElement("div");
-      w.setAttribute("style", "overflow-x:auto;-webkit-overflow-scrolling:touch;margin:16px 0 0;border-radius:12px");
+      w.setAttribute("style", "overflow-x:auto;-webkit-overflow-scrolling:touch;margin:16px 0 0;border-radius:8px");
       tb.parentNode.insertBefore(w, tb); w.appendChild(tb);
     });
     Array.prototype.slice.call(body.querySelectorAll("*")).forEach(function (el) {
@@ -609,7 +609,7 @@
       k.setAttribute("style", KAART.kaart + ";padding:24px 20px");
       var kids = k.children;
       if (kids[1]) kids[1].setAttribute("style", KAART.naam + ";font-size:20px");
-      if (kids[2]) kids[2].setAttribute("style", KAART.knop + ";min-height:56px;font-size:16px");
+      if (kids[2]) kids[2].setAttribute("style", KAART.knop + ";min-height:56px;font-size:17px");
     });
     return true;
   }

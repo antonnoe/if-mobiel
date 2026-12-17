@@ -8,8 +8,8 @@ const L = req("../hub-lib.js"), N = req("../nav-lib.js");
 const lees = f => readFileSync(new URL("../" + f, import.meta.url), "utf8");
 const cat = JSON.parse(lees("modules.json")), html = lees("index.html");
 
-test("tabvolgorde: Home, Zoeken, Modules, Forum, Nieuws; Profiel zit niet in de balk", () => {
-  assert.deepEqual(L.TABS.map(t => t.label), ["Home", "Zoeken", "Modules", "Forum", "Nieuws"]);
+test("tabvolgorde: Start, Zoeken, Modules, Forum, Nieuws; Profiel zit niet in de balk", () => {
+  assert.deepEqual(L.TABS.map(t => t.label), ["Start", "Zoeken", "Modules", "Forum", "Nieuws"]);
   assert.deepEqual(L.TABS.map(t => t.id), ["hub", "zoek", "mod", "gem", "nieuws"]);
   assert.equal(L.tabVan("mod"), "mod"); assert.equal(L.tabVan("keuze"), "mod");
   assert.equal(L.tabVan("acc"), ""); assert.equal(L.tabVan("over"), "");
@@ -22,9 +22,9 @@ test("Alle modules is een hoofdscherm met eigen route", () => {
   assert.ok(!/SHOWBACK = \/[^/]*\|mod\|/.test(html), "mod heeft geen terugknop meer");
 });
 
-test("kopbalk: hamburgerknop 46 px, aria, geen badge GRATIS, logo", () => {
+test("kopbalk: hamburgerknop 48 px, aria, geen badge GRATIS, logo", () => {
   assert.match(html, /id="ifm-menuknop"[^>]*aria-label="Menu"[^>]*aria-expanded="\{\{ menuOpen \}\}"/);
-  assert.match(html, /id="ifm-menuknop"[^>]*width:46px;height:46px/);
+  assert.match(html, /id="ifm-menuknop"[^>]*width:48px;height:48px/);
   assert.match(html, /kopBadge: locked/);
   assert.ok(html.includes("background:#0E1A2E") && html.includes("./icons/logo-goud.svg"));
   assert.ok(!html.includes(">FR</div>"));

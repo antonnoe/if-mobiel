@@ -191,7 +191,7 @@ test("sanering: geen scripts, stijlen, iframes, on*-attributen of javascript-lin
   assert.ok(uit.html.includes("Tekst fout"), "de kapotte link blijft als tekst staan");
   assert.ok(uit.html.includes("<h2"), "h1 wordt h2 (de titel staat al in de kop)");
   assert.ok(uit.html.includes("overflow-x:auto"), "tabellen scrollen");
-  assert.ok(/line-height:1\.8em/.test(uit.html) && /font:400 16px/.test(uit.html), "lopende tekst 16px met 1.8em");
+  assert.ok(/line-height:1\.8em/.test(uit.html) && /font:400 17px/.test(uit.html), "lopende tekst 17px met 1.8em");
   assert.deepEqual(uit.inApp, ["https://infofrankrijk.com/ander-artikel/"], "alleen artikellinks openen in de app; nederlanders.fr en de abonnementspagina niet");
   assert.ok(/<a [^>]*href="https:\/\/nederlanders\.fr\/x\/"[^>]*target="_blank"/.test(uit.html) || /<a [^>]*target="_blank"[^>]*href="https:\/\/nederlanders\.fr\/x\/"/.test(uit.html));
 });
@@ -243,7 +243,7 @@ test("kaartjes in een artikel worden tegels in twee kolommen met de app-stijl (s
     return { aantal: r ? r.getAttribute("data-tegels") : null, raster: r ? r.getAttribute("style") : "", kolommen: r ? r.children.length : 0,
       laatsteLoopt: r ? r.lastElementChild.getAttribute("style").includes("grid-column:1/-1") : null,
       titel: r ? r.firstElementChild.firstElementChild.getAttribute("style") : "", titelTekst: r ? r.firstElementChild.firstElementChild.textContent : "",
-      losse: b.querySelectorAll(":scope > div[style*='border:1px solid rgba(21,24,26,.10)']").length, grid: b.querySelectorAll("[data-tegels]").length,
+      losse: b.querySelectorAll(":scope > div[style*='border:1px solid #ECE6E0']").length, grid: b.querySelectorAll("[data-tegels]").length,
       oud: /rgba\(128,0,0,\.18\)|font-family: Poppins,Arial/.test(b.innerHTML) };
   }, bron);
   if (!uit) { t.skip("geen headless Chromium"); return; }
@@ -323,11 +323,11 @@ test("een opsomming in een kaartje is compact, niet de ruime lopende tekst (06-1
   const bron = '<div style="border:1px solid #e3caca;border-radius:8px;padding:16px 20px;"><div style="font-weight:bold;">Actualisering</div><ul><li>Een punt</li><li>Nog een</li></ul></div><ul><li>Buiten</li></ul>';
   const uit = await inBrowser(h => { const b = window.IfArtikel.schoon(h); return [...b.querySelectorAll("li")].map(l => l.getAttribute("style")); }, bron);
   if (!uit) return t.skip("geen headless browser beschikbaar");
-  assert.match(uit[0], /400 14px\/1\.6 Mulish/); assert.match(uit[1], /400 14px\/1\.6 Mulish/);
+  assert.match(uit[0], /400 15px\/1\.6 Mulish/); assert.match(uit[1], /400 15px\/1\.6 Mulish/);
   assert.match(uit[2], /line-height:1\.8em/, "een lijst buiten een kaartje blijft lopende tekst");
 });
 
-test("ankerbalk: een rij #-sprongen (A tot Z) wordt knoppen van 44 px; doelen krijgen data-anker (12-11-2026)", async (t) => {
+test("ankerbalk: een rij #-sprongen (A tot Z) wordt knoppen van 48 px; doelen krijgen data-anker (12-11-2026)", async (t) => {
   const knop = l => `<a style="display:inline-block" href="#sec-${l}">${l}</a><br />`;
   const sec = l => `<h2 id="sec-${l}">${l}</h2><table><tr><td>woord ${l}</td><td>mot</td></tr></table>`;
   const h = `<p>Inleiding met <a href="#sec-B">een losse sprong</a> in tekst.</p><div>${["A","B","C"].map(knop).join("")}<a href="#top">Top</a></div><div id="top"></div>${["A","B","C"].map(sec).join("<div><a href=\"#top\">Terug naar boven</a></div>")}`;
@@ -343,7 +343,7 @@ test("ankerbalk: een rij #-sprongen (A tot Z) wordt knoppen van 44 px; doelen kr
   assert.ok(!uit.top, "losse Terug naar boven-link is weg");
   assert.deepEqual(uit.doelen, ["sec-A", "sec-B", "sec-C"]);
   assert.equal(uit.terug, 3, "elke letter heeft een knop terug naar de rij");
-  assert.ok(/min-width:44px;min-height:44px/.test(uit.stijl));
+  assert.ok(/min-width:48px;min-height:48px/.test(uit.stijl));
   assert.ok(uit.inleiding, "een alinea met tekst en een losse sprong blijft tekst");
   const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
   assert.ok(html.includes('closest("[data-artikel] [data-sprong]")'), "index.html handelt de sprongen af");

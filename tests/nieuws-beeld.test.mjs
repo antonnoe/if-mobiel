@@ -52,7 +52,7 @@ test("contrast: pictogram tegen tint minstens 3:1, kicker tegen wit en pagina mi
   beelden.forEach(b => {
     assert.ok(H.contrast(b.kleur, b.tint) >= 3, b.icoon + " icoon/tint " + H.contrast(b.kleur, b.tint));
     assert.ok(H.contrast(b.kleur, "#FFFFFF") >= 4.5, b.icoon + " kicker/wit");
-    assert.ok(H.contrast(b.kleur, "#F4F1F0") >= 4.5, b.icoon + " kicker/pagina");
+    assert.ok(H.contrast(b.kleur, "#FFFFFF") >= 4.5, b.icoon + " kicker/pagina");
   });
 });
 

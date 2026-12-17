@@ -210,7 +210,7 @@ const param = (id) => { const p = perId.get(id); if (!p) fout(`${id} staat niet 
   if (P.peilAria() !== `Bedragen gecontroleerd tegen Peil, stand ${nlD}, lees hoe wij werken`) fout("De aria-label van de stempel klopt niet.");
   const verwacht = `Alle wettelijke tarieven, bedragen en grenzen komen uit Peil, het register waarin wij deze gegevens bijhouden. Elk daarvan is gecontroleerd bij de officiële bron, de laatste controle was op ${nlD}. Waar de tool met een aanname of schatting rekent, staat dat bij de uitkomst.`;
   if (P.peilVoetTekst() !== verwacht) fout("De voettekstalinea wijkt af van het goedgekeurde ontwerp.");
-  if (!index.includes('<strong style="color:#15181A">Over de bedragen in deze tool.</strong> {{ peilVoetTekst }} <a href="{{ peilHref }}" target="_blank" rel="noopener"')) fout("De template mist de kop 'Over de bedragen in deze tool.' met de tekst en de link naar het manifest.");
+  if (!index.includes('<strong style="color:#231F1C">Over de bedragen in deze tool.</strong> {{ peilVoetTekst }} <a href="{{ peilHref }}" target="_blank" rel="noopener"')) fout("De template mist de kop 'Over de bedragen in deze tool.' met de tekst en de link naar het manifest.");
   if (!index.includes("Lees in ons manifest hoe wij werken</a>")) fout("De template mist de link 'Lees in ons manifest hoe wij werken'.");
   if (!/<a href="\{\{ peilHref \}\}" target="_blank" rel="noopener" aria-label="\{\{ peilAria \}\}"/.test(index)) fout("De stempel is niet één link naar het manifest met target _blank, rel noopener en aria-label.");
   if (!index.includes("Gecontroleerd tegen Peil</span>") || !index.includes('stand {{ peilKort }}<span aria-hidden="true"') || !index.includes("&#8599;")) fout("De stempel mist de twee korte regels of het pijltje.");

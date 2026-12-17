@@ -151,5 +151,5 @@ test("beweging en toegankelijkheid: keyframes in helmet, stil bij reduced motion
 
 test("kop: een h1 per scherm, op niveau 3 de vraag", () => {
   assert.match(html, /kopH1: KOP_H1\.indexOf\(st\.screen\) >= 0 && !this\.skN3Aan\(\)/);
-  assert.match(html, /<h1 style="margin:4px 0 0;font-family:'Source Serif 4'[^>]*>\{\{ skVraagTekst \}\}<\/h1>/);
+  assert.match(html, /<h1 style="margin:4px 0 0;font-family:Poppins[^>]*>\{\{ skVraagTekst \}\}<\/h1>/);
 });

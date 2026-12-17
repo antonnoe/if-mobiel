@@ -44,17 +44,17 @@ test("teksten en ordening", () => {
   assert.equal(m("devisdossier").thema, "ondernemen");
   assert.equal(m("transactiekosten").weergave, "volledig");
 });
-test("herstelronde: deelknop 44 px, datum in de gedeelde tekst, devisdossier niet meer vast bij wonen", () => {
-  assert.match(html, /data-nw-deel="1"[^>]*min-height:48px;min-width:44px/);
+test("herstelronde: deelknop 48 px, datum in de gedeelde tekst, devisdossier niet meer vast bij wonen", () => {
+  assert.match(html, /data-nw-deel="1"[^>]*min-height:48px;min-width:48px/);
   assert.match(html, /it\.titel \+ ", " \+ Kl\.datumRegel\(it, vandaag\)/);
   assert.ok(!/"bouwgrond","devisdossier"/.test(html));
 });
 
-test("zoekveld op de hub (Compleet-stand): 54 px, bordeaux icoon, een echt typbaar veld (10-11-2026, herstel 13-11-2026)", () => {
+test("zoekveld op de hub (Compleet-stand): 48 px, bordeaux icoon, een echt typbaar veld (10-11-2026, herstel 13-11-2026)", () => {
   const h = readFileSync(new URL("../index.html", import.meta.url), "utf8");
   const blok = h.slice(h.indexOf('data-hubzoek="1"'), h.indexOf('data-hubzoek="1"') + 700);
   assert.match(blok, /placeholder="Typ je vraag"/);
-  assert.match(blok, /min-height:44px/);
+  assert.match(blok, /height:48px/);
   assert.match(blok, /<input id="hubq" value="\{\{ q \}\}" onInput="\{\{ onHubQ \}\}" onKeyDown="\{\{ onHubQEnter \}\}"/);
   assert.ok(!/<button[^>]*data-hubzoek/.test(h), "geen knop meer, een echt veld");
   assert.match(h, /width:22px;height:22px;color:#800000/);

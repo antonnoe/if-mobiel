@@ -46,7 +46,7 @@ test("Klusarchief: eigen zoekfunctie (v=2, bron alles) vanuit het hoofdzoekveld,
 });
 
 test("drie bronnen als eigen label in het zoekscherm template (KAL, GEMEENTE/GIDS gemengd met MODULE, Klusarchief eigen kaart)", () => {
-  assert.match(html, /<div style="padding:16px 18px 8px;font:600 12px Mulish;letter-spacing:\.10em;text-transform:uppercase;color:#5F6669">Klusarchief<\/div>/);
+  assert.match(html, /<div style="padding:16px 16px 8px;font:600 14px Mulish;letter-spacing:\.10em;text-transform:uppercase;color:#6E655D">Klusarchief<\/div>/);
   assert.match(html, /<sc-for list="\{\{ kzItems \}\}" as="r" hint-placeholder-count="3">/);
   assert.match(html, /Meer in het Klusarchief/);
 });
