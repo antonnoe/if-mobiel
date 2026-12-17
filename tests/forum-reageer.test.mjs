@@ -32,6 +32,25 @@ test('reageerUrl: zonder bruikbaar id geen knop', () => {
     assert.equal(F.reageerUrl(p), '');
 });
 
+const UUID = '298dd15c-fc00-42c1-9a10-86727689b574';
+
+test('reageerUrl: na de overstap (19-12-2026) het V2-adres met het anker van het reactievak', () => {
+  const goed = 'https://www.nederlanders.fr/bericht/' + UUID + '#reactie';
+  for (const h of ['https://www.nederlanders.fr/bericht/' + UUID, 'https://nederlanders.fr/bericht/' + UUID + '?x=1#reacties-kop'])
+    assert.equal(F.reageerUrl({ href: h }), goed);
+  for (const h of ['https://www.nederlanders.fr/bericht/123', 'https://www.nederlanders.fr/bericht/' + UUID + '/bewerk',
+    'https://evil.example/bericht/' + UUID, 'http://www.nederlanders.fr/bericht/' + UUID])
+    assert.equal(F.reageerUrl({ href: h }), '');
+});
+
+test('draadId: NING-nummer en uuid halen de draad op, een URL-sleutel niet', () => {
+  assert.equal(F.draadId({ id: '1385025' }), '1385025');
+  assert.equal(F.draadId({ id: 1385025 }), '1385025');
+  assert.equal(F.draadId({ id: UUID }), UUID);
+  for (const p of [null, {}, { id: '' }, { id: 'nederlanders.fr/profiles/blogs/x' }, { id: UUID + '/x' }]) assert.equal(F.draadId(p), null);
+  assert.match(html, /window\.IfForum\.draadId \? window\.IfForum\.draadId\(post\)/);
+});
+
 test('schil: knop en tekstlink hangen aan reageerUrl, knoptekst en hulpregel kloppen', () => {
   assert.match(html, /<script src="\.\/forum-lib\.js"><\/script>/);
   assert.match(html, /window\.IfForum\.reageerUrl\(dp\)/);

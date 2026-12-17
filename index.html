@@ -9374,11 +9374,11 @@ class Component extends DCLogic {
   }
   // ---- Discussie lezen -----------------------------------------------------
   // Reageren gebeurt op de site; hier lees je de draad in zijn geheel. Dat kan
-  // alleen met een numeriek BlogPost-id: /api/berichten valt voor sommige
-  // berichten terug op een URL-sleutel, en daar kan de draadroute niets mee.
+  // alleen met een BlogPost-nummer of een uuid (nieuwe berichten sinds 19-12-2026):
+  // /api/berichten valt voor sommige berichten terug op een URL-sleutel, en daar kan de draadroute niets mee.
   openDraad(post){
     if (!post) return;
-    const id = /^\d+$/.test(String(post.id || "")) ? String(post.id) : null;
+    const id = window.IfForum && window.IfForum.draadId ? window.IfForum.draadId(post) : /^\d+$/.test(String(post.id || "")) ? String(post.id) : null;
     this.setState({screen:"draad", from:"gem", q:"", draadPost:post,
       draadData:null, draadStatus: id ? "laden" : "geenId"});
     if (id) this.laadDraad(id);
