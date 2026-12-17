@@ -1,6 +1,6 @@
 // Forum: de knop "Reageer op dit bericht" in het draadscherm (26 november 2026).
 // Reageren gebeurt op Nederlanders.fr zelf; de app bouwt alleen de link naar het reactievak.
-// Twee vormen: het oude NING-adres (anker #add-comment) en, sinds de overstap van 19-12-2026, /bericht/<uuid> (anker #reactie).
+// Twee vormen: het oude NING-adres (anker #add-comment) en, na de overstap naar nlfr-v2, /bericht/<uuid> (anker #reactie).
 // Gewone JavaScript, geen buildstap; de tests laden dit met require. Draaien: node --test tests/forum-reageer.test.mjs
 (function (root) {
   // Alleen de detailadressen van NING: /xn/detail/<netwerk-id>:BlogPost:<bericht-id>, met dubbele punten.

@@ -34,7 +34,7 @@ test('reageerUrl: zonder bruikbaar id geen knop', () => {
 
 const UUID = '298dd15c-fc00-42c1-9a10-86727689b574';
 
-test('reageerUrl: na de overstap (19-12-2026) het V2-adres met het anker van het reactievak', () => {
+test('reageerUrl: na de overstap het V2-adres met het anker van het reactievak', () => {
   const goed = 'https://www.nederlanders.fr/bericht/' + UUID + '#reactie';
   for (const h of ['https://www.nederlanders.fr/bericht/' + UUID, 'https://nederlanders.fr/bericht/' + UUID + '?x=1#reacties-kop'])
     assert.equal(F.reageerUrl({ href: h }), goed);
