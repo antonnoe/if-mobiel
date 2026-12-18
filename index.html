@@ -1267,7 +1267,7 @@ input::placeholder{color:#6E655D;font-weight:500;letter-spacing:0;opacity:1}
 <sc-if value="{{ isZoek }}" hint-placeholder-val="{{ false }}">
 <div>
   <div style="padding:16px 16px 0">
-    <div style="display:flex;align-items:center;gap:8px;background:#fff;border:0;box-shadow:var(--schaduw-zacht);border-radius:8px;padding:0 14px;min-height:54px;box-shadow:0 0 0 3px rgba(128,0,0,.06)">
+    <div style="display:flex;align-items:center;gap:8px;background:var(--tint-4);border:0;border-radius:8px;padding:0 14px;min-height:54px">
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#800000" stroke-width="1.25" stroke-linecap="round" aria-hidden="true" style="flex:none"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.8-4.8"/></svg>
       <input id="zq" value="{{ q }}" onInput="{{ onQ }}" onKeyDown="{{ onQEnter }}" placeholder="module, artikel, Franse zin of woord" aria-label="Zoeken" style="min-width:0;flex:1;border:0;outline:none;background:transparent;font:600 16px Mulish;color:#231F1C;min-height:52px">
       <sc-if value="{{ hasQ }}" hint-placeholder-val="{{ false }}">
