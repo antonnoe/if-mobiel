@@ -37,7 +37,7 @@ test('schil: knop en tekstlink hangen aan reageerUrl, knoptekst en hulpregel klo
   assert.match(html, /window\.IfForum\.reageerUrl\(dp\)/);
   assert.match(html, />Reageer op dit bericht<\/a>/);
   assert.match(html, /Je reageert op Nederlanders\.fr\. Nog niet ingelogd\? Dan log je daar eerst in\./);
-  assert.match(html, /min-height:48px[^"]*background:#800000;color:#fff[^"]*"[^>]*>Reageer op dit bericht|background:#800000;color:#fff[^"]*"[^>]*>Reageer op dit bericht/);
+  assert.match(html, /min-height:48px[^"]*background:var\(--vlak\);box-shadow:var\(--schaduw-zacht\);color:#fff[^"]*"[^>]*>Reageer op dit bericht|background:var\(--vlak\);box-shadow:var\(--schaduw-zacht\);color:#fff[^"]*"[^>]*>Reageer op dit bericht/);
   assert.match(html, /draadHeeftReageer/);
   assert.match(html, />Reageer<\/a>/);
   assert.match(html, /Lezen kan zonder account, reageren doe je op Nederlanders\.fr\./);

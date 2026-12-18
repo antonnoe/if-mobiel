@@ -192,15 +192,16 @@ de bron van de ontwerpsessie.
 
 Sinds 17-12-2026 gelijk aan Nederlanders.fr (nlfr-v2), Infofrankrijk (infofrankrijk-next) en Nedergids; wijzig maten en kleuren overal tegelijk. Oudere rondes hieronder noemen nog de vorige maten (Source Serif 4, Arial, `#F4F1F0`, ronding 16 px, 44 px, bordeaux kopbalk); die opmaak is vervallen, de beschreven werking niet.
 
-- **Kleuren:** bordeaux `#800000` voor acties en links (hover `#5E0000`), tekst `#231F1C`, lopend `#3D3732`, secundair `#6E655D`, pagina en kaarten wit, zacht vlak `#F6F2EF`, lijn en kaartrand `#ECE6E0`, rand van knoppen `#D9D1C9`, rand van invoervelden `#CBBCB9`. Grote vlakken in bordeaux blijven transparant (regel 2).
+- **Kleuren:** bordeaux `#800000` voor acties en links (hover `#5E0000`), tekst `#231F1C`, lopend `#3D3732`, secundair `#6E655D`, pagina en kaarten wit, zacht vlak `var(--tint-4)`, lijn in lijsten `#ECE6E0`, rand van invoervelden `#CBBCB9`; kaarten en knoppen hebben geen rand. Tinten en schaduwen: zie "Stil" hieronder en regel 2.
 - **Letters:** koppen Poppins 600 (h1 24 px, h2 19 of 20 px), tekst Mulish 400, 600, 700. Lopende tekst 15 tot 17 px met 1.8em (regel 1), namen 15 tot 17 px, meta 14 px, labels minstens 13 px. Source Serif 4 staat alleen nog op het landingsscherm.
 - **Themakleuren:** elk van de negen thema's heeft in `modules.json` (`themas[].kleur` en `tint`) een eigen kleur; de kleur kleurt het icoon en het accent, de tint is de cirkel erachter. `tests/hub.test.mjs` bewaakt WCAG AA.
-- **Vorm:** ronding 8 px voor knoppen, velden, kaarten en bladen; alleen filterchips, labels, schakelaars en cirkels zijn rond. Geen schaduw op kaarten. Zijmarge 16 px. Aanraakdoelen minstens 48 px. Pictogrammen zijn dunne lijnen (streek 1.25 in de balken, 1.5 in de themacirkels).
-- **Netwerkbalk:** `canet.js` van nlfr-menu (niet hier wijzigen) boven de app, alleen in de browser: niet in de geïnstalleerde app, niet in een iframe, niet offline en zonder lege ruimte als het bestand niet laadt. Schuift weg na 120 px scrollen en komt terug bovenaan (`canet-weg` op `<html>`); in een tool die het scherm vult (`data-volledig`) staat hij niet. De app is `.ifm-app`, hoogte `100dvh` min `--canet-h`.
-- **Kop:** wit, 52 px, lijn eronder; op de hub de naam InfoPoche met de vier woorden Forum, Infofrankrijk, Kalender, Nieuws op een eigen regel (op de laptop in de kop zelf), op andere schermen logo of terugpijl met de schermtitel (Poppins 18 px, bordeaux); rechts de omlijnde menuknop van 48 px.
+- **Vorm:** ronding 8 px voor knoppen, velden, kaarten en bladen; alleen filterchips, labels, schakelaars en cirkels zijn rond. Kaarten hebben `var(--schaduw-zacht)` in plaats van een rand. Zijmarge 16 px. Aanraakdoelen minstens 48 px. Pictogrammen zijn dunne lijnen (streek 1.25 in de balken, 1.5 in de themacirkels).
+- **Stil (18-12-2026, variant 2, keuze eigenaar):** tokens in `:root` in de `<style>` van `<helmet>`, gelijk aan de andere sites: `--tint-4` (rustig vlak, chip), `--tint-8` (tweede knop, gekozen stand met een bordeaux ring), `--tint-12` (lijn), `--vlak` (het ene volle vlak of de ene volle knop per scherm, witte tekst), `--schaduw-zacht` (kaarten), `--schaduw-breed` (alleen onder het vlak op de start). De installatiebalk en de versiebalk zijn getint. De slogan staat in de voettekst van de start.
+- **Netwerkbalk:** `canet-stil.js` van nlfr-menu (niet hier wijzigen) boven de app, alleen in de browser: niet in de geïnstalleerde app, niet in een iframe, niet offline en zonder lege ruimte als het bestand niet laadt. Schuift weg na 120 px scrollen en komt terug bovenaan (`canet-weg` op `<html>`); in een tool die het scherm vult (`data-volledig`) staat hij niet. De app is `.ifm-app`, hoogte `100dvh` min `--canet-h`.
+- **Kop:** wit, 52 px, geen lijn; op de hub alleen de naam InfoPoche (Poppins 22 px), op andere schermen logo of terugpijl met de schermtitel (Poppins 18 px, bordeaux); rechts de menuknop van 48 px zonder rand. De rij Forum, Infofrankrijk, Kalender, Nieuws onder de naam staat uit met `KOPWOORDEN = false` in `index.html`; op `true` komt hij terug. De eigenaar moet daar nog over beslissen; daarna de constante en de ongebruikte kant opruimen.
 - **Tabbalk:** wit, 64 px plus safe-area, vijf tabs Start, Zoeken, Modules, Forum, Nieuws (`TABS` in `hub-lib.js`), labels 17 px. `HubLib.tabVan`: `mod` en `keuze` markeren Modules; `acc` en `over` markeren geen tab.
 - **Laptop (vanaf 900 px):** één kolom van 520 px.
-- **Ongewijzigd, eerdere besluiten:** de bordeaux installatiebalk, de groene band Vandaag, de sterrenkaart en planeet, het landingsscherm, het PEIL-blok (staat in Nieuwsvoorziening) en het merkteken.
+- **Ongewijzigd, eerdere besluiten:** de groene band Vandaag, de sterrenkaart en planeet, het landingsscherm, het PEIL-blok (staat in Nieuwsvoorziening) en het merkteken.
 
 ## Regels
 
@@ -210,10 +211,9 @@ introteksten). **Niet** voor UI-labels, knoppen, lijstitems of de tabbalk — di
 compact (strakke `line-height`, rond 1.1–1.35) zodat ze niet uit elkaar vallen.
 
 ### 2. Volvlak versus transparant
-Volvlak `#800000` **alleen op kleine elementen**: knoppen, badges, het logo, kleine chips.
-**Grote vlakken** (panelen, banners, achtergronden, secties) krijgen een **transparante
-variant** `rgba(128,0,0,α)` — nooit een groot volvlak bordeaux. Twee bewuste uitzonderingen,
-omdat contrast op afstand daar zwaarder weegt: de rode alarmkaart bovenaan Zorg. Die niet
+Hooguit **één vol bordeaux vlak of knop per scherm** (`var(--vlak)`, Stil, 18-12-2026); op de start is dat het
+vraagvlak bovenaan. Al het andere (panelen, banners, tweede knoppen, chips) krijgt een tint
+(`--tint-4`, `--tint-8`). Bewuste uitzondering, omdat contrast op afstand daar zwaarder weegt: de rode alarmkaart bovenaan Zorg. Die niet
 "repareren". (Het "Groot tonen"-scherm van de Taalassistent is vervallen; het verhuist naar TaalHulp.)
 
 ### 3. `engine/` is overgenomen, niet eigen
@@ -1004,3 +1004,7 @@ Besluit opdrachtgever (keuze C). Bovenaan het scherm staat een kaart "Rond <post
 ## 17-12-2026: huisstijl gelijk aan de andere sites
 
 - Opdracht van de eigenaar: dezelfde huisstijl als Nederlanders.fr, Infofrankrijk en Nedergids. Alleen opmaak: inhoud, volgorde, routes en werking van de schermen zijn niet gewijzigd. Regels staan onder "Huisstijl" bovenaan. Service worker `VERSIE` 2026-12-17-1 (netwerk eerst, dus de nieuwe versie komt bij de eerstvolgende keer openen; de versiebalk meldt hem in een open app). Tests: `tests/huisstijl.test.mjs`; de stijlcontroles in de andere tests zijn bijgewerkt.
+
+## 18-12-2026: vormgeving Stil
+
+- Opdracht van de eigenaar: variant 2 "Stil", gelijk aan Nederlanders.fr, Infofrankrijk en Nedergids; op tak `claude/stil` tot akkoord op de beelden. Alleen opmaak: routes, meldingen, offline werking, Klusarchief, sterrenkaart en het PEIL-blok werken als voorheen. Regels staan onder "Huisstijl" en regel 2. Het zoekscherm met de sterrenkaart (alle drie de niveaus) is niet aangepast. Ingebedde tools houden hun eigen stijl. Service worker `VERSIE` 2026-12-18-1. Tests: `tests/huisstijl.test.mjs`; de stijlcontroles in de andere tests zijn bijgewerkt.

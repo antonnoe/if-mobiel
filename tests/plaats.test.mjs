@@ -29,13 +29,13 @@ test("gratis gaat naar het schrijfformulier, betaald naar de betaalpagina, beide
   assert.ok(html.includes('const FORUM_NIEUW = "' + P.FORUM_NIEUW + '"'));
 });
 
-test("de knop Plaats bericht staat op de startpagina naast het vraagveld (27-11-2026), het oude blok is weg", () => {
+test("de knop Plaats bericht staat op de startpagina bij het vraagveld (27-11-2026), het oude blok is weg", () => {
   const veld = html.indexOf('id="hubq"');
   const knop = html.indexOf('data-plaatsknop="hub"');
   const ai = html.indexOf('data-airegel="1"');
   assert.ok(veld > 0 && veld < knop && knop < ai);
   assert.ok(!html.includes('data-plaatsblok="hub"'), "het blok Of vraag het de leden is weg");
-  assert.match(html.slice(knop, knop + 400), /background:#800000/);
+  assert.match(html.slice(knop, knop + 400), /background:#fff;color:#800000/); // witte knop in het ene volle vlak (Stil, 18-12-2026)
   assert.match(html, /plaatsAlgemeen: \(\) => this\.plaatsStart\("algemeen"\)/);
 });
 

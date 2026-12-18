@@ -25,9 +25,9 @@
     a: "color:#800000;text-decoration:underline;word-break:break-word",
     img: "display:block;max-width:100%;height:auto;border-radius:8px;margin:12px auto",
     table: "border-collapse:collapse;min-width:100%;font:400 14px/1.45 Mulish,system-ui,sans-serif;color:#3D3732",
-    th: "text-align:left;vertical-align:top;padding:8px 10px;background:rgba(128,0,0,.06);border:1px solid #ECE6E0;font-weight:700;color:#231F1C",
+    th: "text-align:left;vertical-align:top;padding:8px 10px;background:var(--tint-4);border:1px solid #ECE6E0;font-weight:700;color:#231F1C",
     td: "vertical-align:top;padding:8px 10px;border:1px solid #ECE6E0",
-    blockquote: "margin:12px 0;padding:8px 14px;border-left:3px solid rgba(128,0,0,.30);background:rgba(128,0,0,.04)",
+    blockquote: "margin:12px 0;padding:8px 14px;border-left:3px solid rgba(128,0,0,.30);background:var(--tint-4)",
     hr: "border:0;border-top:1px solid #ECE6E0;margin:18px 0"
   };
 

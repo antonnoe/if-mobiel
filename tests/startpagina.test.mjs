@@ -81,15 +81,15 @@ test("volgorde van de startpagina in de template (B2)", () => {
   assert.ok(!html.slice(a, html.indexOf("<!-- ============ HUB / VANDAAG")).includes("{{ begroetingTekst }}"));
   assert.ok(!html.slice(a, html.indexOf("<!-- ============ HUB / VANDAAG")).includes('data-vandaag="1"'), "geen groene band op de startpagina");
 });
-test("kopbalk: wit met een lijn op alle schermen (huisstijl 17-12-2026), navigatiewoorden op de hub, theme-color blijft wit", () => {
+test("kopbalk: wit op alle schermen (Stil, 18-12-2026), de rij woorden staat uit tot de eigenaar kiest, theme-color blijft wit", () => {
   assert.match(html, /data-kopbalk="1"/);
-  assert.match(html, /background:#fff;color:#231F1C;border-bottom:1px solid #ECE6E0" data-kopbalk="1"/);
+  assert.match(html, /background:#fff;color:#231F1C" data-kopbalk="1"/);
   for (const w of ["forum", "infofrankrijk", "kalender", "nieuws"]) assert.ok(html.includes('data-kopnav-item="' + w + '"'));
-  assert.ok(html.includes("font:600 16px Mulish;text-align:left;cursor:pointer\">Forum</button>"));
+  assert.ok(html.includes("const KOPWOORDEN = false;") && html.includes('kopWoorden: KOPWOORDEN && st.screen === "hub"'));
   assert.match(html, /<meta name="theme-color" content="#FFFFFF">/i);
   const man = JSON.parse(readFileSync(new URL("../manifest.webmanifest", import.meta.url), "utf8"));
   assert.match(man.theme_color, /^#fff(fff)?$/i);
-  assert.match(html, /data-installbalk="1" style="[^"]*border-top:1px solid rgba\(255,255,255,\.28\)/);
+  assert.match(html, /data-installbalk="1" style="[^"]*background:var\(--tint-8\);color:#800000/);
 });
 test("scherm De kern (hash categorieen, alias kern) is overal geregistreerd", () => {
   assert.equal(Nav.parseHash("#/categorieen").scherm, "categorieen");
@@ -117,7 +117,7 @@ test("geen lange streepjes en geen u-vormen in de nieuwe zichtbare teksten; serv
   assert.ok(!/[–—]/.test(tekst));
   assert.ok(sw.includes('"./startpagina-lib.js"'));
   assert.ok(html.includes('<script src="./startpagina-lib.js"></script>'));
-  assert.match(sw, /VERSIE = "2026-12-17-1"/);
+  assert.match(sw, /VERSIE = "2026-12-18-1"/);
 });
 
 test("Dossier Frankrijk (02-12-2026): regel na Nedergids, tegel en module linken naar de site, geen eigen scherm meer", () => {

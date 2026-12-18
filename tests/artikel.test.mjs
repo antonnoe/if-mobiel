@@ -243,7 +243,7 @@ test("kaartjes in een artikel worden tegels in twee kolommen met de app-stijl (s
     return { aantal: r ? r.getAttribute("data-tegels") : null, raster: r ? r.getAttribute("style") : "", kolommen: r ? r.children.length : 0,
       laatsteLoopt: r ? r.lastElementChild.getAttribute("style").includes("grid-column:1/-1") : null,
       titel: r ? r.firstElementChild.firstElementChild.getAttribute("style") : "", titelTekst: r ? r.firstElementChild.firstElementChild.textContent : "",
-      losse: b.querySelectorAll(":scope > div[style*='border:1px solid #ECE6E0']").length, grid: b.querySelectorAll("[data-tegels]").length,
+      losse: b.querySelectorAll(":scope > div[style*='box-shadow:var(--schaduw-zacht)']").length, grid: b.querySelectorAll("[data-tegels]").length,
       oud: /rgba\(128,0,0,\.18\)|font-family: Poppins,Arial/.test(b.innerHTML) };
   }, bron);
   if (!uit) { t.skip("geen headless Chromium"); return; }

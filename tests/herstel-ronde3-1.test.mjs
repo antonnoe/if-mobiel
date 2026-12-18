@@ -58,7 +58,7 @@ test("placeholder 'Typ je vraag' (startpagina thuiskomen, 27-11-2026: veld naast
   const blok = html.slice(j, j + 1500);
   assert.match(blok, /placeholder="Typ je vraag"/);
   assert.match(blok, /aria-label="Waar kunnen we je mee helpen\?"/);
-  assert.match(blok, /font:600 16px Mulish/);
+  assert.match(blok, /font:400 17px Mulish/);
 });
 test("Mijn gemeente: grootste gemeente direct, ander dorp achter een knop, Bewaren gaat door", () => {
   assert.match(html, /this\.gmKies\(l\[0\], zoek\);\s*this\.gmSet\(\{anderen:l\}\)/);

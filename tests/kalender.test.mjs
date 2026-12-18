@@ -403,11 +403,11 @@ test("scherm: kopbalk zonder themanaam, schakelaar, navigatiekop, raster, een fi
   assert.match(html, /titles = \{[^}]*kalender:"Kalender Frankrijk"/);
   assert.match(html, /const subs = \{[^}]*kalender:""/, "geen themanaam (Overheid) onder de titel");
   assert.ok(!/kalender:"Overheid"/.test(html));
-  // schakelaar Week | Maand: twee gelijke helften, 48 px, aria-pressed, actief bordeaux met witte tekst
+  // schakelaar Week | Maand: twee gelijke helften, 48 px, aria-pressed, actief wit met zachte schaduw en bordeaux tekst
   assert.match(scherm, /data-kal-schakel[\s\S]{0,400}aria-pressed="\{\{ kalIsWeek \}\}"[\s\S]{0,200}min-height:48px/);
   assert.match(scherm, /aria-pressed="\{\{ kalIsMaand \}\}"/);
   assert.match(scherm, />Week<\/button>/); assert.match(scherm, />Maand<span data-abonnee-label/);
-  assert.match(html, /kalWeekBg: maand \? "transparent" : "#800000", kalWeekFg: maand \? "#3D3732" : "#fff"/);
+  assert.match(html, /kalWeekBg: maand \? "transparent" : "#fff;box-shadow:var\(--schaduw-zacht\)", kalWeekFg: maand \? "#3D3732" : "#800000"/);
   assert.match(html, /kalWeergave:"maand"/, "standaard Maand");
   // navigatiekop: pijl vorige en volgende van 48 px, titel in Poppins, tekstknop Vandaag
   assert.match(scherm, /width:48px;height:48px[\s\S]{0,300}\{\{ kalVorigeLabel \}\}|aria-label="\{\{ kalVorigeLabel \}\}" style="flex:none;width:48px;height:48px/);
@@ -428,7 +428,7 @@ test("scherm: kopbalk zonder themanaam, schakelaar, navigatiekop, raster, een fi
   assert.ok(!/overflow-x:auto/.test(scherm), "geen zijwaarts scrollen");
   assert.ok(!/Voor wie|kalWie|wieChips|zetWie/.test(scherm + lib.replace(/wieNaam|wieTekst/g, "")), "de filter Voor wie is vervallen");
   assert.ok(!/kalWie|wieChips/.test(html), "ook niet in de schil");
-  assert.match(html, /rand: actief \? "rgba\(128,0,0,\.35\)"/); assert.match(html, /vlak: actief \? "rgba\(128,0,0,\.08\)"/);
+  assert.match(html, /rand: actief \? "#800000"/); assert.match(html, /vlak: actief \? "var\(--tint-8\)"/);
   assert.match(html, /chip\("Alles", rubriek === "alles"/);
   assert.match(scherm, /data-kal-rubrieken="1" style="display:flex;flex-wrap:wrap;gap:0 8px/);
   assert.match(scherm, /min-height:48px;margin:0;padding:0 14px;border-radius:999px/, "chips van 48 px zonder marge: zelfde rijhoogte als 40 plus 2 plus 2");

@@ -29,7 +29,8 @@ test("B2: volgorde van het scherm Categorieën (de oude startpagina; nieuwe volg
 test("B2: vraagveld is een echt veld (id hubq), juiste placeholder, navigeert nooit per toets", () => {
   const j = html.indexOf('data-hubzoek="1"');
   const blok = html.slice(j, j + 900);
-  assert.match(blok, /border:1px solid #CBBCB9/);
+  assert.match(blok, /background:#fff;border-radius:8px/);
+  assert.ok(html.lastIndexOf('data-startvlak="1"', j) > 0, "het veld staat in het ene volle vlak");
   assert.match(blok, /placeholder="Typ je vraag"/);
   const tag = html.slice(html.indexOf('<input id="hubq"'), html.indexOf('<input id="hubq"') + 500).match(/<input[^>]*>/)[0];
   assert.ok(!/onFocus|onBlur/.test(tag));
@@ -67,7 +68,7 @@ test("B2: onze platforms in de afgesproken volgorde, Nedergids als link met post
 test("B2: blok Word abonnee, één regel uit de data, knop naar abonneeUrl", () => {
   assert.equal(H.aboRegel(cat.startpagina), "Kort antwoord met AI · Dossier Frankrijk · kalender per maand");
   const j = html.indexOf('data-abonneeblok="1"'), blok = html.slice(j, j + 1200);
-  assert.match(blok, /border:1px solid #800000/);
+  assert.match(blok, /background:var\(--tint-8\);color:#800000/); // tweede knop, geen tweede vol vlak
   assert.ok(blok.includes(">Word abonnee<") && blok.includes("Je steunt er ook het netwerk mee.") && blok.includes("Bekijk het abonnement") && blok.includes("{{ abonneeUitlegUrl }}"));
 });
 
