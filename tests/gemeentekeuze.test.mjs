@@ -89,3 +89,34 @@ test("teksten van het postcodeblad en Chez moi", () => {
   assert.ok(html.includes('data-gm-zonder="1"'));
   assert.ok(html.includes("Kies eerst je gemeente"));
 });
+
+// Herstelronde 2 (26-12-2026): In je streek
+const S = require("../streek-lib.js");
+const l = [ { nom: "Montreuil-sur-Mer", dep: "62", lat: 50.46, lon: 1.76 }, { nom: "Beussent", dep: "62", lat: 50.56, lon: 1.80 } ];
+
+test("In je streek: de gekozen gemeente is label en middelpunt", () => {
+  const o = S.originBij(l, "Beussent", "62170");
+  assert.equal(o.lat, 50.56);
+  assert.equal(S.originNaam(o), "62170 Beussent");
+});
+
+test("In je streek zonder keuze: gemiddelde van de gemeenten, nooit de grootste", () => {
+  const o = S.originBij(l, "", "62170");
+  assert.ok(Math.abs(o.lat - 50.51) < 1e-9 && Math.abs(o.lon - 1.78) < 1e-9);
+  assert.equal(o.plaats, "");
+  assert.equal(S.originNaam(o), "postcode 62170");
+});
+
+test("In je streek zonder keuze en zonder middelpunten: het departement", () => {
+  const o = S.originBij(l.map(c => ({ nom: c.nom, dep: "62" })), "", "62170", { "62": [50.5, 2.3] });
+  assert.deepEqual([o.lat, o.lon], [50.5, 2.3]);
+});
+
+test("In je streek bij een enige gemeente: die gemeente", () => {
+  assert.equal(S.originNaam(S.originBij([l[1]], "", "62170")), "62170 Beussent");
+});
+
+test("In je streek gebruikt de regel, niet de eerste gemeente", () => {
+  assert.ok(html.includes("S.originBij(l, eigen && st.plaatsZelf ? st.plaats : \"\""));
+  assert.ok(!html.includes("const c = l[0], S = window.IfStreek"));
+});

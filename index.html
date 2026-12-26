@@ -5919,6 +5919,9 @@ class Component extends DCLogic {
       this._gemGevraagdPc = pcNu;
       this.communesBij(pcNu).then(l => { if (l && l.length) this.forceUpdate(); else this._gemGevraagdPc = null; });
     }
+    const sto = this.state.screen === "streek" ? this.state.stOrigin : null;
+    if (sto && sto.sleutel && sto.sleutel !== this.stSleutel() && this._stVers !== this.stSleutel()) { this._stVers = this.stSleutel(); this.stOriginLaad(null, true); }
+    else if (sto && sto.sleutel === this.stSleutel()) this._stVers = null;
     this.zetDocTitel(); this.vulRijk(); this.vulDossier(); this.nwHaak(); this.vulArtikel(); this.checkInstallAuto(); this.checkOproep(); this.vulInstall(); this.kalZorg(); this.kalAutoKies(); this.kalPasTitel(); this.vdCheck(); this.startLaad(); this.histSync();
     if (this.state.oproep && !this._opFocus) {
       this._opFocus = true;
@@ -7773,10 +7776,14 @@ class Component extends DCLogic {
     if (!S) return;
     opt = opt || {};
     const st = this.state, gm = st.gm || {}, c = gm.gemeente;
-    let origin = st.stOrigin;
-    if (c && typeof c.lat === "number" && typeof c.lon === "number") {
+    const sleutel = this.stSleutel();
+    let origin = st.stOrigin && st.stOrigin.sleutel && st.stOrigin.sleutel !== sleutel ? null : st.stOrigin;
+    // De gemeente uit Chez moi telt vanuit Chez moi zelf; elders alleen als zij bij de eigen postcode en keuze past.
+    const eigenPc = !!st.postcode && gm.zocht === st.postcode;
+    const past = !!c && (van === "gemeente" || !st.postcode || (eigenPc && (!!c.adres || (st.plaatsZelf ? c.nom === st.plaats : (gm.anderen || []).length < 2))));
+    if (past && typeof c.lat === "number" && typeof c.lon === "number") {
       const pc = G && G.postcodeOk(gm.zocht) ? gm.zocht : (G && G.postcodeOk(gm.pc) ? gm.pc : "");
-      origin = {lat:c.lat, lon:c.lon, pc, plaats:c.nom, dep:S.depOk(c.dep)};
+      origin = {lat:c.lat, lon:c.lon, pc, plaats:c.nom, dep:S.depOk(c.dep), sleutel: eigenPc ? sleutel : ""};
     }
     const dep = (origin && origin.dep) || S.depVoorPostcode(st.postcode) || st.stDep || "";
     this.setState({screen:"streek", menu:false, q:"", copied:null, tool:null, from:van || "hub", stOrigin:origin || null, stDep:dep, stGroep:"alles", stItem:opt.item ? opt.item.id : null,
@@ -7788,14 +7795,19 @@ class Component extends DCLogic {
   // Geen gekozen gemeente maar wel een postcode: middelpunt en departement via dezelfde bron als Chez moi.
   // Zelfde route als Chez moi: geo.api.gouv.fr, met de Géoplateforme als terugval (gemmentenBij). pcKeuze = een postcode die de lezer in het blad intikte
   // (die vervangt het middelpunt); zonder keuze telt de opgeslagen postcode en laat een al bekend middelpunt staan.
-  stOriginLaad(pcKeuze){
+  stSleutel(){ const st = this.state; return (st.postcode || "") + "|" + (st.plaatsZelf ? st.plaats : ""); }
+  // ververs: het middelpunt van de eigen postcode opnieuw bepalen na een andere postcode- of gemeentekeuze.
+  stOriginLaad(pcKeuze, ververs){
     const G = window.IfGem, pc = pcKeuze || this.state.postcode;
     if (!G || !G.postcodeOk(pc)) return;
     this.gemeentenBij(pc).then(d => {
-      const l = d ? G.leesCommunes(d) : [];
-      if (!l.length || this.state.screen !== "streek" || (this.state.stOrigin && !pcKeuze) || (pcKeuze && this._stPcKeuze !== pcKeuze)) return;
-      const c = l[0], S = window.IfStreek;
-      this.setState({stOrigin:{lat:c.lat, lon:c.lon, pc, plaats:c.nom, dep:S.depOk(c.dep)}, ...(this.state.stDep ? {} : {stDep:S.depOk(c.dep), stBlad:false})}, () => { if (!this.state.stItems.length && this.state.stDep && this.state.stStatus !== "laden") this.stLaad(false); else this.stBurenLaad(); });
+      const l = d ? G.leesCommunes(d) : [], S = window.IfStreek, st = this.state;
+      if (!l.length || st.screen !== "streek" || (st.stOrigin && !pcKeuze && !ververs) || (pcKeuze && this._stPcKeuze !== pcKeuze)) return;
+      const eigen = pc === st.postcode;
+      const o = S.originBij(l, eigen && st.plaatsZelf ? st.plaats : "", pc, ((st.cat || {}).streek || {}).centra);
+      o.sleutel = eigen ? this.stSleutel() : "";
+      const anderDep = ververs && !!o.dep && o.dep !== st.stDep;
+      this.setState({stOrigin:o, ...(!st.stDep || anderDep ? {stDep:o.dep, stBlad:false} : {})}, () => { if (this.state.stDep && (anderDep || (!this.state.stItems.length && this.state.stStatus !== "laden"))) this.stLaad(false); else this.stBurenLaad(); });
     });
   }
   // Een postcode van vijf cijfers in het blad kiest direct het departement (97x, 2A en 2B als in IfStreek.depVoorPostcode) en haalt het middelpunt erbij.
@@ -8007,7 +8019,7 @@ class Component extends DCLogic {
     // ---- evenement
     const it = is && st.stItem ? (alle.find(i => i.id === st.stItem) || S.metAfstand((st.stExtra || []).concat(st.stItems || [], buurItems, st.verItems || [], st.qfpItems || []), origin).find(i => i.id === st.stItem) || null) : null;
     const g = it ? S.groepVan(it.soort) : "feest", kl = S.KLEUR[g] || S.KLEUR.feest;
-    const afst = it && it.ver ? S.verRegioTekst(it) : it && it.km !== null && it.km !== undefined && origin ? S.afstandTekst(it.km) + " van " + [origin.pc, origin.plaats].filter(Boolean).join(" ") + ", hemelsbreed" : "";
+    const afst = it && it.ver ? S.verRegioTekst(it) : it && it.km !== null && it.km !== undefined && origin ? S.afstandTekst(it.km) + " van " + S.originNaam(origin) + ", hemelsbreed" : "";
     const bevat = it ? (it.adres || it.gemeente || (it.ver ? S.T.verPlaatsOnbekend : "")) : "";
     const alineas = it && it.beschrijving ? it.beschrijving.split(/\n+/).filter(Boolean).map(t => ({t})) : [];
     // ---- blad: departement kiezen
@@ -8017,7 +8029,7 @@ class Component extends DCLogic {
       stijl:"display:flex;align-items:center;gap:10px;width:100%;min-height:56px;padding:8px 14px;box-sizing:border-box;border:0;border-top:1px solid rgba(21,24,26,.08);background:" + (nr === dep ? "rgba(128,0,0,.06)" : "#fff") + ";text-align:left;cursor:pointer;font-family:inherit"});
     const eigen = origin && origin.dep ? origin.dep : "";
     const eigenNaam = S.depNaam(deps, eigen);
-    const burenLijst = []; if (eigen && eigenNaam) burenLijst.push(depRij(eigen, "je eigen departement" + (origin.pc ? ", " + origin.pc + " " + (origin.plaats || "") : "")));
+    const burenLijst = []; if (eigen && eigenNaam) burenLijst.push(depRij(eigen, "je eigen departement" + (origin.pc ? ", " + S.originNaam(origin) : "")));
     const centra = (cat.streek || {}).centra || {}, ref = eigen || dep;
     const afDep = n => centra[ref] && centra[n] ? S.afstandKm(centra[ref][0], centra[ref][1], centra[n][0], centra[n][1]) : 1e9;
     S.buurDeps(buren, ref).sort((x, y) => afDep(x) - afDep(y)).forEach(n => { if (S.depNaam(deps, n) && n !== eigen) burenLijst.push(depRij(n, "grenst aan " + (S.depNaam(deps, eigen || dep) || "je departement"))); });
@@ -8025,7 +8037,7 @@ class Component extends DCLogic {
     const zoekRijen = q ? S.zoekDeps(deps, q).slice(0, 8).map(n => depRij(n, "")).concat((st.stBladPl || []).map(p => ({titel:p.nom + " (" + p.dep + ")", sub:"afstanden vanaf " + (p.pc ? p.pc + " " : "") + p.nom, klik: () => this.stKiesPlaats(p)}))) : [];
     return Object.assign({
       isStreek:is, stLijstScherm:is && !st.stItem, stItemScherm:is && !!st.stItem,
-      stPlaatsTitel: origin && (origin.pc || origin.plaats) ? "Rond " + [origin.pc, origin.plaats].filter(Boolean).join(" ") : depTxt ? "Rond " + depTxt : "Kies een plek",
+      stPlaatsTitel: origin && (origin.pc || origin.plaats) ? "Rond " + S.originNaam(origin) : depTxt ? "Rond " + depTxt : "Kies een plek",
       stPlaatsSub: !depTxt ? "" : !straal ? "Alleen " + depTxt + ", zonder afstand" : origin && (origin.pc || origin.plaats) ? "Hemelsbreed, ook over de departementsgrens" : "Hemelsbreed vanaf het middelpunt van het departement, ook over de grens",
       stStralen: S.STRALEN.map(n => ({label:n + " km", actief:straal === n, klik: () => this.stKiesStraal(n),
         stijl:"flex:1;min-height:44px;box-sizing:border-box;border-radius:12px;font:700 14px Mulish;cursor:pointer;font-family:inherit;" + (straal === n ? "background:#800000;color:#fff;border:1.5px solid #800000" : "background:#fff;color:#800000;border:1.5px solid rgba(128,0,0,.35)")})),

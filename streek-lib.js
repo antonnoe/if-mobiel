@@ -1041,7 +1041,28 @@
   }
   function qfpBronTekst(it) { return QFP_BRON + (it.bijgewerkt ? ", bijgewerkt " + datumKort(it.bijgewerkt) : "") + ". " + T.controle; }
 
+  // Middelpunt bij een postcode (26-12-2026): de gekozen of enige gemeente; bij meer gemeenten zonder keuze het gemiddelde
+  // van hun middelpunten (anders dat van het departement). Nooit stil de grootste. naam = de eigen keuze ("" = geen).
+  function originBij(communes, naam, pc, centra) {
+    var l = Array.isArray(communes) ? communes : [];
+    if (!l.length) return null;
+    var gekozen = naam ? l.filter(function (c) { return c.nom === naam; })[0] : null;
+    var een = gekozen || (l.length === 1 ? l[0] : null);
+    var dep = depOk((een || l[0]).dep);
+    if (een) return { lat: een.lat, lon: een.lon, pc: pc, plaats: een.nom, dep: dep, meer: false };
+    var punten = l.filter(function (c) { return typeof c.lat === "number" && typeof c.lon === "number" && isFinite(c.lat) && isFinite(c.lon); });
+    var som = function (k) { return punten.reduce(function (t, c) { return t + c[k]; }, 0) / punten.length; };
+    var mid = centra && centra[dep];
+    return { lat: punten.length ? som("lat") : (mid ? mid[0] : null), lon: punten.length ? som("lon") : (mid ? mid[1] : null), pc: pc, plaats: "", dep: dep, meer: true };
+  }
+  // "62170 Beussent", of "postcode 62170" als er bij die postcode geen gemeente gekozen is.
+  function originNaam(o) {
+    if (!o) return "";
+    return o.meer ? "postcode " + o.pc : [o.pc, o.plaats].filter(Boolean).join(" ");
+  }
+
   var api = {
+    originBij: originBij, originNaam: originNaam,
     PROXY: PROXY, VER: VER, verLees: verLees, QFP: QFP, qfpUrl: qfpUrl, qfpVenster: qfpVenster, qfpSoort: qfpSoort, qfpItem: qfpItem, qfpLees: qfpLees, qfpOntdubbel: qfpOntdubbel, qfpOccurrences: qfpOccurrences, qfpVoorkomens: qfpVoorkomens, qfpBronTekst: qfpBronTekst, qfpGemeente: qfpGemeente, verInDep: verInDep, zonderNamen: zonderNamen, verVoorDep: verVoorDep, verRegioTekst: verRegioTekst, verSchoon: verSchoon, verTijd: verTijd, T: T, CHIPS: CHIPS, KLEUR: KLEUR, GROEPNAAM: GROEPNAAM, TYPEN: TYPEN, TOEGESTAAN: TOEGESTAAN, BEELD: BEELD, VELDEN: VELDEN,
     feestToegestaan: feestToegestaan, feestAfgewezen: feestAfgewezen, voegAansluitendSamen: voegAansluitendSamen, beeldKies: beeldKies, beeldenVoor: beeldenVoor, beeldenVolgorde: beeldenVolgorde, beeldTerugval: beeldTerugval, woordMatch: woordMatch, normTitel: normTitel, soortVan: soortVan, muziekIndeling: muziekIndeling, groepVan: groepVan, beeldUrl: beeldUrl, valideer: valideer, upstreamUrls: upstreamUrls, maakItem: maakItem, maakItems: maakItems, voorkomensVan: voorkomensVan,
     prijsVan: prijsVan, tx: tx, leesItem: leesItem, leesAntwoord: leesAntwoord, aanvraagUrl: aanvraagUrl, afstandKm: afstandKm, afstandTekst: afstandTekst, STRALEN: STRALEN, leegWeekend: leegWeekend, STRAAL_STANDAARD: STRAAL_STANDAARD, BUREN_MARGE: BUREN_MARGE, BUREN_MAX: BUREN_MAX, geldigeStraal: geldigeStraal, volgendeStraal: volgendeStraal, burenBinnen: burenBinnen, filterStraal: filterStraal, verInStraal: verInStraal, ontdubbel: ontdubbel, metAfstand: metAfstand,

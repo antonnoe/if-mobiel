@@ -180,7 +180,7 @@ test("D: postcode van vijf cijfers kiest direct het departement (97x, 2A, 2B)", 
 });
 
 test("E: afstanden uit de opgeslagen postcode (terugval op de Géoplateforme), tekst alleen zonder postcode", () => {
-  assert.match(html, /stOriginLaad\(pcKeuze\)\{[\s\S]{0,200}this\.gemeentenBij\(pc\)/);
+  assert.match(html, /stOriginLaad\(pcKeuze, ververs\)\{[\s\S]{0,200}this\.gemeentenBij\(pc\)/);
   assert.match(html, /this\.stOriginLaad\(\);\s*\n\s*(this\.verLaad\(\);\s*\n\s*)?if \(dep\) this\.stLaad\(false, dep\)/);
   assert.match(html, /Hemelsbreed vanaf het middelpunt van het departement/); // afstandskeuze 03-12-2026: zonder punt geldt het middelpunt van het departement
 });
