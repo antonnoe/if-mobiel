@@ -115,17 +115,34 @@
     if (!postcodeOk(pc)) return "";
     return /^9[78]/.test(pc) ? pc.slice(0, 3) : pc.slice(0, 2);
   }
-  // Antwoord van geo.api.gouv.fr/communes?codePostal=..: een lijst gemeenten. Bij meer dan een
-  // gemeente met dezelfde postcode kiest dit de grootste (veld population), anders de eerste.
-  // Elke onverwachte vorm geeft "" (dan toont de kaart alleen de postcode).
-  function plaatsUitApi(json) {
-    if (!Array.isArray(json)) return "";
-    var best = null;
+  // Antwoord van geo.api.gouv.fr/communes?codePostal=..: een lijst gemeenten. De app kiest nooit zelf:
+  // alleen bij precies een gemeente is dit haar naam. Bij meer (het lid kiest) of een onverwachte vorm "".
+  function gemeenteNamen(json) {
+    if (!Array.isArray(json)) return [];
+    var namen = [];
     json.forEach(function (c) {
-      if (!c || typeof c.nom !== "string" || !c.nom.trim()) return;
-      if (!best || (typeof c.population === "number" && c.population > (best.population || 0))) best = c;
+      var n = c && typeof c.nom === "string" ? c.nom.trim() : "";
+      if (n && namen.indexOf(n) < 0) namen.push(n);
     });
-    return best ? best.nom.trim() : "";
+    return namen.sort(function (a, b) { return a.localeCompare(b, "fr"); });
+  }
+  function plaatsUitApi(json) {
+    var namen = gemeenteNamen(json);
+    return namen.length === 1 ? namen[0] : "";
+  }
+  // Wat moet er gebeuren bij deze postcode? vraag: "" (niets), "kiezen" (meer gemeenten, nog geen keuze) of
+  // "klopt" (een eerder stil gekozen gemeente die het lid nog niet zelf bevestigde).
+  function gemeenteStand(namen, opslag, pc) {
+    var plaats = plaatsUitOpslag(opslag, pc);
+    if (!Array.isArray(namen) || !namen.length) return { plaats: plaats, vraag: "" };
+    if (namen.length === 1) return { plaats: namen[0], vraag: "" };
+    if (namen.indexOf(plaats) < 0) return { plaats: "", vraag: "kiezen" };
+    return { plaats: plaats, vraag: plaatsZelfUitOpslag(opslag, pc) ? "" : "klopt" };
+  }
+  function zonderAccent(s) { return String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase(); }
+  function filterGemeenten(namen, q) {
+    var z = zonderAccent(q).trim();
+    return (Array.isArray(namen) ? namen : []).filter(function (n) { return !z || zonderAccent(n).indexOf(z) >= 0; });
   }
   function plaatsUrl(pc) {
     return "https://geo.api.gouv.fr/communes?codePostal=" + encodeURIComponent(pc) + "&fields=nom,codeDepartement,population&format=json";
@@ -136,6 +153,11 @@
       var o = JSON.parse(tekst);
       return o && o.postcode === pc && typeof o.plaats === "string" ? o.plaats : "";
     } catch (e) { return ""; }
+  }
+
+  // Heeft het lid de gemeente zelf gekozen of bevestigd (zelf: true)?
+  function plaatsZelfUitOpslag(tekst, pc) {
+    try { var o = JSON.parse(tekst); return !!o && o.postcode === pc && o.zelf === true; } catch (e) { return false; }
   }
 
   // Locatie naar postcode: geo.api.gouv.fr/communes?lat=..&lon=.. geeft de gemeente(n) op dat punt, met codesPostaux.
@@ -220,7 +242,7 @@
   var api = {
     begroeting: begroeting, begroetingMetPlaats: begroetingMetPlaats, platforms: platforms, nedergidsUrl: nedergidsUrl, aboRegel: aboRegel, THEMA_KLEUREN: THEMA_KLEUREN, themaKleur: themaKleur, luminantie: luminantie,
     contrast: contrast, TABS: TABS, tabVan: tabVan, postcodeOk: postcodeOk, regioLabel: regioLabel,
-    departementCode: departementCode, geoUrl: geoUrl, postcodeUitGeo: postcodeUitGeo, plaatsUitApi: plaatsUitApi, plaatsUrl: plaatsUrl, plaatsUitOpslag: plaatsUitOpslag,
+    departementCode: departementCode, geoUrl: geoUrl, postcodeUitGeo: postcodeUitGeo, plaatsUitApi: plaatsUitApi, plaatsUrl: plaatsUrl, plaatsUitOpslag: plaatsUitOpslag, plaatsZelfUitOpslag: plaatsZelfUitOpslag, gemeenteNamen: gemeenteNamen, gemeenteStand: gemeenteStand, filterGemeenten: filterGemeenten,
     gemeentenUrlGeopf: gemeentenUrlGeopf, plaatsenUrlGeopf: plaatsenUrlGeopf, plaatsenUitGeopf: plaatsenUitGeopf, gemeentenUitGeopf: gemeentenUitGeopf, geoUrlGeopf: geoUrlGeopf, geoUitGeopf: geoUitGeopf
   };
   root.HubLib = api;

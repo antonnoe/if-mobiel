@@ -60,12 +60,12 @@ test("placeholder 'Typ je vraag' (startpagina thuiskomen, 27-11-2026: veld naast
   assert.match(blok, /aria-label="Waar kunnen we je mee helpen\?"/);
   assert.match(blok, /font:600 15px Mulish/);
 });
-test("Mijn gemeente: grootste gemeente direct, ander dorp achter een knop, Bewaren gaat door", () => {
-  assert.match(html, /this\.gmKies\(l\[0\], zoek\);\s*this\.gmSet\(\{anderen:l\}\)/);
-  assert.ok(html.includes("Ander dorp met deze postcode"));
-  assert.ok(html.includes("gmAnder: () => this.gmSet({status:\"kies\""));
+test("Mijn gemeente: eigen gemeente of de vraag, andere gemeente achter een knop, Bewaren gaat door", () => {
+  assert.match(html, /this\.gmSet\(c \? \{anderen:l\} : \{anderen:l, status:"vraag"\}\)/);
+  assert.ok(html.includes("Andere gemeente met deze postcode"));
+  assert.ok(html.includes("gmKiesOpen: () => this.gemKiesOpen(gm.zocht, gm.anderen)"));
   assert.match(html, /pcNaarGemeente:true/);
-  assert.match(html, /if \(naarGem\) this\.gmOpen\("hub", pcNieuw\)/);
+  assert.match(html, /if \(naarGem\) this\.gmOpen\("hub", pc\)/);
   const G = require("../gemeente-lib.js");
   const l = G.leesCommunes([{nom:"Klein", code:"62001", population:100, codeDepartement:"62", centre:{coordinates:[2,50]}}, {nom:"Groot", code:"62002", population:9000, codeDepartement:"62", centre:{coordinates:[2,50]}}]);
   assert.equal(l[0].nom, "Groot");

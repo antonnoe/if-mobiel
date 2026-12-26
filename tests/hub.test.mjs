@@ -79,7 +79,7 @@ test("regiokaart: label, departement, plaatsnaam", () => {
   assert.equal(L.departementCode("97100"), "971");
   assert.equal(L.departementCode("abc"), "");
   assert.equal(L.plaatsUitApi([{ nom: "Nice", codeDepartement: "06" }]), "Nice");
-  assert.equal(L.plaatsUitApi([{ nom: "Klein", population: 10 }, { nom: "Groot", population: 500 }]), "Groot");
+  assert.equal(L.plaatsUitApi([{ nom: "Klein", population: 10 }, { nom: "Groot", population: 500 }]), "");
   assert.equal(L.plaatsUitApi([]), "");
   assert.equal(L.plaatsUitApi(null), "");
   assert.equal(L.plaatsUitApi({ fout: 1 }), "");

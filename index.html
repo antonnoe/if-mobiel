@@ -458,6 +458,9 @@ input::placeholder{color:#8D9396;font-weight:500;letter-spacing:0;opacity:1}
 </div>
 </sc-if>
 
+<sc-if value="{{ pcHeeftMelding }}" hint-placeholder-val="{{ false }}">
+<div data-pcmelding="1" role="status" style="{{ zoomCss }}flex:none;margin:10px 16px 0;padding:12px 14px;border-radius:12px;background:#E3F1E6;font:600 14px/1.45 Mulish;color:#1E4D2B;overflow-wrap:anywhere">{{ pcMelding }}</div>
+</sc-if>
 <div id="ifm-scroll" role="main" style="{{ zoomCss }}view-transition-name:ifm-inhoud;flex:1;min-height:0;position:relative;overflow-y:{{ scrollOverflow }};-webkit-overflow-scrolling:touch">
 
 <sc-if value="{{ catFout }}" hint-placeholder-val="{{ false }}">
@@ -2821,7 +2824,7 @@ input::placeholder{color:#8D9396;font-weight:500;letter-spacing:0;opacity:1}
   </div>
   <div style="margin:18px 14px 0;background:#fff;border:1px solid rgba(21,24,26,.10);border-radius:16px;padding:16px">
     <div style="display:flex;flex-wrap:wrap;gap:2px 12px;justify-content:space-between;padding:11px 0;font-size:13.5px"><span>Modules die je ziet</span><b>{{ freeCount }}</b></div>
-    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px 10px;padding:6px 0 0;border-top:1px solid rgba(21,24,26,.06);font-size:13.5px"><span>Postcode</span><b>{{ pcLabel }}</b><button onClick="{{ wijzigPc }}" style="min-height:44px;padding:0 14px;border:1px solid rgba(21,24,26,.12);border-radius:11px;background:#fff;color:#800000;font:700 12.5px Mulish;cursor:pointer">Wijzigen</button></div>
+    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px 10px;padding:6px 0 0;border-top:1px solid rgba(21,24,26,.06);font-size:13.5px"><span>Postcode</span><b>{{ pcLabel }}</b><button onClick="{{ wijzigPc }}" style="min-height:48px;padding:0 14px;border:1px solid rgba(21,24,26,.12);border-radius:11px;background:#fff;color:#800000;font:700 12.5px Mulish;cursor:pointer">Wijzigen</button></div>
     <sc-if value="{{ heeftPc }}" hint-placeholder-val="{{ false }}">
     <div style="display:flex;justify-content:flex-end;padding-top:2px"><button onClick="{{ wisPc }}" style="min-height:44px;padding:0 14px;border:0;background:none;color:#3D4346;font:600 13px Mulish;cursor:pointer;text-decoration:underline">Postcode wissen</button></div>
     </sc-if>
@@ -4456,6 +4459,23 @@ input::placeholder{color:#8D9396;font-weight:500;letter-spacing:0;opacity:1}
     </div>
   </div>
   </sc-if>
+  <sc-if value="{{ gmVraagKlopt }}" hint-placeholder-val="{{ false }}">
+  <div data-gm-klopt="1" style="margin:16px 16px 0;padding:16px;border-radius:16px;background:#fff;border:1.5px solid rgba(128,0,0,.30)">
+    <div style="font:700 17px/1.35 Mulish;color:#15181A;overflow-wrap:anywhere">{{ gmKloptKop }}</div>
+    <p style="margin:6px 0 0;font:500 14px/1.6 Mulish;color:#3D4346">{{ gmKloptUitleg }}</p>
+    <div style="display:flex;gap:8px;margin-top:12px">
+      <button onClick="{{ gmKloptJa }}" style="flex:1;min-height:48px;border-radius:12px;border:1.5px solid rgba(128,0,0,.35);background:#fff;color:#800000;font:700 14.5px Mulish;cursor:pointer">Ja, klopt</button>
+      <button onClick="{{ gmKloptAnder }}" style="flex:1.4;min-height:48px;border:0;border-radius:12px;background:#800000;color:#fff;font:700 14.5px Mulish;cursor:pointer">Andere gemeente</button>
+    </div>
+  </div>
+  </sc-if>
+  <sc-if value="{{ gmVraagGeen }}" hint-placeholder-val="{{ false }}">
+  <div data-gm-kies="1" style="margin:16px 16px 0;padding:16px;border-radius:16px;background:#fff;border:1.5px solid rgba(128,0,0,.30)">
+    <div style="font:700 17px/1.35 Mulish;color:#15181A">{{ gmGeenKop }}</div>
+    <p style="margin:6px 0 0;font:500 14px/1.6 Mulish;color:#3D4346">{{ gmGeenUitleg }}</p>
+    <button onClick="{{ gmKiesOpen }}" style="width:100%;margin-top:12px;min-height:48px;border:0;border-radius:12px;background:#800000;color:#fff;font:700 14.5px Mulish;cursor:pointer">Kies je gemeente</button>
+  </div>
+  </sc-if>
   <sc-if value="{{ gmKlaar }}" hint-placeholder-val="{{ false }}">
   <div style="padding:18px 18px 0;display:flex;align-items:flex-start;justify-content:space-between;gap:12px">
     <div style="min-width:0"><h2 style="margin:0;font-family:'Source Serif 4',Georgia,serif;font-weight:500;font-size:24px;line-height:1.15;color:#15181A">{{ gmKop }}</h2>
@@ -4490,7 +4510,7 @@ input::placeholder{color:#8D9396;font-weight:500;letter-spacing:0;opacity:1}
   </div>
   </sc-if>
   <sc-if value="{{ gmHeeftAnder }}" hint-placeholder-val="{{ false }}">
-  <div style="padding:6px 16px 0"><button data-gm-ander="1" onClick="{{ gmAnder }}" style="min-height:44px;padding:0 16px;border:1px solid rgba(128,0,0,.25);border-radius:22px;background:#fff;color:#800000;font:700 14px Mulish;cursor:pointer">Ander dorp met deze postcode</button></div>
+  <div style="padding:6px 16px 0"><button data-gm-ander="1" onClick="{{ gmKiesOpen }}" style="min-height:48px;padding:0 16px;border:1px solid rgba(128,0,0,.25);border-radius:24px;background:#fff;color:#800000;font:700 14px Mulish;cursor:pointer">Andere gemeente met deze postcode</button></div>
   </sc-if>
   <div style="display:flex;flex-direction:column;gap:12px;padding:12px 16px 0">
     <sc-for list="{{ gmKaarten }}" as="k" hint-placeholder-count="4">
@@ -4597,18 +4617,22 @@ input::placeholder{color:#8D9396;font-weight:500;letter-spacing:0;opacity:1}
 <sc-if value="{{ vraagPostcode }}" hint-placeholder-val="{{ false }}">
 <div data-pcblad="1" style="position:absolute;inset:0;z-index:50;background:rgba(21,24,26,.42);display:flex;flex-direction:column;justify-content:flex-end">
   <div onClick="{{ pcBladSluit }}" style="flex:1 1 auto;min-height:0"></div>
-  <div role="dialog" aria-modal="true" aria-label="Waar woon je?" style="{{ zoomCss }}flex:none;background:#fff;border-radius:22px 22px 0 0;padding:24px 20px 20px;box-shadow:0 -10px 40px rgba(21,24,26,.22);max-height:92%;overflow-y:auto;box-sizing:border-box">
+  <div role="dialog" aria-modal="true" aria-label="{{ pcKop }}" style="{{ zoomCss }}flex:none;background:#fff;border-radius:22px 22px 0 0;padding:24px 20px 20px;box-shadow:0 -10px 40px rgba(21,24,26,.22);max-height:92%;overflow-y:auto;box-sizing:border-box">
     <div style="width:38px;height:4px;border-radius:2px;background:rgba(21,24,26,.14);margin:0 auto 16px"></div>
     <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px">
       <div style="min-width:0">
-        <div style="font:700 12px Mulish;letter-spacing:.12em;text-transform:uppercase;color:#800000">Eén vraag</div>
-        <h2 style="font-family:'Source Serif 4',Georgia,serif;font-weight:500;font-size:23px;line-height:1.15;margin:7px 0 0">Waar woon je?</h2>
+        <div style="font:700 12px Mulish;letter-spacing:.12em;text-transform:uppercase;color:#800000">{{ pcBoven }}</div>
+        <h2 style="font-family:'Source Serif 4',Georgia,serif;font-weight:500;font-size:23px;line-height:1.15;margin:7px 0 0">{{ pcKop }}</h2>
       </div>
       <div style="display:flex;gap:4px;flex:none">
+      <sc-if value="{{ pcStapPc }}" hint-placeholder-val="{{ true }}">
       <button onClick="{{ pcInfoWissel }}" aria-label="Waarvoor dient de postcode?" aria-expanded="{{ pcInfoAria }}" style="width:44px;height:44px;flex:none;border-radius:50%;border:1px solid rgba(128,0,0,.30);background:rgba(128,0,0,.08);color:#800000;font:700 15px 'Source Serif 4',Georgia,serif;cursor:pointer">i</button>
+      </sc-if>
       <button onClick="{{ pcBladSluit }}" aria-label="Sluiten" style="flex:none;width:44px;height:44px;border:0;border-radius:50%;background:none;display:flex;align-items:center;justify-content:center;color:#3D4346;cursor:pointer;font-size:20px">&#10005;</button>
       </div>
     </div>
+    <sc-if value="{{ pcStapPc }}" hint-placeholder-val="{{ true }}">
+    <div>
     <p style="font:500 13px/1.75 Mulish;color:#3D4346;margin:8px 0 0;text-wrap:pretty">Alleen de postcode, vijf cijfers.</p>
     <sc-if value="{{ pcInfoOpen }}" hint-placeholder-val="{{ false }}">
     <div style="margin-top:12px;padding:14px;border-radius:12px;background:rgba(128,0,0,.05);display:flex;flex-direction:column;gap:10px">
@@ -4616,10 +4640,42 @@ input::placeholder{color:#8D9396;font-weight:500;letter-spacing:0;opacity:1}
     </div>
     </sc-if>
     <input value="{{ pcInvoer }}" onInput="{{ onPc }}" inputmode="numeric" placeholder="bijv. 24200" aria-label="Postcode" style="width:100%;min-height:56px;margin-top:16px;border:1px solid rgba(128,0,0,.20);border-radius:13px;padding:0 16px;font:700 20px Mulish;letter-spacing:.08em;color:#15181A;background:#F4F1F0">
+    <sc-if value="{{ pcGemRegel }}" hint-placeholder-val="{{ false }}">
+    <div data-pc-gemeente="1" style="margin-top:10px;padding:12px 14px;border-radius:13px;background:rgba(128,0,0,.05);display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+      <span style="font:500 14px/1.4 Mulish;color:#3D4346">Gemeente<br><b style="font:700 16px Mulish;color:#15181A">{{ pcGemNaam }}</b></span>
+      <button onClick="{{ pcGemKies }}" style="min-height:48px;padding:0 14px;border-radius:12px;border:1.5px solid rgba(128,0,0,.35);background:#fff;color:#800000;font:700 14px Mulish;cursor:pointer">Andere gemeente kiezen</button>
+    </div>
+    </sc-if>
+    <sc-if value="{{ pcToonGeo }}" hint-placeholder-val="{{ true }}">
+    <div>
     <button onClick="{{ pcGeoKlik }}" style="width:100%;min-height:48px;border-radius:13px;border:1.5px solid rgba(128,0,0,.35);background:#fff;color:#800000;font:700 14.5px Mulish;cursor:pointer;margin-top:10px">{{ pcGeoTekst }}</button>
     <sc-if value="{{ pcHeeftGeoMelding }}" hint-placeholder-val="{{ false }}"><p style="margin:8px 0 0;font:600 13px/1.6 Mulish;color:#3D4346">{{ pcGeoMelding }}</p></sc-if>
+    </div>
+    </sc-if>
     <button onClick="{{ bewaarPc }}" style="width:100%;min-height:52px;border:0;border-radius:13px;background:{{ pcKnopBg }};color:{{ pcKnopFg }};font:800 15px Mulish;cursor:pointer;margin-top:12px">Bewaren</button>
     <button onClick="{{ slaPcOver }}" style="width:100%;min-height:46px;border:0;background:none;color:#5F6669;font:600 13px Mulish;cursor:pointer;margin-top:4px">{{ pcLaterLabel }}</button>
+    </div>
+    </sc-if>
+    <sc-if value="{{ pcStapZoekt }}" hint-placeholder-val="{{ false }}">
+    <div role="status" style="padding:26px 0 40px;font:600 15px/1.6 Mulish;color:#5F6669">{{ pcZoektTekst }}</div>
+    </sc-if>
+    <sc-if value="{{ pcStapKies }}" hint-placeholder-val="{{ false }}">
+    <div data-gemlijst="1">
+      <p style="margin:8px 0 0;font:500 14px/1.6 Mulish;color:#3D4346">{{ pcKiesUitleg }}</p>
+      <sc-if value="{{ pcZoekveld }}" hint-placeholder-val="{{ false }}">
+      <label style="display:block;margin-top:12px;font:700 13px Mulish;color:#3D4346">Zoek in de lijst
+        <input value="{{ pcQ }}" onInput="{{ onPcQ }}" autocomplete="off" placeholder="Typ een deel van de naam" style="display:block;width:100%;box-sizing:border-box;min-height:50px;margin-top:6px;border:1.5px solid rgba(128,0,0,.22);border-radius:13px;padding:0 14px;font:600 16px Mulish;color:#15181A;background:#fff">
+      </label>
+      </sc-if>
+      <div style="display:flex;flex-direction:column;gap:6px;margin-top:12px;max-height:420px;overflow-y:auto;-webkit-overflow-scrolling:touch">
+        <sc-for list="{{ pcRijen }}" as="r" hint-placeholder-count="6">
+        <button onClick="{{ r.kies }}" aria-pressed="{{ r.aria }}" style="{{ r.stijl }}"><span style="flex:1;min-width:0;overflow-wrap:anywhere">{{ r.naam }}</span><sc-if value="{{ r.gekozen }}" hint-placeholder-val="{{ false }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#800000" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></sc-if></button>
+        </sc-for>
+      </div>
+      <sc-if value="{{ pcGeenTreffer }}" hint-placeholder-val="{{ false }}"><p style="margin:4px 0 0;font:600 14px/1.6 Mulish;color:#3D4346;overflow-wrap:anywhere">{{ pcGeenTekst }}</p></sc-if>
+      <button onClick="{{ pcAlleen }}" style="width:100%;min-height:48px;margin-top:8px;border:0;background:none;color:#5F6669;font:600 13.5px Mulish;text-decoration:underline;cursor:pointer">{{ pcAlleenTekst }}</button>
+    </div>
+    </sc-if>
   </div>
 </div>
 </sc-if>
@@ -5286,7 +5342,7 @@ class Component extends DCLogic {
     lopNieuws:[], ifTotaal:null, gemTab:"ber", gemFilter:"alles", openPost:null, posts:[], live:false, laden:true, fout:false, tool:null, lastVisit:null,
     antwoorden:{}, muur:false, favs:[], from:"hub", nieuws:[], nieuwsStatus:"leeg",
     teksten:null, tekstStatus:"", groteTekst:false, nwTegel:null, nwFilter:"alles", nv:{alles:{s:"leeg", items:[]}, overheid:{s:"leeg", items:[]}}, nvTekst:{}, nwKlaar:{}, nwNu:0, nwTerug:null, nwVanStrook:false,
-    cat:null, catFout:false, bj:null, vr:null, vrAan:false, keuze:{aan:[], uit:[]}, postcode:null, plaats:"", vraagPostcode:false, pcInfo:false, pcInvoer:"", fbOpen:false, fbNaam:"", fbOnderdeel:"", fbTool:"", fbBericht:"", fbToestel:null, fbEmail:"", fbAkkoord:false, fbWeb:"", fbStatus:"", fbFout:"", vgFase:"voorbereiding", zoSectie:"nu",
+    cat:null, catFout:false, bj:null, vr:null, vrAan:false, keuze:{aan:[], uit:[]}, postcode:null, plaats:"", plaatsZelf:false, gemGevraagd:"", pcStap:"", pcKies:null, pcQ:"", pcMelding:"", vraagPostcode:false, pcInfo:false, pcInvoer:"", fbOpen:false, fbNaam:"", fbOnderdeel:"", fbTool:"", fbBericht:"", fbToestel:null, fbEmail:"", fbAkkoord:false, fbWeb:"", fbStatus:"", fbFout:"", vgFase:"voorbereiding", zoSectie:"nu",
     en:{zone:"med", boven800m:"nee", houseType:"pavillon", period:"y48_74", m2:120, reno:[], heating:"elec", usage:"permanent", prijs:""},
     enEngine:"idle", enBerekend:false, enUitleg:false,
     pirStatus:"laden", pirFoutTekst:"",
@@ -5850,6 +5906,12 @@ class Component extends DCLogic {
   }
 
   componentDidUpdate(){
+    // Gemeenteregel in het postcodeblad: de gemeenten bij de bewaarde postcode eenmaal ophalen.
+    const pcNu = this.state.postcode;
+    if (this.state.vraagPostcode && !this.state.pcStap && HubLib.postcodeOk(pcNu) && this._gemGevraagdPc !== pcNu) {
+      this._gemGevraagdPc = pcNu;
+      this.communesBij(pcNu).then(l => { if (l && l.length) this.forceUpdate(); else this._gemGevraagdPc = null; });
+    }
     this.zetDocTitel(); this.vulRijk(); this.vulDossier(); this.nwHaak(); this.vulArtikel(); this.checkInstallAuto(); this.checkOproep(); this.vulInstall(); this.kalZorg(); this.kalAutoKies(); this.kalPasTitel(); this.vdCheck(); this.startLaad(); this.histSync();
     if (this.state.oproep && !this._opFocus) {
       this._opFocus = true;
@@ -5940,12 +6002,12 @@ class Component extends DCLogic {
       doel.scrollIntoView({behavior: zacht ? "smooth" : "auto", block: "start"});
     };
     document.addEventListener("click", this._klikSprong);
-    this._toetsOproep = ev => { if (ev.key === "Escape" && this.state.installBlad) this.installBladSluit(); else if (ev.key === "Escape" && this.state.forumBlad) this.forumBladSluit(); else if (ev.key === "Escape" && this.state.vvBlad) this.vvBladSluit(); else if (ev.key === "Escape" && this.state.fbOpen) this.fbSluit(); else if (ev.key === "Escape" && this.state.vraagPostcode) this.setState({vraagPostcode:false, pcInfo:false, pcNaarGemeente:false}); else if (ev.key === "Escape" && this.state.oproep) this.oproepSluit(); };
+    this._toetsOproep = ev => { if (ev.key === "Escape" && this.state.installBlad) this.installBladSluit(); else if (ev.key === "Escape" && this.state.forumBlad) this.forumBladSluit(); else if (ev.key === "Escape" && this.state.vvBlad) this.vvBladSluit(); else if (ev.key === "Escape" && this.state.fbOpen) this.fbSluit(); else if (ev.key === "Escape" && this.state.vraagPostcode) this.pcSluit(); else if (ev.key === "Escape" && this.state.oproep) this.oproepSluit(); };
     document.addEventListener("keydown", this._toetsOproep);
     this._toetsMenu = ev => this.menuToets(ev);
     document.addEventListener("keydown", this._toetsMenu);
     this.loadCatalogus();
-    let groteTekst = false, lv = null, favs = [], pc = null, pcLater = null, plaats = "", keuze = {aan:[], uit:[]};
+    let groteTekst = false, lv = null, favs = [], pc = null, pcLater = null, plaats = "", plaatsZelf = false, gemGevraagd = "", keuze = {aan:[], uit:[]};
     try {
       lv = localStorage.getItem("ifm_last_visit");
       localStorage.setItem("ifm_last_visit", new Date().toISOString());
@@ -5953,6 +6015,8 @@ class Component extends DCLogic {
       pc = localStorage.getItem("ifm_postcode");
       pcLater = localStorage.getItem("ifm_pc_later");
       plaats = HubLib.plaatsUitOpslag(localStorage.getItem("ifm_plaats"), pc);
+      plaatsZelf = HubLib.plaatsZelfUitOpslag(localStorage.getItem("ifm_plaats"), pc);
+      gemGevraagd = localStorage.getItem("ifm_gemeente_gevraagd") || "";
       groteTekst = localStorage.getItem("ifm_grote_tekst") === "1";
       const kz = JSON.parse(localStorage.getItem("ifm_modules") || "null");
       if (kz && typeof kz === "object") keuze = {aan: Array.isArray(kz.aan) ? kz.aan.filter(x => typeof x === "string") : [],
@@ -5963,7 +6027,7 @@ class Component extends DCLogic {
     // item) ziet onder dat item een rustige regel die naar de startpagina verwijst (geen installatieverzoek erbij).
     const viaDeelLinkEersteKeer = !lv && ["artikel", "klusdraad", "kalitem", "gemeentepc"].indexOf(route.soort) >= 0;
     this.setState({groteTekst, keuze, lastVisit: lv, favs: Array.isArray(favs) ? favs : [],
-      postcode: pc, plaats, viaDeelLinkEersteKeer});
+      postcode: pc, plaats, plaatsZelf, gemGevraagd, viaDeelLinkEersteKeer});
     if (route.soort !== "hub") this.routeToepassen(route);
     if (pc && !plaats) this.laadPlaats(pc);
     this.load();
@@ -6196,6 +6260,118 @@ class Component extends DCLogic {
         this.setState({plaats});
         try { localStorage.setItem("ifm_plaats", JSON.stringify({postcode:pc, plaats})); } catch(e){}
       }).catch(() => {});
+  }
+  // GEMEENTEKEUZE (26-12-2026). Bij meer gemeenten op een postcode kiest het lid; de app kiest nooit zelf de grootste.
+  // Een lijst, in het postcodeblad (pcStap "kies"), voor Bewaren, Profiel/menu en Chez moi.
+  // ifm_plaats = {postcode, plaats, zelf:true}; zonder "zelf" is een gemeente bij een gedeelde postcode nog niet bevestigd.
+  communesBij(pc){
+    const G = window.IfGem;
+    this._gemC = this._gemC || {};
+    if (this._gemC[pc]) return Promise.resolve(this._gemC[pc]);
+    return this.gemeentenBij(pc).then(d => {
+      if (!d || !G) return null;
+      const l = G.leesCommunes(d);
+      if (l.length) this._gemC[pc] = l;
+      return l;
+    }).catch(() => null);
+  }
+  pcSluit(){
+    this._pcTok = (this._pcTok || 0) + 1;
+    this.setState({vraagPostcode:false, pcInfo:false, pcNaarGemeente:false, pcStap:"", pcKies:null, pcQ:""});
+  }
+  pcMeld(tekst){
+    clearTimeout(this._pcMeldT);
+    this.setState({pcMelding:tekst});
+    if (tekst) this._pcMeldT = setTimeout(() => this.setState({pcMelding:""}), 6000);
+  }
+  gemeenteBewaar(pc, naam){
+    try { localStorage.setItem("ifm_plaats", JSON.stringify({postcode:pc, plaats:naam, zelf:true})); } catch(e){}
+    this.setState({plaats:naam, plaatsZelf:true});
+  }
+  gemGevraagdZet(pc){
+    try { localStorage.setItem("ifm_gemeente_gevraagd", pc); } catch(e){}
+    this.setState({gemGevraagd:pc});
+  }
+  gemKiesOpen(pc, communes){
+    this.pcMeld("");
+    this.setState({vraagPostcode:true, menu:false, pcInfo:false, pcStap:"kies", pcKies:{pc, communes}, pcQ:""});
+  }
+  gemeenteKies(c){
+    const k = this.state.pcKies; if (!k) return;
+    const naarGem = !!this.state.pcNaarGemeente, eigen = k.pc === this.state.postcode;
+    this.pcSluit();
+    if (eigen) { this.gemeenteBewaar(k.pc, c.nom); this.pcMeld("Bewaard: " + k.pc + " " + c.nom); }
+    if (naarGem) return this.gmOpen("hub", k.pc);
+    if (this.state.screen === "gemeente" || this.state.gm.zocht === k.pc) { this.gmKies(c, k.pc); this.gmSet({pc:k.pc, anderen:k.communes}); }
+  }
+  gemeenteAlleenPc(){
+    const k = this.state.pcKies; if (!k) return;
+    const naarGem = !!this.state.pcNaarGemeente, eigen = k.pc === this.state.postcode;
+    const hadZelf = eigen && this.state.plaatsZelf;
+    this.pcSluit();
+    if (eigen && !hadZelf) {
+      try { localStorage.removeItem("ifm_plaats"); } catch(e){}
+      this.setState({plaats:"", plaatsZelf:false});
+      this.pcMeld("Postcode " + k.pc + " bewaard. Je gemeente kies je later bij Profiel of Chez moi.");
+      if (this.state.gm.zocht === k.pc) { this._gmTeller && this._gmTeller.volgende(); this.gmSet({gemeente:null, status:"vraag", anderen:k.communes, kaarten:{}}); }
+    }
+    if (naarGem) this.gmOpen("hub", k.pc);
+  }
+  // Na "Bewaren" van een nieuwe postcode: eerst opzoeken, bij meer gemeenten vraagt hetzelfde blad door.
+  pcBewaar(){
+    const pc = this.state.pcInvoer;
+    if (pc.length !== 5) return;
+    const naarGem = !!this.state.pcNaarGemeente;
+    if (pc === this.state.postcode) { this.pcSluit(); if (naarGem) this.gmOpen("hub", pc); return; }
+    try { localStorage.setItem("ifm_postcode", pc); localStorage.removeItem("ifm_plaats"); } catch(e){}
+    this.pcMeld("");
+    this.setState({postcode:pc, plaats:"", plaatsZelf:false, pcInfo:false, pcGewist:null, pcStap:"zoekt"});
+    const tok = this._pcTok = (this._pcTok || 0) + 1;
+    this.communesBij(pc).then(l => {
+      if (this.state.postcode !== pc) return;
+      const namen = (l || []).map(c => c.nom);
+      if (namen.length === 1) {
+        this.setState({plaats:namen[0]});
+        try { localStorage.setItem("ifm_plaats", JSON.stringify({postcode:pc, plaats:namen[0]})); } catch(e){}
+      }
+      if (tok !== this._pcTok) return;
+      if (namen.length > 1) return this.setState({pcStap:"kies", pcKies:{pc, communes:l}, pcQ:""});
+      this.pcSluit();
+      if (!l) this.pcMeld("Postcode bewaard: " + pc);
+      if (naarGem) this.gmOpen("hub", pc);
+    });
+  }
+  gemVals(){
+    const st = this.state, H = HubLib, k = st.pcKies, pc = st.postcode || "";
+    const stap = st.pcStap, kies = stap === "kies" && !!k;
+    const eigen = !!k && k.pc === pc, zelfNu = eigen && st.plaatsZelf;
+    const namen = kies ? H.gemeenteNamen(k.communes) : [];
+    // In het postcodeblad: de gemeente bij de bewaarde postcode, als die er meer heeft.
+    const bekend = (this._gemC || {})[pc];
+    const regel = !stap && !!bekend && bekend.length > 1 && st.pcInvoer === pc;
+    const basis = "text-align:left;display:flex;align-items:center;gap:10px;flex:none;width:100%;box-sizing:border-box;min-height:52px;padding:10px 14px;border-radius:12px;cursor:pointer;font:600 16px Mulish;color:#15181A;";
+    const rijen = H.filterGemeenten(namen, st.pcQ).map(n => {
+      const g = zelfNu && n === st.plaats;
+      return {naam:n, gekozen:g, aria: g ? "true" : "false",
+        stijl: basis + (g ? "background:rgba(128,0,0,.07);border:2px solid #800000" : "background:#fff;border:1px solid rgba(21,24,26,.12)"),
+        kies: () => this.gemeenteKies(k.communes.find(c => c.nom === n))};
+    });
+    return {
+      pcStapPc: !stap, pcStapZoekt: stap === "zoekt", pcStapKies: kies,
+      pcBoven: kies ? (zelfNu ? "Je gemeente" : "Nog één vraag") : (pc && stap !== "zoekt" ? "Wijzigen" : "Eén vraag"),
+      pcKop: kies ? "In welke gemeente woon je?" : "Waar woon je?",
+      pcZoektTekst: "Gemeenten bij " + pc + " worden opgezocht...",
+      pcKiesUitleg: kies ? "Bij postcode " + k.pc + " horen " + namen.length + " gemeenten. Tik op de jouwe." : "",
+      pcZoekveld: kies && namen.length > 10, pcQ: st.pcQ,
+      onPcQ: e => this.setState({pcQ: e.target.value.slice(0, 60)}),
+      pcRijen: rijen, pcGeenTreffer: kies && !rijen.length,
+      pcGeenTekst: "Geen gemeente met “" + st.pcQ + "”. Controleer de spelling of maak het veld leeg.",
+      pcAlleenTekst: zelfNu ? "Niets wijzigen" : "Weet ik niet, alleen de postcode bewaren",
+      pcAlleen: () => this.gemeenteAlleenPc(),
+      pcGemRegel: regel, pcToonGeo: !regel, pcGemNaam: st.plaats || "nog niet gekozen",
+      pcGemKies: () => this.gemKiesOpen(pc, bekend),
+      pcHeeftMelding: !!st.pcMelding, pcMelding: st.pcMelding
+    };
   }
   // Zonder postcode: eerst het postcodeblad; na "Bewaren" gaat de app direct door naar Mijn gemeente (pcNaarGemeente).
   openRegio(){
@@ -6727,7 +6903,7 @@ class Component extends DCLogic {
     if (st.vvBlad) { this.vvBladSluit(); return true; }
     if (st.oproep) { this.oproepSluit(); return true; }
     if (st.fbOpen) { this.fbSluit(); return true; }
-    if (st.vraagPostcode) { this.setState({vraagPostcode:false, pcInfo:false, pcNaarGemeente:false}); return true; }
+    if (st.vraagPostcode) { this.pcSluit(); return true; }
     if (st.screen === "klusarchief" && st.kaMeld) { if (st.kaMeld !== "bezig") this.setState({kaMeld:""}); return true; }
     if (st.screen === "klusarchief" && st.kaDraad) { this.kaDraadSluit(); return true; }
     if (st.screen === "streek" && st.stBlad && st.stDep) { this.setState({stBlad:false}); return true; }
@@ -7240,7 +7416,8 @@ class Component extends DCLogic {
   gmOpen(van, pcNu){
     const G = window.IfGem, pc = pcNu || this.state.postcode, ok = !!G && G.postcodeOk(pc), gm = this.state.gm;
     this.setState({screen:"gemeente", menu:false, q:"", copied:null, tool:null, from: van || "nedergids", gm: Object.assign({}, gm, {pc: ok ? pc : (gm.pc || "")})});
-    if (ok && !(gm.gemeente && gm.zocht === pc)) this.gmZoek(pc);
+    const anders = pc === this.state.postcode && !!this.state.plaats && !!gm.gemeente && !gm.gemeente.adres && gm.gemeente.nom !== this.state.plaats;
+    if (ok && (anders || !(gm.gemeente && gm.zocht === pc))) this.gmZoek(pc);
   }
   gmZoek(inv){
     const G = window.IfGem, Nv = window.IfNav, zoek = String(inv != null ? inv : this.state.gm.pc || "").trim();
@@ -7258,10 +7435,13 @@ class Component extends DCLogic {
         const l = G.leesCommunes(d);
         if (!l.length) return this.gmSet({status:"geen"});
         if (l.length === 1) return this.gmKies(l[0], zoek);
-        // Meerdere gemeenten bij één postcode: direct de gemeente met het grootste inwonertal (zelfde regel als Nedergids /gemeente),
-        // de rest staat achter "Ander dorp met deze postcode". leesCommunes sorteert op inwonertal, dus l[0] is de grootste.
-        this.gmKies(l[0], zoek);
-        this.gmSet({anderen:l});
+        // Meerdere gemeenten bij één postcode: alleen de bewaarde gemeente van het lid, anders vraagt Chez moi het.
+        this._gemC = this._gemC || {}; this._gemC[zoek] = l;
+        let opslag = null; try { opslag = localStorage.getItem("ifm_plaats"); } catch(e){}
+        const eigen = HubLib.plaatsUitOpslag(opslag, zoek);
+        const c = l.find(x => x.nom === eigen);
+        if (c) this.gmKies(c, zoek);
+        this.gmSet(c ? {anderen:l} : {anderen:l, status:"vraag"});
       });
       return;
     }
@@ -7877,7 +8057,9 @@ class Component extends DCLogic {
     const st = this.state, G = window.IfGem, gm = st.gm, c = gm.gemeente, zoekOk = String(gm.pc || "").trim().length >= 4;
     const gmNgPc = G && G.postcodeOk(gm.pc) ? gm.pc : (G && G.postcodeOk(gm.zocht) ? gm.zocht : "");
     const lijst = gm.status === "adres" ? (gm.adressen || []).map(x => ({naam:x.label, regel:"", open: () => this.gmKiesAdres(x)}))
-      : (gm.communes || []).map(x => ({naam:x.nom, regel:"Departement " + x.dep, open: () => this.gmKies(x, gm.zocht)}));
+      : [];
+    const klopt = gm.status === "klaar" && !!c && !!st.postcode && gm.zocht === st.postcode && c.nom === st.plaats && !st.plaatsZelf
+      && st.gemGevraagd !== st.postcode && (gm.anderen || []).length > 1;
     return {
       isGemeente: st.screen === "gemeente",
       gmPc: gm.pc, gmKnopBg: zoekOk ? "#800000" : "rgba(128,0,0,.18)", gmKnopFg: zoekOk ? "#fff" : "#5C0000",
@@ -7887,7 +8069,7 @@ class Component extends DCLogic {
         const GG = window.IfGem;
         if (GG && g && GG.codeOk(g.code)) {
           const exact = pos && typeof pos.latitude === "number" && typeof pos.longitude === "number";
-          this.gmSet({pc});
+          this.gmSet({pc, anderen:[]});
           this.gmKies({code:g.code, nom:g.plaats || plaats, dep:g.dep, lat: exact ? pos.latitude : g.lat, lon: exact ? pos.longitude : g.lon, pop:0, adres: exact ? "Je locatie" : ""}, pc);
         } else this.gmZoek(pc);
       }),
@@ -7895,10 +8077,17 @@ class Component extends DCLogic {
       gmGeoMelding: this.geoMelding("gm"), gmHeeftGeoMelding: !!this.geoMelding("gm"),
       gmZoekt: gm.status === "zoek", gmFout: gm.status === "fout", gmFoutTekst: (typeof navigator !== "undefined" && navigator.onLine === false) ? "De gemeente is nu niet op te zoeken. Controleer je verbinding of probeer het later opnieuw." : "De Franse gemeentedienst antwoordt nu niet. Probeer het zo nog eens.", gmGeen: gm.status === "geen", gmKort: gm.status === "kort",
       gmGeenTekst: "Geen gemeente of adres gevonden bij “" + (gm.zocht || "") + "”. Probeer een postcode, of een adres met huisnummer en plaats.",
-      gmKiezen: gm.status === "kies" || gm.status === "adres",
-      gmHeeftAnder: gm.status === "klaar" && (gm.anderen || []).length > 1,
-      gmAnder: () => this.gmSet({status:"kies", communes: gm.anderen || []}),
-      gmKiesTekst: gm.status === "adres" ? "Welk adres bedoel je?" : "Bij deze postcode horen meerdere gemeenten. Welke bedoel je?",
+      gmKiezen: gm.status === "adres",
+      gmVraagKlopt: klopt, gmVraagGeen: gm.status === "vraag",
+      gmKloptKop: klopt ? "Woon je in " + st.plaats + "?" : "",
+      gmKloptUitleg: klopt ? "Bij postcode " + st.postcode + " horen " + gm.anderen.length + " gemeenten. De app koos tot nu toe zelf de grootste." : "",
+      gmKloptJa: () => { this.gemeenteBewaar(st.postcode, st.plaats); this.gemGevraagdZet(st.postcode); this.pcMeld("Bewaard: " + st.postcode + " " + st.plaats); },
+      gmKloptAnder: () => { this.gemGevraagdZet(st.postcode); this.gemKiesOpen(st.postcode, gm.anderen); },
+      gmGeenKop: gm.zocht === st.postcode ? "Welke gemeente is de jouwe?" : "Welke gemeente bedoel je?",
+      gmGeenUitleg: gm.status === "vraag" ? "Bij postcode " + gm.zocht + " horen " + (gm.anderen || []).length + " gemeenten. Kies de jouwe, dan klopt alles hieronder." : "",
+      gmKiesOpen: () => this.gemKiesOpen(gm.zocht, gm.anderen),
+      gmHeeftAnder: gm.status === "klaar" && !klopt && (gm.anderen || []).length > 1,
+      gmKiesTekst: "Welk adres bedoel je?",
       gmKeuzes: lijst,
       gmKlaar: gm.status === "klaar" && !!c,
       gmKop: c ? c.nom + (c.dep ? " (" + c.dep + ")" : "") : "",
@@ -10361,6 +10550,7 @@ class Component extends DCLogic {
       ...this.aiVals(),
       ...this.lmVals(),
       ...this.spVals(),
+      ...this.gemVals(),
       ...this.wkVals(),
       ...this.mdVals(),
       ...this.tkVals(),
@@ -10727,19 +10917,19 @@ class Component extends DCLogic {
       heeftPc: !!st.postcode,
       wisPc: () => {
         let later = null; try { later = localStorage.getItem("ifm_pc_later"); } catch(e){}
-        const was = {postcode: this.state.postcode, plaats: this.state.plaats, later};
+        const was = {postcode: this.state.postcode, plaats: this.state.plaats, zelf: this.state.plaatsZelf, later};
         try { localStorage.removeItem("ifm_postcode"); localStorage.removeItem("ifm_plaats"); localStorage.setItem("ifm_pc_later", "1"); } catch(e){}
-        this.setState({postcode:null, plaats:"", pcGewist:was});
+        this.setState({postcode:null, plaats:"", plaatsZelf:false, pcGewist:was});
       },
       pcGewist: !!st.pcGewist && !st.postcode,
       pcHerstel: () => {
         const was = this.state.pcGewist; if (!was) return;
         try {
           localStorage.setItem("ifm_postcode", was.postcode);
-          if (was.plaats) localStorage.setItem("ifm_plaats", JSON.stringify({postcode:was.postcode, plaats:was.plaats}));
+          if (was.plaats) localStorage.setItem("ifm_plaats", JSON.stringify({postcode:was.postcode, plaats:was.plaats, zelf:was.zelf || undefined}));
           if (was.later === null) localStorage.removeItem("ifm_pc_later");
         } catch(e){}
-        this.setState({postcode:was.postcode, plaats:was.plaats || "", pcGewist:null});
+        this.setState({postcode:was.postcode, plaats:was.plaats || "", plaatsZelf:!!was.zelf, pcGewist:null});
         if (!was.plaats) this.laadPlaats(was.postcode);
       },
       pcInvoer: st.pcInvoer,
@@ -10750,15 +10940,9 @@ class Component extends DCLogic {
       pcOk: st.pcInvoer.length === 5,
       pcKnopBg: st.pcInvoer.length === 5 ? "#800000" : "rgba(128,0,0,.18)",
       pcKnopFg: st.pcInvoer.length === 5 ? "#fff" : "#5C0000",
-      bewaarPc: () => { if (this.state.pcInvoer.length === 5) {
-        const pcNieuw = this.state.pcInvoer;
-        try { localStorage.setItem("ifm_postcode", pcNieuw); localStorage.removeItem("ifm_plaats"); } catch(e){}
-        const naarGem = !!this.state.pcNaarGemeente;
-        this.setState({postcode:pcNieuw, plaats:"", vraagPostcode:false, pcInfo:false, pcGewist:null, pcNaarGemeente:false});
-        this.laadPlaats(pcNieuw);
-        if (naarGem) this.gmOpen("hub", pcNieuw); } },
-      pcBladSluit: () => this.setState({vraagPostcode:false, pcInfo:false, pcNaarGemeente:false}),
-      slaPcOver: () => { try { localStorage.setItem("ifm_pc_later", "1"); } catch(e){} this.setState({vraagPostcode:false, pcInfo:false, pcNaarGemeente:false}); },
+      bewaarPc: () => this.pcBewaar(),
+      pcBladSluit: () => this.pcSluit(),
+      slaPcOver: () => { try { localStorage.setItem("ifm_pc_later", "1"); } catch(e){} this.pcSluit(); },
       hasPreview: !!pv,
       vbTitel: pv ? pv.vb : "",
       vbOngeverifieerd: !!(vb && vb.ongeverifieerd),

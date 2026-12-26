@@ -15,7 +15,8 @@ test('postcode 62170: alle gemeenten in de vorm van geo.api.gouv.fr, grootste ee
   assert.equal(g[0].code, '62588');
   assert.equal(g[0].dep, '62');
   assert.ok(typeof g[0].lat === 'number' && typeof g[0].lon === 'number');
-  assert.equal(H.plaatsUitApi(l), 'Montreuil-sur-Mer');
+  assert.equal(H.plaatsUitApi(l), '');
+  assert.ok(H.gemeenteNamen(l).includes('Montreuil-sur-Mer'));
 });
 
 test('Parijs: geen arrondissement, wel de stad', () => {

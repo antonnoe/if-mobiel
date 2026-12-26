@@ -1005,3 +1005,7 @@ Besluit opdrachtgever (keuze C). Bovenaan het scherm staat een kaart "Rond <post
 
 - Module `recht` in `modules.json` (thema en groep geld, naast `erfrecht`): `kind: iframe`, `weergave: volledig`, url https://recht.infofrankrijk.com/. Framing gecontroleerd: geen X-Frame-Options en geen frame-ancestors-beperking. Geen tegel (de hub houdt negen themategels), geen eigen hash-route (iframe-modules hebben die niet); vindbaar via zoeken en Alle modules. Externe links in de rechtensite openen daar nog in het frame (geen `target="_blank"`); dat is een wijziging in antonnoe/recht-infofrankrijk. Service worker `VERSIE` 2026-12-09-1. Test: `tests/recht.test.mjs`.
 - Sinds 09-12-2026 (VERSIE 2026-12-09-2, besluit opdrachtgever) is de oude module `erfrecht` (Erfrecht en testament, antonnoe.github.io/erfrecht-en-testament) `zichtbaar: false`: `recht` is de enige erfrechtmodule. Test: `tests/recht.test.mjs`.
+
+## Gemeentekeuze (26-12-2026)
+
+- Postcode met meer gemeenten: nooit stil de grootste. Het blad "Waar woon je?" vraagt door, de keuze staat in `ifm_plaats` (`zelf:true`), Chez moi en Profiel kunnen wijzigen; wie al een postcode had krijgt de vraag één keer (`ifm_gemeente_gevraagd`). Vervangt de regel "grootste gemeente direct" van 17-11-2026. Test: `tests/gemeentekeuze.test.mjs`.
