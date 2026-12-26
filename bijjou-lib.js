@@ -68,6 +68,25 @@
     return beste ? { nom: beste.nom, code: beste.code, lat: beste.lat, lng: beste.lng } : null;
   }
 
+  // Het punt voor de opzoeking: de gemeente `naam` (eigen keuze) als die in het antwoord staat, anders de grootste.
+  // eigen: dit is zeker de gemeente van de lezer (gekozen, of de enige). meer: de postcode heeft meer gemeenten.
+  function gemeentePunt(antwoord, naam) {
+    var g = antwoord && antwoord.ok !== false && Array.isArray(antwoord.gemeenten) ? antwoord.gemeenten : [];
+    var n = naam ? normaliseer(naam) : "";
+    var gekozen = n ? grootsteGemeente({ gemeenten: g.filter(function (x) { return x && normaliseer(x.nom) === n; }) }) : null;
+    var punt = gekozen || grootsteGemeente(antwoord);
+    if (!punt) return null;
+    punt.meer = g.length > 1;
+    punt.eigen = !!gekozen || g.length === 1;
+    return punt;
+  }
+
+  // Kop boven het blok. Zonder keuze bij een gedeelde postcode nooit "Bij jou": het punt is dan niet per se het dorp van de lezer.
+  function kopTekst(pc, punt) {
+    if (punt && punt.eigen && punt.nom) return "Bij jou, " + pc + " " + punt.nom;
+    return punt && punt.meer ? "Rond postcode " + pc : "Bij jou, " + pc;
+  }
+
   function postcodeUrl(cfg, pc) {
     return /^\d{5}$/.test(pc) ? basisVan(cfg) + "/api/postcode?pc=" + pc : "";
   }
@@ -160,23 +179,23 @@
   // Sleutel van een zoekopdracht van Bij jou: alles wat de weergave bepaalt (onderwerp met titel, soort, anker, overheden) plus de postcode.
   // Herstelronde 2 (17-11-2026): zonder de titel kreeg "ziekenhuis" na "huisarts" dezelfde sleutel (zelfde soort, anker en postcode)
   // en bleef de titel van huisarts staan. Bij elke nieuwe zoekopdracht wordt dus opnieuw bepaald; alleen een gelijke sleutel hergebruikt.
-  function sleutel(o, pc) {
+  function sleutel(o, pc, plaats) {
     if (!o) return "";
-    return [o.soort, o.anker, o.titel || "", (o.overheid || []).join(","), pc || ""].join("|");
+    return [o.soort, o.anker, o.titel || "", (o.overheid || []).join(","), pc || ""].join("|") + (plaats ? "|" + plaats : "");
   }
   // Wat er bij een nieuwe vraag moet gebeuren: "geen" (geen onderwerp), "geenpc", "houd" (zelfde sleutel, al geladen of bezig) of "laad".
-  function plan(vraag, cfg, pc, huidig) {
+  function plan(vraag, cfg, pc, huidig, plaats) {
     var o = vindOnderwerp(vraag, cfg);
     if (!o) return { actie: "geen", o: null, sleutel: "" };
     if (!/^\d{5}$/.test(pc || "")) return { actie: "geenpc", o: o, sleutel: "" };
-    var sl = sleutel(o, pc);
+    var sl = sleutel(o, pc, plaats);
     if (huidig && huidig.sleutel === sl && (huidig.status === "klaar" || huidig.status === "laden")) return { actie: "houd", o: o, sleutel: sl };
     return { actie: "laad", o: o, sleutel: sl };
   }
 
   var api = {
     sleutel: sleutel, plan: plan,
-    BASIS: BASIS, SOORTEN: SOORTEN, normaliseer: normaliseer, zinnen: zinnen, vindOnderwerp: vindOnderwerp, grootsteGemeente: grootsteGemeente,
+    BASIS: BASIS, SOORTEN: SOORTEN, normaliseer: normaliseer, zinnen: zinnen, vindOnderwerp: vindOnderwerp, grootsteGemeente: grootsteGemeente, gemeentePunt: gemeentePunt, kopTekst: kopTekst,
     postcodeUrl: postcodeUrl, bronUrl: bronUrl, zoekUrl: zoekUrl, soortLabel: soortLabel, afstandTekst: afstandTekst, kiesItems: kiesItems
   };
   root.IfBijJou = api;

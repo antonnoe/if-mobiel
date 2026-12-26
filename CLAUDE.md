@@ -1009,3 +1009,4 @@ Besluit opdrachtgever (keuze C). Bovenaan het scherm staat een kaart "Rond <post
 ## Gemeentekeuze (26-12-2026)
 
 - Postcode met meer gemeenten: nooit stil de grootste. Het blad "Waar woon je?" vraagt door, de keuze staat in `ifm_plaats` (`zelf:true`), Chez moi en Profiel kunnen wijzigen; wie al een postcode had krijgt de vraag één keer (`ifm_gemeente_gevraagd`). Vervangt de regel "grootste gemeente direct" van 17-11-2026. Test: `tests/gemeentekeuze.test.mjs`.
+- Herstelronde 1 (26-12-2026): "Bij jou" rekent met de gekozen (`zelf`) of enige gemeente en noemt die; zonder keuze bij een gedeelde postcode "Rond postcode NNNNN". Chez moi zonder keuze toont "Postcode NNNNN" met "Kies eerst je gemeente". Open: nedergids.nl/zoek kent geen gemeenteparameter, dus die link gaat op postcode en toont de grootste; dat vraagt een wijziging in Nedergids.

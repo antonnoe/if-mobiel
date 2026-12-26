@@ -1284,7 +1284,7 @@ input::placeholder{color:#8D9396;font-weight:500;letter-spacing:0;opacity:1}
   </sc-if>
   <sc-if value="{{ bjToon }}" hint-placeholder-val="{{ false }}">
   <div data-bijjou="1" style="margin:16px 14px 0">
-    <div style="padding:0 4px 8px"><b style="display:block;font:700 15px Poppins,system-ui,sans-serif;color:#800000">{{ bjKop }}</b><span style="display:block;font:500 12.5px/1.4 Mulish;color:#3D4346;margin-top:2px">{{ bjTitel }}, uit de Nedergids</span></div>
+    <div style="padding:0 4px 8px"><b style="display:block;font:700 15px Poppins,system-ui,sans-serif;color:#800000">{{ bjKop }}</b><span style="display:block;font:500 12.5px/1.4 Mulish;color:#3D4346;margin-top:2px">{{ bjTitel }}, uit de Nedergids{{ bjNietGekozen }}</span></div>
     <div style="background:#fff;border:1.5px solid rgba(128,0,0,.35);border-radius:16px;overflow:hidden">
       <sc-for list="{{ bjItems }}" as="b" hint-placeholder-count="3">
       <a data-bijjou-item="1" href="{{ b.href }}" target="_blank" rel="noopener" style="display:block;box-sizing:border-box;min-height:56px;padding:12px 15px;border-top:1px solid rgba(21,24,26,.06);text-decoration:none"><b style="display:block;font:700 14.5px/1.35 Mulish;color:#15181A;overflow-wrap:anywhere">{{ b.naam }} ↗</b><span style="display:block;font:500 12.5px/1.5 Mulish;color:#5F6669;margin-top:2px">{{ b.regel }}</span></a>
@@ -4475,6 +4475,13 @@ input::placeholder{color:#8D9396;font-weight:500;letter-spacing:0;opacity:1}
     <p style="margin:6px 0 0;font:500 14px/1.6 Mulish;color:#3D4346">{{ gmGeenUitleg }}</p>
     <button onClick="{{ gmKiesOpen }}" style="width:100%;margin-top:12px;min-height:48px;border:0;border-radius:12px;background:#800000;color:#fff;font:700 14.5px Mulish;cursor:pointer">Kies je gemeente</button>
   </div>
+  <div data-gm-zonder="1" style="padding:0 16px">
+    <h2 style="margin:18px 2px 0;font-family:'Source Serif 4',Georgia,serif;font-weight:500;font-size:24px;line-height:1.15;color:#15181A">{{ gmZonderKop }}</h2>
+    <div style="display:flex;flex-direction:column;gap:12px;margin-top:12px">
+      <div style="padding:15px;background:#fff;border:1px solid rgba(21,24,26,.10);border-radius:16px"><div style="font:600 16px/1.3 Poppins,system-ui,sans-serif;color:#15181A">Risico's</div><div style="margin-top:3px;font:400 14px/1.5 Mulish;color:#3D4346">Kies eerst je gemeente</div></div>
+      <div style="padding:15px;background:#fff;border:1px solid rgba(21,24,26,.10);border-radius:16px"><div style="font:600 16px/1.3 Poppins,system-ui,sans-serif;color:#15181A">Belasting</div><div style="margin-top:3px;font:400 14px/1.5 Mulish;color:#3D4346">Kies eerst je gemeente</div></div>
+    </div>
+  </div>
   </sc-if>
   <sc-if value="{{ gmKlaar }}" hint-placeholder-val="{{ false }}">
   <div style="padding:18px 18px 0;display:flex;align-items:flex-start;justify-content:space-between;gap:12px">
@@ -4633,7 +4640,7 @@ input::placeholder{color:#8D9396;font-weight:500;letter-spacing:0;opacity:1}
     </div>
     <sc-if value="{{ pcStapPc }}" hint-placeholder-val="{{ true }}">
     <div>
-    <p style="font:500 13px/1.75 Mulish;color:#3D4346;margin:8px 0 0;text-wrap:pretty">Alleen de postcode, vijf cijfers.</p>
+    <p style="font:500 13px/1.75 Mulish;color:#3D4346;margin:8px 0 0;text-wrap:pretty">Vul je postcode in (vijf cijfers). Hoort die bij meer gemeenten, dan kies je daarna je eigen gemeente.</p>
     <sc-if value="{{ pcInfoOpen }}" hint-placeholder-val="{{ false }}">
     <div style="margin-top:12px;padding:14px;border-radius:12px;background:rgba(128,0,0,.05);display:flex;flex-direction:column;gap:10px">
       <p style="margin:0;font:500 13.5px Mulish;line-height:1.5;color:#15181A">Je postcode blijft op dit toestel en wordt alleen gebruikt om bij je in de buurt te zoeken.</p>
@@ -4643,7 +4650,7 @@ input::placeholder{color:#8D9396;font-weight:500;letter-spacing:0;opacity:1}
     <sc-if value="{{ pcGemRegel }}" hint-placeholder-val="{{ false }}">
     <div data-pc-gemeente="1" style="margin-top:10px;padding:12px 14px;border-radius:13px;background:rgba(128,0,0,.05);display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
       <span style="font:500 14px/1.4 Mulish;color:#3D4346">Gemeente<br><b style="font:700 16px Mulish;color:#15181A">{{ pcGemNaam }}</b></span>
-      <button onClick="{{ pcGemKies }}" style="min-height:48px;padding:0 14px;border-radius:12px;border:1.5px solid rgba(128,0,0,.35);background:#fff;color:#800000;font:700 14px Mulish;cursor:pointer">Andere gemeente kiezen</button>
+      <button onClick="{{ pcGemKies }}" style="min-height:48px;padding:0 14px;border-radius:12px;border:1.5px solid rgba(128,0,0,.35);background:#fff;color:#800000;font:700 14px Mulish;cursor:pointer">{{ pcGemKnop }}</button>
     </div>
     </sc-if>
     <sc-if value="{{ pcToonGeo }}" hint-placeholder-val="{{ true }}">
@@ -6287,6 +6294,7 @@ class Component extends DCLogic {
   gemeenteBewaar(pc, naam){
     try { localStorage.setItem("ifm_plaats", JSON.stringify({postcode:pc, plaats:naam, zelf:true})); } catch(e){}
     this.setState({plaats:naam, plaatsZelf:true});
+    if (this.state.q) this.bijJouZoek(this.state.q);
   }
   gemGevraagdZet(pc){
     try { localStorage.setItem("ifm_gemeente_gevraagd", pc); } catch(e){}
@@ -6361,14 +6369,14 @@ class Component extends DCLogic {
       pcBoven: kies ? (zelfNu ? "Je gemeente" : "Nog één vraag") : (pc && stap !== "zoekt" ? "Wijzigen" : "Eén vraag"),
       pcKop: kies ? "In welke gemeente woon je?" : "Waar woon je?",
       pcZoektTekst: "Gemeenten bij " + pc + " worden opgezocht...",
-      pcKiesUitleg: kies ? "Bij postcode " + k.pc + " horen " + namen.length + " gemeenten. Tik op de jouwe." : "",
+      pcKiesUitleg: kies ? "Bij postcode " + k.pc + " horen " + namen.length + " gemeenten. Kies de jouwe." : "",
       pcZoekveld: kies && namen.length > 10, pcQ: st.pcQ,
       onPcQ: e => this.setState({pcQ: e.target.value.slice(0, 60)}),
       pcRijen: rijen, pcGeenTreffer: kies && !rijen.length,
       pcGeenTekst: "Geen gemeente met “" + st.pcQ + "”. Controleer de spelling of maak het veld leeg.",
       pcAlleenTekst: zelfNu ? "Niets wijzigen" : "Weet ik niet, alleen de postcode bewaren",
       pcAlleen: () => this.gemeenteAlleenPc(),
-      pcGemRegel: regel, pcToonGeo: !regel, pcGemNaam: st.plaats || "nog niet gekozen",
+      pcGemRegel: regel, pcToonGeo: !regel, pcGemNaam: st.plaats || "nog niet gekozen", pcGemKnop: st.plaats ? "Andere gemeente kiezen" : "Kies je gemeente",
       pcGemKies: () => this.gemKiesOpen(pc, bekend),
       pcHeeftMelding: !!st.pcMelding, pcMelding: st.pcMelding
     };
@@ -8086,6 +8094,7 @@ class Component extends DCLogic {
       gmGeenKop: gm.zocht === st.postcode ? "Welke gemeente is de jouwe?" : "Welke gemeente bedoel je?",
       gmGeenUitleg: gm.status === "vraag" ? "Bij postcode " + gm.zocht + " horen " + (gm.anderen || []).length + " gemeenten. Kies de jouwe, dan klopt alles hieronder." : "",
       gmKiesOpen: () => this.gemKiesOpen(gm.zocht, gm.anderen),
+      gmZonderKop: gm.status === "vraag" ? "Postcode " + gm.zocht : "",
       gmHeeftAnder: gm.status === "klaar" && !klopt && (gm.anderen || []).length > 1,
       gmKiesTekst: "Welk adres bedoel je?",
       gmKeuzes: lijst,
@@ -9856,28 +9865,34 @@ class Component extends DCLogic {
   bijJouDoe(v){
     const B = window.IfBijJou, st = this.state, cfg = (st.cat || {}).bijJou;
     this._bjTeller = this._bjTeller || window.IfNav.maakTeller();
-    const pl = B.plan(v, cfg, st.postcode || "", st.bj), o = pl.o, pc = st.postcode || "";
+    const pc = st.postcode || "", zelf = st.plaatsZelf ? st.plaats : "";
+    const pl = B.plan(v, cfg, st.postcode || "", st.bj, zelf), o = pl.o;
     if (pl.actie === "geen") { this._bjTeller.volgende(); if (st.bj) this.setState({bj:null}); return; }
     if (pl.actie === "geenpc") { this._bjTeller.volgende(); this.setState({bj:{status:"geenpc", sleutel:""}}); return; }
     const sleutel = pl.sleutel;
     if (pl.actie === "houd") return;
     const tok = this._bjTeller.volgende();
     const zet = bj => this.setState(prev => this._bjTeller.actueel(tok) ? {bj} : null);
-    if (o.soort === "gemeente") { zet({status:"klaar", sleutel, o, pc, items:[]}); return; }
+    if (o.soort === "gemeente") {
+      const l = (this._gemC || {})[pc] || [], eigen = zelf || (l.length === 1 ? l[0].nom : "");
+      zet({status:"klaar", sleutel, o, pc, items:[], punt:{nom:eigen, eigen:!!eigen, meer:l.length > 1}}); return;
+    }
     zet({status:"laden", sleutel, o, pc, items:[]});
     this._bjCache = this._bjCache || {};
     let ctl = null, timer = null;
     const ms = cfg && cfg.timeoutMs > 0 ? cfg.timeoutMs : 15000;
     try { ctl = new AbortController(); timer = setTimeout(() => ctl.abort(), ms); } catch(e){ ctl = null; }
     const haal = url => fetch(url, ctl ? {credentials:"omit", signal: ctl.signal} : {credentials:"omit"}).then(r => r.ok ? r.json() : Promise.reject(new Error("status")));
-    const punt = this._bjCache["pc|" + pc] ? Promise.resolve(this._bjCache["pc|" + pc]) : haal(B.postcodeUrl(cfg, pc)).then(d => { const g = B.grootsteGemeente(d); if (!g) throw new Error("leeg"); this._bjCache["pc|" + pc] = g; return g; });
-    punt.then(g => {
+    const antwoord = this._bjCache["pc|" + pc] ? Promise.resolve(this._bjCache["pc|" + pc]) : haal(B.postcodeUrl(cfg, pc)).then(d => { if (!B.grootsteGemeente(d)) throw new Error("leeg"); this._bjCache["pc|" + pc] = d; return d; });
+    let punt = null;
+    antwoord.then(a => {
+      const g = punt = B.gemeentePunt(a, zelf);
       const url = B.bronUrl(cfg, o, g); if (!url) throw new Error("url");
       const c = this._bjCache["bron|" + url];
       return c ? c : haal(url).then(d => { this._bjCache["bron|" + url] = d; return d; });
     }).then(d => {
       const items = B.kiesItems(o, d, cfg && cfg.max > 0 ? cfg.max : 3);
-      zet(items.length ? {status:"klaar", sleutel, o, pc, items} : null);
+      zet(items.length ? {status:"klaar", sleutel, o, pc, items, punt} : null);
     }).catch(() => zet(null)).then(() => { if (timer) clearTimeout(timer); });
   }
   // ---- Kort antwoord met AI (ronde 3, 17-11-2026, B3): bovenaan het zoekscherm (vraag-lib.js, Edge Function infopoche-vraag).
@@ -9961,7 +9976,8 @@ class Component extends DCLogic {
     const klaar = !!bj && bj.status === "klaar" && !!B && /^\d{5}$/.test(st.postcode || "") && bj.pc === st.postcode;
     const href = klaar ? B.zoekUrl(cfg, bj.pc, bj.o.anker) : "";
     return {
-      bjToon: klaar, bjKop: klaar ? "Bij jou, " + bj.pc : "", bjTitel: klaar ? bj.o.titel : "",
+      bjToon: klaar, bjKop: klaar ? B.kopTekst(bj.pc, bj.punt) : "", bjTitel: klaar ? bj.o.titel : "",
+      bjNietGekozen: klaar && !!bj.punt && bj.punt.meer && !bj.punt.eigen ? ". Je hebt nog geen gemeente gekozen." : "",
       bjHeeftItems: klaar && bj.items.length > 0,
       bjItems: klaar ? bj.items.map(i => ({id:i.id, naam:i.naam, href, regel:[i.soortLabel, i.plaats, i.afstand].filter(Boolean).join(" \u00b7 ")})) : [],
       bjAlles: href, bjAllesTekst: klaar && bj.items.length === 0 ? "Chez moi bij jou in de Nedergids" : "Alles bij jou in de Nedergids",
