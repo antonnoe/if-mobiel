@@ -103,6 +103,7 @@ test("tfIndicatie: de helft van de cadastrale huurwaarde maal het tarief, geen b
   assert.equal(G.tfIndicatie(3000, 64.88), 973); assert.equal(G.tfIndicatie("3 000,50", 64.88), 973);
   for (const v of ["", "abc", 0, -5, 5000000]) assert.equal(G.tfIndicatie(v, 64.88), null);
   assert.equal(G.tfIndicatie(3000, null), null);
+  assert.equal(G.tfIndicatie("4.000", 64.88), G.tfIndicatie("4000", 64.88));
 });
 
 // ---- tussenlaag (api/gemeente.js), met een nagebootste fetch
@@ -367,4 +368,10 @@ test("Chez moi: brede kaart naar Nedergids direct onder de kop, met postcode als
   // Keuze A (19-11-2026): de kaart opent nedergids.nl met de postcode, niet meer het oude zoekscherm in de app.
   assert.match(html, /gmNgUrl: window\.IfNg \? window\.IfNg\.zoekUrl\(gmNgPc\) : "https:\/\/nedergids\.nl\/zoek"/);
   assert.ok(!/gmNaarNedergids|gmNgOpen/.test(html));
+});
+
+test("huurwaarde: duizendtekens gelezen, een koopprijs herkend", () => {
+  for (const [inv, uit] of [["4000", 4000], ["4.000", 4000], ["4 000", 4000], ["4,000", 4000], ["4000,50", 4000.5], ["4.000,50", 4000.5], ["360.000", 360000], ["1.200.000", 1200000], ["", null], ["0", null], [",", null], ["1.2.3", null]])
+    assert.equal(G.leesHuurwaarde(inv), uit, inv);
+  assert.equal(G.lijktKoopprijs(20000), false); assert.equal(G.lijktKoopprijs(20001), true); assert.equal(G.lijktKoopprijs(null), false);
 });

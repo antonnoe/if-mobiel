@@ -4537,8 +4537,11 @@ input::placeholder{color:#8D9396;font-weight:500;letter-spacing:0;opacity:1}
       <sc-if value="{{ k.heeftInvoer }}" hint-placeholder-val="{{ false }}">
       <div style="margin-top:10px">
         <label style="display:block;font:700 13px/1.4 Mulish;color:#15181A">{{ k.invoerLabel }}</label>
-        <input value="{{ k.invoerWaarde }}" onInput="{{ k.onInvoer }}" inputmode="decimal" placeholder="bijv. 3000" aria-label="Cadastrale huurwaarde in euro" style="margin-top:6px;width:100%;box-sizing:border-box;min-height:48px;border:1px solid rgba(128,0,0,.25);border-radius:12px;padding:0 14px;font:600 16px Mulish;color:#15181A;background:#fff">
+        <input value="{{ k.invoerWaarde }}" onInput="{{ k.onInvoer }}" inputmode="decimal" placeholder="bijv. 3000" aria-label="Cadastrale huurwaarde per jaar in euro" style="margin-top:6px;width:100%;box-sizing:border-box;min-height:48px;border:1px solid rgba(128,0,0,.25);border-radius:12px;padding:0 14px;font:600 16px Mulish;color:#15181A;background:#fff">
+        <div aria-live="polite" data-gm-uitkomst="1">
+        <sc-if value="{{ k.heeftMelding }}" hint-placeholder-val="{{ false }}"><div style="margin-top:8px;padding:10px 12px;border:1px solid #800000;border-radius:12px;background:#fff;font:600 13.5px/1.55 Mulish;color:#15181A">{{ k.melding }}<sc-if value="{{ k.magToch }}" hint-placeholder-val="{{ false }}"><button onClick="{{ k.onToch }}" style="display:block;min-height:44px;padding:0;border:0;background:transparent;color:#800000;font:700 14px Mulish;text-decoration:underline;cursor:pointer">Toch berekenen</button></sc-if></div></sc-if>
         <sc-if value="{{ k.heeftUitkomst }}" hint-placeholder-val="{{ false }}"><div style="margin-top:8px;padding:10px 12px;border-radius:12px;background:rgba(21,24,26,.06);font:600 13.5px/1.55 Mulish;color:#15181A">{{ k.uitkomst }}</div></sc-if>
+        </div>
       </div>
       </sc-if>
       <sc-if value="{{ k.heeftActies }}" hint-placeholder-val="{{ false }}">
@@ -7582,6 +7585,7 @@ class Component extends DCLogic {
         regels, heeftRegels: regels.length > 0, notitie, heeftNotitie: !!notitie, links, heeftLinks: links.length > 0, bron: o.bron || "",
         acties: st === "laden" ? [] : (o.acties || []), heeftActies: st !== "laden" && !!(o.acties && o.acties.length),
         heeftInvoer: !!inv, invoerLabel: inv ? inv.label : "", invoerWaarde: inv ? inv.waarde : "", onInvoer: inv ? inv.op : () => {},
+        heeftMelding: !!(inv && inv.melding), melding: inv ? inv.melding || "" : "", magToch: !!(inv && inv.magToch), onToch: inv && inv.toch ? inv.toch : () => {},
         heeftUitkomst: !!(inv && inv.uitkomst), uitkomst: inv ? inv.uitkomst : ""};
     };
     const val = x => (k[x] && k[x].s) || "laden", d = x => (k[x] && k[x].d) || {};
@@ -7610,9 +7614,11 @@ class Component extends DCLogic {
       r.radon ? {label:"Radonpotentiaal", waarde:"klasse " + r.radon + " (schaal 1 tot 3, 3 is het hoogst)"} : null,
       !(a && a.zone) && r.zone ? {label:"Aardbevingszone", waarde:r.zone} : null].filter(Boolean);
     // Belasting: tarief, en met de cadastrale huurwaarde van de lezer een indicatie in euro.
-    const tarief = b.bebouwd ? b.bebouwd.waarde : null, ind = G.tfIndicatie(gm.vlc || "", tarief);
-    const invoerBel = b.bebouwd ? {label:"Cadastrale huurwaarde in euro (valeur locative cadastrale, staat op de aanslag van de taxe foncière)", waarde:gm.vlc || "",
-      op: e => this.gmSet({vlc: e.target.value.replace(/[^0-9 ,.]/g, "").slice(0, 12)}),
+    const tarief = b.bebouwd ? b.bebouwd.waarde : null, vlcN = G.leesHuurwaarde(gm.vlc || ""), koopprijs = G.lijktKoopprijs(vlcN) && !gm.vlcToch,
+      ind = koopprijs ? null : G.tfIndicatie(gm.vlc || "", tarief);
+    const invoerBel = b.bebouwd ? {label:"Cadastrale huurwaarde per jaar in euro (valeur locative cadastrale, staat op de aanslag van de taxe foncière)", waarde:gm.vlc || "",
+      op: e => this.gmSet({vlc: e.target.value.replace(/[^0-9 ,.]/g, "").slice(0, 12), vlcToch:false}),
+      melding: koopprijs ? "Dit lijkt een koopprijs. Vul de cadastrale huurwaarde per jaar in." : "", magToch: koopprijs && vlcN <= G.HUURWAARDE_MAX, toch: () => this.gmSet({vlcToch:true}),
       uitkomst: ind !== null ? "Indicatie taxe foncière: € " + ind.toLocaleString("nl-NL") + " per jaar (tarief " + G.pct(tarief) + ", " + b.bebouwd.jaar + "). De grondslag is de helft van de cadastrale huurwaarde (service-public.fr). Vrijstellingen, toeslagen en de huisvuilheffing (TEOM) zijn niet meegerekend, de werkelijke aanslag kan afwijken." : ""} : null;
     return [
       kaart("risico", "Risico's", val("risico"), {
@@ -7625,7 +7631,7 @@ class Component extends DCLogic {
       kaart("belasting", "Belasting op je huis", val("belasting"), {
         fout:"Belastingtarieven momenteel niet beschikbaar.", leeg:"Geen tarieven gevonden voor deze gemeente in het bestand.",
         regels:[pj(b.bebouwd, "Bebouwd (taxe foncière)"), pj(b.onbebouwd, "Onbebouwd (taxe foncière non bâti)"), pj(b.afval, "Huisvuilheffing (TEOM)"), pj(b.wonen, "Taxe d'habitation (alleen tweede woningen)")].filter(Boolean),
-        notitie:"Dit zijn tarieven, geen bedragen. Wat je betaalt hangt af van de cadastrale waarde van de woning, en die is niet openbaar per woning: vul hem hieronder in als je hem kent (staat op de aanslag van de huidige eigenaar).",
+        notitie:"Dit zijn tarieven, geen bedragen. Wat je betaalt hangt af van de cadastrale huurwaarde: een theoretische jaarhuur, vaak een paar duizend euro. Dit is niet de koopprijs of de marktwaarde. De huurwaarde is niet openbaar per woning: vul hem hieronder in als je hem kent (staat op de aanslag van de huidige eigenaar).",
         invoer:invoerBel, bron:"Bron: DGFiP via data.economie.gouv.fr, Licence Ouverte 2.0"}),
       kaart("mairie", "Mairie", val("mairie"), {
         fout:"Mairie-gegevens momenteel niet beschikbaar.", leeg:"Geen mairie gevonden in de Annuaire.",
