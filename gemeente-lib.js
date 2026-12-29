@@ -253,8 +253,8 @@
     return uit;
   }
 
-  // Invoer van de cadastrale huurwaarde: "4.000", "4 000", "4,000", "4000,50" en "4.000,50" naar een getal; leeg of onleesbaar is null.
-  function leesHuurwaarde(invoer) {
+  // Invoer van de Base van de aanslag: "4.000", "4 000", "4,000", "4000,50" en "4.000,50" naar een getal; leeg of onleesbaar is null.
+  function leesBase(invoer) {
     var s = String(invoer === null || invoer === undefined ? "" : invoer).replace(/\s/g, "");
     var d = /^(\d{1,3}(?:[.,]\d{3})+)(?:[.,](\d{1,2})?)?$/.exec(s);
     s = d ? d[1].replace(/[.,]/g, "") + "." + (d[2] || "0") : s.replace(",", ".");
@@ -263,15 +263,16 @@
     return n > 0 ? n : null;
   }
   // Boven deze grens is het vrijwel zeker een koopprijs: melding in plaats van een bedrag. Eigen grens (akkoord Anton 29-12-2026), geen officiële norm.
-  var HUURWAARDE_GRENS = 20000, HUURWAARDE_MAX = 1000000;
-  function lijktKoopprijs(n) { return typeof n === "number" && n > HUURWAARDE_GRENS; }
+  var BASE_GRENS = 10000, BASE_MAX = 1000000;
+  function lijktKoopprijs(n) { return typeof n === "number" && n > BASE_GRENS; }
 
-  // Indicatie taxe foncière: de grondslag is de helft van de cadastrale huurwaarde (service-public.fr, F59), maal het tarief
-  // van de gemeente. Geen bedrag zonder die waarde: die staat op de aanslag, er is geen open bron per woning.
-  function tfIndicatie(vlc, tarief) {
-    var v = leesHuurwaarde(vlc), t = getal(tarief);
-    if (v === null || t === null || v <= 0 || v > HUURWAARDE_MAX || t <= 0) return null;
-    return Math.round(v * 0.5 * t / 100);
+  // Indicatie taxe foncière: de regel "Base" van de aanslag maal het tarief van de gemeente. NIET halveren: die Base is al de helft van
+  // de valeur locative (DGFiP, "Avis de taxes foncières, le détail du calcul", impots.gouv.fr .../open_data/tf/algorithme_tf.pdf;
+  // gecontroleerd 29-12-2026). Geen bedrag zonder die waarde: er is geen open bron per woning.
+  function tfIndicatie(base, tarief) {
+    var v = leesBase(base), t = getal(tarief);
+    if (v === null || t === null || v <= 0 || v > BASE_MAX || t <= 0) return null;
+    return Math.round(v * t / 100);
   }
 
 
@@ -484,7 +485,7 @@
     return { ok: uit.length > 0, aantal: uit.length, lijst: uit.slice(0, AGR_AANTAL), straal: AGR_STRAAL, afgekapt: l.totaal !== null && l.totaal > l.items.length };
   }
 
-  var api = { internetQuery: internetQuery, PROXY: PROXY, proxyUrl: proxyUrl, catnatUrl: catnatUrl, radonUrl: radonUrl, catnatPerRisico: catnatPerRisico, LINKS: LINKS, postcodeOk: postcodeOk, codeOk: codeOk, pct: pct, communesUrl: communesUrl, leesCommunes: leesCommunes, adresUrl: adresUrl, leesAdressen: leesAdressen, adresRisicoUrls: adresRisicoUrls, leesAdresRisico: leesAdresRisico, tfIndicatie: tfIndicatie, leesHuurwaarde: leesHuurwaarde, lijktKoopprijs: lijktKoopprijs, HUURWAARDE_GRENS: HUURWAARDE_GRENS, HUURWAARDE_MAX: HUURWAARDE_MAX, RAYON: RAYON,
+  var api = { internetQuery: internetQuery, PROXY: PROXY, proxyUrl: proxyUrl, catnatUrl: catnatUrl, radonUrl: radonUrl, catnatPerRisico: catnatPerRisico, LINKS: LINKS, postcodeOk: postcodeOk, codeOk: codeOk, pct: pct, communesUrl: communesUrl, leesCommunes: leesCommunes, adresUrl: adresUrl, leesAdressen: leesAdressen, adresRisicoUrls: adresRisicoUrls, leesAdresRisico: leesAdresRisico, tfIndicatie: tfIndicatie, leesBase: leesBase, lijktKoopprijs: lijktKoopprijs, BASE_GRENS: BASE_GRENS, BASE_MAX: BASE_MAX, RAYON: RAYON,
     risicoUrls: risicoUrls, leesRisico: leesRisico, belastingUrl: belastingUrl, leesBelasting: leesBelasting, mairieUrl: mairieUrl,
     leesMairie: leesMairie, dvfUrl: dvfUrl, leesDvfPagina: leesDvfPagina, dvfSamenvatting: dvfSamenvatting, DVF_PAGE: DVF_PAGE, DVF_MAX_PAGINA: DVF_MAX_PAGINA, DVF_JAREN: DVF_JAREN, dvfKaartUrl: dvfKaartUrl, arcepUrl: arcepUrl,
     dechUrl: dechUrl, leesDechPagina: leesDechPagina, dechSamenvatting: dechSamenvatting, afstandKm: afstandKm, dechKaartUrl: dechKaartUrl, DECH_PAGE: DECH_PAGE, DECH_MAX_PAGINA: DECH_MAX_PAGINA,

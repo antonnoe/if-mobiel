@@ -3487,7 +3487,7 @@
                 "bron": "ng",
                 "scherm": "gemeente",
                 "titel": "Chez moi",
-                "regel": "Tarief van de taxe foncière in jouw gemeente, met een indicatie als je de cadastrale huurwaarde invult"
+                "regel": "Tarief van de taxe foncière in jouw gemeente, met een indicatie als je de Base van de aanslag invult"
               },
               {
                 "groep": "stap",
@@ -4054,7 +4054,7 @@
                 "bron": "ng",
                 "scherm": "gemeente",
                 "titel": "Chez moi",
-                "regel": "Tarief van de taxe foncière in jouw gemeente, met een indicatie als je de cadastrale huurwaarde invult"
+                "regel": "Tarief van de taxe foncière in jouw gemeente, met een indicatie als je de Base van de aanslag invult"
               },
               {
                 "groep": "stap",

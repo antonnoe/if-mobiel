@@ -99,8 +99,8 @@ test("leesAdresRisico: kleigrond, overstromingsgebieden, bodembeweging, holle ru
   assert.equal(r.ok, true); assert.equal(r.adres.kleigrond, "Hoog (Exposition forte)");
 });
 
-test("tfIndicatie: de helft van de cadastrale huurwaarde maal het tarief, geen bedrag zonder waarde", () => {
-  assert.equal(G.tfIndicatie(3000, 64.88), 973); assert.equal(G.tfIndicatie("3 000,50", 64.88), 973);
+test("tfIndicatie: de Base van de aanslag maal het tarief (niet nog eens halveren), geen bedrag zonder waarde", () => {
+  assert.equal(G.tfIndicatie(3000, 64.88), 1946); assert.equal(G.tfIndicatie("3 000,50", 64.88), 1947);
   for (const v of ["", "abc", 0, -5, 5000000]) assert.equal(G.tfIndicatie(v, 64.88), null);
   assert.equal(G.tfIndicatie(3000, null), null);
   assert.equal(G.tfIndicatie("4.000", 64.88), G.tfIndicatie("4000", 64.88));
@@ -370,8 +370,8 @@ test("Chez moi: brede kaart naar Nedergids direct onder de kop, met postcode als
   assert.ok(!/gmNaarNedergids|gmNgOpen/.test(html));
 });
 
-test("huurwaarde: duizendtekens gelezen, een koopprijs herkend", () => {
+test("Base: duizendtekens gelezen, een koopprijs herkend", () => {
   for (const [inv, uit] of [["4000", 4000], ["4.000", 4000], ["4 000", 4000], ["4,000", 4000], ["4000,50", 4000.5], ["4.000,50", 4000.5], ["360.000", 360000], ["1.200.000", 1200000], ["", null], ["0", null], [",", null], ["1.2.3", null]])
-    assert.equal(G.leesHuurwaarde(inv), uit, inv);
-  assert.equal(G.lijktKoopprijs(20000), false); assert.equal(G.lijktKoopprijs(20001), true); assert.equal(G.lijktKoopprijs(null), false);
+    assert.equal(G.leesBase(inv), uit, inv);
+  assert.equal(G.lijktKoopprijs(10000), false); assert.equal(G.lijktKoopprijs(10001), true); assert.equal(G.lijktKoopprijs(null), false);
 });
