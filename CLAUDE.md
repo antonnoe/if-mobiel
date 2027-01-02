@@ -1018,3 +1018,8 @@ Besluit opdrachtgever (keuze C). Bovenaan het scherm staat een kaart "Rond <post
 - Mijn gemeente, kaart Belasting op je huis: de lezer vult de regel **Base** van de aanslag in; `tfIndicatie` = Base maal tarief. **Nooit halveren:** de Base op de aanslag is al de helft van de valeur locative (DGFiP, https://www.impots.gouv.fr/sites/default/files/media/8_transverse/open_data/tf/algorithme_tf.pdf). Tot 29-12-2026 halveerde de tool nog een keer, dus de helft te laag.
 - `leesBase` leest "4.000" en "4 000" als 4000. Boven `BASE_GRENS` (10.000, eigen grens, akkoord Anton 29-12-2026, geen officiële norm) de melding "Dit lijkt een koopprijs" met "Toch berekenen" (`gm.vlcToch`, vervalt bij nieuwe invoer).
 - `gemeente-lib.js` is weer gelijk aan `lib/gemeente-lib.js` in Nedergids-v2: wijzig teksten en berekening samen. `VERSIE` 2026-12-29-2. Test: `tests/gemeente.test.mjs`.
+
+## Forumdraad na de verhuizing van Nederlanders.fr (2 januari 2027)
+
+- Melding van een lid: sinds 21-12-2026 opende geen enkele draad met een nieuw id en ontbrak de knop "Reageer op dit bericht". Oorzaak: de app kende alleen NING-nummers en /xn/detail-adressen. De reparatie van tak `claude/overstap-19-12` was nooit live gezet.
+- `IfForum.draadId` neemt een NING-nummer of uuid; `IfForum.reageerUrl` neemt `/bericht/<titel in het adres of uuid>` en springt naar `#reactie` (het reactievak in nlfr-v2, niet hernoemen zonder deze repo). `VERSIE` 2027-01-02-1. Test: `tests/forum-reageer.test.mjs`.
